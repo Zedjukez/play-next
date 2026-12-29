@@ -1,0 +1,8 @@
+# Build output
+src/bin/
+src/obj/
+dist/build/
+dist/Play next/
+dist/*.zip
+*.user
+.vs/

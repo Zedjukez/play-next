@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play next</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Theme variables. Every skin only changes these, plus a
+   small block of its own decoration further down.
+   ========================================================= */
+:root{color-scheme:dark;
+ --bg:#0e1016;--page:none;--panel:#161922;--panel2:#1e222d;--line:#272c39;--ink:#eef0f6;--mute:#8d93a6;
+ --acc:#6c8cff;--accInk:#fff;--long:#6c8cff;--longInk:#fff;--burst:#ff6a5c;--burstInk:#fff;--social:#ffc54d;--socialInk:#1a1400;--unsorted:#6b7187;
+ --r:16px;--rs:10px;--hfont:"Outfit";--bfont:"Inter";--blur:none;--shadow:0 10px 30px rgba(0,0,0,.35);--heroImg:none;--btn:var(--panel2)}
+html[data-skin=arcade]{color-scheme:light dark;--bg:light-dark(#f3f5ff,#0d1130);--panel:light-dark(#fff,#171c45);--panel2:light-dark(#eef1ff,#20265a);--line:light-dark(#d9ddf5,#2a3168);--ink:light-dark(#121533,#eef0ff);--mute:light-dark(#545a85,#a5abd6);
+ --acc:#ff5a4e;--long:#2337c6;--burst:#ff5a4e;--social:#ffc23c;--socialInk:#121533;--hfont:"Pixelify Sans";--bfont:"Inter";--shadow:0 6px 0 rgba(0,0,0,.15)}
+html[data-skin=phantom]{--bg:#0b0b0b;--panel:#161616;--panel2:#222;--line:#333;--ink:#f5f5f5;--mute:#b9b9b9;
+ --acc:#e0141f;--long:#e0141f;--burst:#f2f2f2;--burstInk:#0b0b0b;--social:#ffd21f;--socialInk:#0b0b0b;--r:0px;--rs:0px;--hfont:"Anton"}
+html[data-skin=aero]{color-scheme:light;--bg:#bfeaff;--panel:rgba(255,255,255,.55);--panel2:rgba(255,255,255,.7);--line:rgba(255,255,255,.85);--ink:#0b2a3d;--mute:#3c6177;
+ --acc:#1fae4b;--accInk:#fff;--long:#1683e8;--burst:#ff8a1f;--burstInk:#fff;--social:#12b8c4;--socialInk:#fff;--r:20px;--rs:999px;--hfont:"Segoe UI";--bfont:"Segoe UI";--blur:blur(18px) saturate(140%);--shadow:0 8px 24px rgba(0,80,140,.18);--btn:rgba(255,255,255,.75)}
+html[data-skin=y2k]{color-scheme:light;--bg:#3a6ea5;--panel:#ece9d8;--panel2:#fff;--line:#7f9db9;--ink:#000;--mute:#444;
+ --acc:#3c9a3c;--accInk:#fff;--long:#0a5fd8;--burst:#d4570f;--burstInk:#fff;--social:#2b8f2b;--socialInk:#fff;--r:8px;--rs:3px;--hfont:"Trebuchet MS";--bfont:"Tahoma";--shadow:2px 2px 6px rgba(0,0,0,.35);--btn:linear-gradient(#fff,#ecebe6 70%,#d6d0c5)}
+html[data-skin=glass]{--bg:#090b14;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);--line:rgba(255,255,255,.13);--ink:#fff;--mute:#a9b0c8;
+ --acc:#7aa2ff;--long:#7aa2ff;--burst:#ff7ab6;--burstInk:#fff;--social:#ffd27a;--socialInk:#241a00;--r:22px;--blur:blur(26px) saturate(170%);--shadow:0 20px 50px rgba(0,0,0,.4);--btn:rgba(255,255,255,.08)}
+html[data-skin=custom]{--panel:color-mix(in srgb,var(--bg) 62%,transparent);--panel2:rgba(255,255,255,.08);--blur:blur(22px) saturate(150%);--r:20px;--btn:rgba(255,255,255,.08)}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 var(--bfont),"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--hfont),"Segoe UI",system-ui,sans-serif;line-height:1.1;margin:0;font-weight:700}
+svg.i{width:18px;height:18px;fill:currentColor;flex:none}
+.wrap{max-width:1640px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:var(--rs);min-height:40px;padding:7px 14px;font-weight:600;background:var(--btn);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:transparent;color:var(--accInk)}
+button.ghost{background:transparent;border-color:transparent}
+button.sm{min-height:34px;padding:4px 11px;font-size:14px}
+button.icon{width:40px;padding:0}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:var(--rs);padding:9px 12px;min-height:40px;width:100%;font-size:15px}
+select{cursor:pointer}
+textarea{resize:vertical;border-radius:12px}
+label{font-weight:600;font-size:13px;color:var(--mute)}
+.panel,.slot,.row-item,dialog{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.k-long{background:var(--long);color:var(--longInk)}.k-mid{background:var(--mid);color:var(--midInk)}
+:root{--mid:#3ddc97;--midInk:#06301f}
+html[data-skin=arcade]{--mid:#18a058;--midInk:#fff}
+html[data-skin=phantom]{--mid:#8a8a8a;--midInk:#fff}
+html[data-skin=aero]{--mid:#8cc63f;--midInk:#fff}
+html[data-skin=y2k]{--mid:#7b3fb5;--midInk:#fff}
+html[data-skin=glass]{--mid:#7affd4;--midInk:#062a20}
+html[data-skin=custom]{--mid:color-mix(in oklab,var(--long) 50%,var(--social));--midInk:#fff}
+.couch,.card .ni{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card .ni{left:auto;right:8px}
+.card .ni.io{padding:3px 5px}
+.couch svg,.card .ni svg{width:13px;height:13px;fill:currentColor}
+.slot.open .plus{cursor:pointer;background:transparent;padding:0;min-height:0}
+.slot.open .plus:hover{background:color-mix(in srgb,var(--kc) 18%,transparent);filter:none}
+.slot.open .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.slot.open .body>.btns>button{align-self:flex-start}
+.ask .solo[hidden]{display:none}.k-burst{background:var(--burst);color:var(--burstInk)}.k-social{background:var(--social);color:var(--socialInk)}.k-unsorted{background:var(--unsorted);color:#fff}
+.mute{color:var(--mute)}
+img.gone{display:none}
+/* slim overlay-style scrollbars instead of the grey Windows ones */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 20%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink) 36%,transparent)}
+dialog::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+
+/* ---------- side menu, title bar, window buttons ---------- */
+:root{--railW:72px}
+html.navOpen{--railW:236px}
+html{scroll-padding-top:60px}
+body{padding-left:var(--railW)}
+@media(prefers-reduced-motion:no-preference){body,#rail,#bar{transition:padding .18s,width .18s,left .18s,background .2s}}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--railW);z-index:8;display:flex;flex-direction:column;gap:2px;padding:10px 12px 14px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-right:1px solid var(--line);overflow:hidden auto;scrollbar-width:none}
+.nav{position:relative;width:100%;flex:none;justify-content:flex-start;gap:15px;border:0;background:transparent;min-height:42px;padding:0 13px;border-radius:12px;font-weight:600;font-size:14.5px;white-space:nowrap;color:var(--mute)}
+.nav svg.i{width:20px;height:20px}
+.nav>span{opacity:0;transition:opacity .15s}
+html.navOpen .nav>span{opacity:1}
+.nav:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);filter:none}
+.nav[aria-current=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 30%,transparent),color-mix(in srgb,var(--acc) 8%,transparent));color:var(--ink)}
+.nav[aria-current=true] svg{color:var(--acc)}
+.nav[aria-current=true]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.nav .dot{width:10px;height:10px;border-radius:50%;margin:0 5px;flex:none}
+html:not(.navOpen) .rlbl{height:6px;padding:0}
+.nav.small{min-height:34px;font-size:13.5px;font-weight:500}
+.nav.small[aria-current=true]::before{top:9px;bottom:9px}
+html.navOpen .nav.small{padding-left:26px}
+html.navOpen .nav.small .dot{margin:0 6px 0 0}
+#burger{margin-bottom:10px;min-height:48px;color:var(--ink)}
+#burger:hover{background:transparent}
+#burger>svg.i{opacity:.7}
+#burger:hover>svg.i{opacity:1}
+#burger .logo{display:flex;align-items:center;gap:9px;font-family:var(--hfont),sans-serif;font-weight:700;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
+#burger .logo .mark{width:30px;height:30px;flex:none;overflow:visible;filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--acc) 45%,transparent))}
+.mark .mb{fill:var(--burst)}
+.mark .mf{fill:var(--acc)}
+.mark .mg{fill:url(#pnGloss)}
+.mark .mt{fill:none;stroke:var(--accInk);stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
+#burger .wm b{color:var(--acc);font-weight:inherit}
+.rlbl{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);opacity:0;padding:12px 13px 4px;white-space:nowrap;flex:none;height:32px;transition:opacity .15s}
+html.navOpen .rlbl{opacity:.75}
+.rsep{height:1px;background:var(--line);margin:8px 6px;flex:none}
+.rgrow{flex:1;min-height:12px}
+@media(max-width:900px){html.navOpen body{padding-left:72px}html.navOpen #rail{box-shadow:20px 0 40px rgba(0,0,0,.4)}}
+#bar{position:fixed;top:0;left:var(--railW);right:0;z-index:7;height:44px;display:flex;align-items:stretch;background:linear-gradient(rgba(0,0,0,.35),transparent);border-bottom:1px solid transparent;color:#fff}
+#bar.solid{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom-color:var(--line);color:var(--ink)}
+#bar .drag{flex:1;display:flex;align-items:center;gap:18px;padding-inline:max(2vw,16px);app-region:drag;-webkit-app-region:drag;user-select:none}
+#stats{display:flex;gap:18px;font-size:13px;opacity:.85;flex-wrap:wrap;overflow:hidden;max-height:44px;align-items:center}
+#stats b{font-size:14px;margin-right:4px}
+@media(max-width:620px){#stats{display:none}}
+.wc{display:flex;app-region:no-drag;-webkit-app-region:no-drag}
+.wcb{width:46px;height:44px;min-height:0;border:0;border-radius:0;background:transparent;color:inherit;padding:0}
+.wcb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2}
+.wcb:hover{background:rgba(128,128,128,.25);filter:none}
+.wcb.x:hover{background:#e81123;color:#fff}
+#edge{position:fixed;top:0;left:0;right:0;height:5px;z-index:9;app-region:no-drag;-webkit-app-region:no-drag}
+#edge i{position:absolute;top:0;bottom:0;left:10px;right:10px;cursor:n-resize}
+#edge i[data-ht="13"]{left:0;right:auto;width:10px;cursor:nw-resize}
+#edge i[data-ht="14"]{right:0;left:auto;width:10px;cursor:ne-resize}
+html.max #edge{display:none}
+/* ---------- hero: tonight's pick ---------- */
+#hero{position:relative;isolation:isolate;overflow:hidden;min-height:480px;display:flex;align-items:flex-end}
+#hero .hb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 45%,transparent 80%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
+html[data-skin=custom] #hero{background:var(--heroImg) center/cover}
+#hero .wrap{width:100%;padding-block:96px 36px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:32px;align-items:end}
+@media(max-width:900px){#hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--acc) 55%,var(--ink));margin-bottom:14px;padding:5px 11px 5px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#hero h1{font-size:clamp(32px,4.6vw,58px);margin-bottom:12px;overflow-wrap:anywhere;letter-spacing:-.015em;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+#hero .why{color:color-mix(in srgb,var(--ink) 80%,transparent);margin:0 0 14px;max-width:56ch;font-size:16px;text-shadow:0 1px 12px rgba(0,0,0,.4)}
+#hero .note{background:var(--panel);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 16px;max-width:60ch}
+#hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+#hero .acts button{min-height:46px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#hero .acts .pri{padding-inline:26px;font-size:16px;box-shadow:0 10px 28px color-mix(in srgb,var(--acc) 45%,transparent)}
+.ask{background:var(--panel);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:16px;box-shadow:var(--shadow)}
+.ask .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);border-radius:var(--rs);padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;min-height:38px;border-radius:calc(var(--rs) - 3px);font-size:14px;padding:4px 6px;white-space:nowrap;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.seg button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);filter:none}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk);box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}
+@media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s,box-shadow .15s,color .15s}}
+#hero.empty{min-height:300px}
+
+/* ---------- shared bits ---------- */
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.verdict{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
+.v-gold{background:#ffd166;color:#3a2a00}.v-good{background:#3ddc97;color:#06301f}.v-ok{background:#cfe3ff;color:#12305c}.v-meh{background:#e4e4e4;color:#444}
+.rev{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.mc{font-weight:700;padding:1px 7px;border-radius:6px;background:#66cc33;color:#0b2b00;font-size:12px}
+.mc.mid{background:#ffcc33;color:#3a2a00}.mc.low{background:#ff4d4d;color:#fff}
+section.blk{padding-block:28px}
+.hd{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:18px}
+.hd h2{font-size:26px;letter-spacing:-.01em}
+.hd p{margin:0;color:var(--mute);font-size:14px;max-width:70ch}
+
+/* ---------- now playing ---------- */
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1350px){#slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#slots{grid-template-columns:minmax(0,1fr)}}
+.slot{position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.slot::before{content:"";position:absolute;inset:0 0 auto;height:3px;z-index:2;background:var(--kc,var(--acc));box-shadow:0 0 14px var(--kc,var(--acc))}
+.slot .art{position:relative;aspect-ratio:16/8;background:linear-gradient(135deg,var(--panel2),var(--line));cursor:pointer;overflow:hidden}
+.slot .art img{width:100%;height:100%;object-fit:cover;display:block}
+@media(prefers-reduced-motion:no-preference){.slot .art img{transition:transform .35s ease}.slot .art:hover img{transform:scale(1.04)}}
+.slot .art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),transparent 30%,transparent 42%,rgba(0,0,0,.82))}
+.slot .kt{position:absolute;top:13px;left:13px;z-index:1;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.slot .art .vt{position:absolute;top:13px;right:13px;z-index:1}
+.slot .art h3{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;color:#fff;font-size:23px;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.slot .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px;flex:1}
+.slot .meta{font-size:13px;color:var(--mute)}
+.slot textarea{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent;min-height:64px;font-size:14px}
+.slot textarea:focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.slot .row{display:flex;flex-wrap:nowrap;gap:6px;margin-top:auto;align-items:center}
+.slot .row>button{padding-inline:11px;white-space:nowrap}
+/* empty slot: same shape as a filled one, with a striped placeholder in the slot's colour */
+.slot.open{background:color-mix(in srgb,var(--panel) 55%,transparent);border-style:dashed;box-shadow:none}
+.slot.open::before{opacity:.45;box-shadow:none}
+.slot.open .art{cursor:default;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--kc) 22%,transparent),transparent 65%),repeating-linear-gradient(135deg,color-mix(in srgb,var(--kc) 10%,transparent) 0 12px,transparent 12px 24px)}
+.slot.open .art::after{display:none}
+.slot.open .plus{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--kc) 70%,transparent);color:var(--kc)}
+.slot.open .plus svg{width:24px;height:24px;fill:currentColor}
+.slot.open h3{font-size:19px}
+.slot.open p{margin:0;color:var(--mute);font-size:14px}
+.slot.open .body>button{align-self:flex-start;margin-top:auto}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;min-height:34px;width:34px;display:grid;place-items:center;border-radius:var(--rs);border:1px solid var(--line);background:var(--btn)}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] .mm{display:grid}
+.mm{position:absolute;bottom:40px;right:0;z-index:4;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:170px;gap:2px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-skin=aero] .mm,html[data-skin=glass] .mm,html[data-skin=custom] .mm{background:color-mix(in srgb,var(--bg) 85%,transparent)}
+.mm button{justify-content:flex-start;border:0;background:transparent;min-height:36px;font-size:14px}
+.mm button:hover{background:var(--panel)}
+
+/* ---------- library ---------- */
+/* one toolbar strip: filters on the left, search / sort / view / spin on the right */
+.lib-top{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:22px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--rs) + 7px);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+html[data-skin=aero] .lib-top{border-radius:22px}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pills button{min-height:36px;border-radius:var(--rs);font-size:14px;padding:4px 13px;background:transparent;border-color:transparent;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.pills button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);filter:none}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pills button .n{opacity:.55;font-weight:500;font-size:13px}
+.pills .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lib-tools{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.lib-tools>*{min-height:38px}
+.search{position:relative;flex:1 1 220px;max-width:320px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.6}
+.search input,.lib-tools select{min-height:38px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent}
+.search input{padding-left:36px}
+.search input:focus,.lib-tools select:focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent);outline:none}
+.lib-tools select{width:auto}
+.lib-tools select option{background:var(--bg);color:var(--ink)}
+.vt2{display:flex;border:1px solid var(--line);border-radius:var(--rs);overflow:hidden;background:transparent}
+.vt2 button{border:0;border-radius:0;background:transparent;width:40px;padding:0}
+.vt2 button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.vt2.txt button{width:auto;padding:0 12px;font-size:14px;gap:6px}
+.vt2.txt .n{opacity:.6;font-weight:500;font-size:13px}
+
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{position:relative;align-self:start;padding:0;border:0;background:none;display:block;text-align:left;color:var(--ink);min-height:0;border-radius:0}
+.card .cv{position:relative;aspect-ratio:2/3;border-radius:calc(var(--r) - 4px);overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--line));box-shadow:var(--shadow);display:block}
+.card .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .cv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.1),transparent 30%)}
+.card .cv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:var(--hfont),sans-serif;font-weight:700;color:var(--mute)}
+.card .vb{position:absolute;top:8px;left:8px}
+.card .kd{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.card .nm2{display:block;margin-top:8px;font-weight:600;font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .sub2{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.card.off .cv img{filter:grayscale(.7) brightness(.7)}
+.card:hover{filter:none}
+@media(prefers-reduced-motion:no-preference){.card .cv{transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s}.card:hover .cv{transform:translateY(-6px) scale(1.025)}}
+.card:hover .cv{box-shadow:0 0 0 2px var(--acc),0 18px 40px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--acc) 35%,transparent)}
+.card:hover .nm2{color:var(--ink)}
+.card .nm2,.card .sub2{padding-inline:2px}
+
+#list{display:grid;gap:8px}
+.row-item{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 12px 8px 8px}
+.row-item .th{width:120px;aspect-ratio:460/215;border-radius:calc(var(--r) - 8px);object-fit:cover;background:var(--panel2);cursor:pointer;display:block}
+.row-item .th.gone{display:block;visibility:hidden}
+.row-item .info{cursor:pointer;display:grid;gap:3px}
+.row-item .nm{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row-item .info .mute{font-size:13px}
+.row-item .ctl{display:flex;gap:6px;align-items:center}
+.row-item .ctl select{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
+.row-item:hover{border-color:var(--acc)}
+@media(max-width:760px){.row-item{grid-template-columns:90px minmax(0,1fr)}.row-item .th{width:90px}.row-item .ctl{grid-column:1/-1}}
+.more{padding:18px 0;display:flex;gap:12px;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.emptyl{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:12px}
+
+/* ---------- dialogs ---------- */
+dialog{padding:22px;max-width:min(520px,92vw);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+html:not([data-skin=aero]):not([data-skin=y2k]):not([data-skin=arcade]) dialog{background:color-mix(in srgb,var(--bg) 90%,var(--ink) 4%)}
+dialog::backdrop{background:rgba(5,6,15,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:dlgIn .2s cubic-bezier(.2,.8,.3,1)}dialog[open]::backdrop{animation:bdIn .2s ease-out}#toast.on{animation:toastIn .22s cubic-bezier(.2,.8,.3,1)}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes bdIn{from{opacity:0}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
+dialog h3{font-size:21px;margin-bottom:8px}
+dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+dialog p{margin:0 0 8px}
+#det{padding:0;max-width:min(900px,94vw);width:100%;overflow:hidden}
+#det .dh{position:relative;aspect-ratio:1920/600;background:linear-gradient(135deg,var(--long),var(--bg))}
+#det .dh img{width:100%;height:100%;object-fit:cover;display:block}
+#det .dh::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 92%,var(--ink) 4%))}
+html[data-skin=aero] #det .dh::after,html[data-skin=y2k] #det .dh::after,html[data-skin=arcade] #det .dh::after{background:linear-gradient(transparent 30%,var(--panel))}
+#det .db{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;padding:0 26px 26px;margin-top:-100px;position:relative;z-index:1}
+#det .dc{width:170px;aspect-ratio:2/3;border-radius:12px;object-fit:cover;box-shadow:0 12px 30px rgba(0,0,0,.5);background:var(--panel2)}
+#det .dc.gone{display:block;visibility:hidden}
+#det h2{font-size:clamp(24px,3.4vw,36px);margin:104px 0 8px;overflow-wrap:anywhere}
+#det p.d{margin:0 0 12px;max-width:62ch}
+#det .facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:14px}
+#det .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.5);color:#fff;border-color:transparent}
+#det .kindsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#det .kindsel select{width:auto}
+@media(max-width:640px){#det .db{grid-template-columns:minmax(0,1fr);margin-top:-40px}#det .dc{display:none}#det h2{margin-top:44px}}
+#spin .sc{width:190px;aspect-ratio:2/3;border-radius:12px;object-fit:cover;display:block;margin:8px auto 12px;background:var(--panel2)}
+#spin .sn{text-align:center;font-family:var(--hfont),sans-serif;font-size:22px;font-weight:700;min-height:2.3em}
+#spin .sv{text-align:center;min-height:24px;font-size:13px}
+#spin .row{justify-content:center}
+#themes{max-width:min(780px,94vw);width:100%}
+.stop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.stop h3{margin:0}.stop .seg{flex:0 1 300px}
+.g-hero{border-radius:var(--r);padding:22px;background:linear-gradient(135deg,var(--long),color-mix(in srgb,var(--burst) 65%,var(--long)));color:#fff;margin:6px 0 18px}
+.g-hero h4{font:700 26px/1.1 var(--hfont),"Segoe UI",sans-serif;margin:0 0 6px}
+.g-hero p{margin:0;opacity:.92;max-width:60ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:rgba(0,0,0,.24);border-radius:12px;padding:10px 12px;font-size:14px}
+.steps b{display:block;font-size:15px}
+h4.gh{font:700 19px/1.2 var(--hfont),"Segoe UI",sans-serif;margin:22px 0 10px}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.feat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.feat .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:var(--accInk);margin-bottom:8px}
+.feat b{display:block;margin-bottom:3px}
+.feat p{margin:0;font-size:14px;color:var(--mute)}
+.faq details{border-bottom:1px solid var(--line);padding:11px 2px}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--mute);font-weight:400;font-size:18px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{margin:8px 0 2px;color:var(--mute);font-size:14px;max-width:68ch}
+html[data-skin=phantom] .g-hero{background:radial-gradient(circle,rgba(0,0,0,.3) 1.5px,transparent 1.7px) 0 0/11px 11px,#d7141f;clip-path:polygon(0 0,100% 0,99% 100%,1% 96%)}
+html[data-skin=y2k] .g-hero{background:linear-gradient(180deg,#3d8af7,#0a5fd8);border-radius:6px}
+html[data-skin=aero] .g-hero{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%),linear-gradient(135deg,#1683e8,#12b8c4)}
+#themes .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.topt{position:relative;aspect-ratio:16/10;border-radius:12px;border:2px solid var(--line);overflow:hidden;padding:0;display:flex;align-items:flex-end;justify-content:flex-start;color:#fff;font-weight:700;background-size:cover;background-position:center;width:100%}
+.topt>span{background:linear-gradient(transparent,rgba(0,0,0,.7));width:100%;padding:16px 10px 8px;font-size:13px;text-align:left}
+.topt[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 40%,transparent)}
+.del{position:absolute;top:6px;right:6px;min-height:26px;padding:0 8px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;border-color:transparent}
+.sw{display:flex;gap:4px;margin-top:5px}.sw i{width:14px;height:14px;border-radius:4px;display:block}
+#addDlg{max-width:min(620px,94vw)}
+#addDlg .grid2{display:grid;gap:16px}
+#addDlg .panel{padding:16px;display:grid;gap:10px}
+#steamPick:not([hidden]){display:grid;gap:10px}
+.ownrow{display:flex;gap:8px}.ownrow input{flex:1}
+#scList{max-height:280px;overflow:auto;display:grid;gap:4px;border:1px solid var(--line);border-radius:var(--rs);padding:6px}
+.scrow{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:calc(var(--rs) - 2px)}
+.scrow:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.scrow label{flex:1;display:flex;align-items:center;gap:10px;margin:0;font-weight:500;cursor:pointer;min-width:0}
+.scrow label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrow input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.scrow select{width:auto;min-height:32px;padding:2px 8px;font-size:13px}
+.scrow.had{opacity:.55}
+.cust{display:grid;gap:8px;margin:14px 0 4px;padding:12px;border:1px dashed var(--line);border-radius:var(--rs)}
+.cust .row{margin:0}
+.cust a{color:var(--acc)}
+#infoDlg{max-width:min(560px,94vw);width:100%}
+#infoList{display:grid;gap:6px;margin:12px 0;max-height:360px;overflow:auto}
+#infoList .cand{display:flex;align-items:center;gap:12px;text-align:left;justify-content:flex-start;min-height:52px;padding:6px 10px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-color:var(--line)}
+#infoList .cand:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#infoList .cand img,#infoList .cand .ci{width:64px;height:30px;object-fit:cover;border-radius:4px;flex:none;background:var(--line)}
+#infoList .cand>span{display:grid;gap:1px;min-width:0}
+#infoList .cand b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#infoList .cand .mute{font-size:12px}
+#ownedPanel a{color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;left:calc(50% + var(--railW) / 2);bottom:22px;transform:translateX(-50%);background:rgba(20,22,31,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;max-width:min(92vw,640px);z-index:20;box-shadow:0 14px 40px rgba(0,0,0,.45);font-size:14px}
+#toast.on{display:flex}
+#toast button{background:transparent;color:#ffd166;border-color:transparent;min-height:32px}
+#banner{display:none;background:#ffc54d;color:#1a1400;padding:10px max(4vw,16px);font-weight:600}
+
+/* =========================================================
+   Skin decorations
+   ========================================================= */
+/* Night: soft glow behind the page */
+html[data-skin=night]{--page:radial-gradient(1200px 500px at 85% -10%,rgba(108,140,255,.14),transparent 60%)}
+
+/* Arcade: the original pixel look */
+html[data-skin=arcade] #hero::before{background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 75%,transparent) 45%,transparent 85%),linear-gradient(0deg,var(--bg),transparent 50%)}
+
+/* Phantom: red, black and white, slanted cut-out panels */
+html[data-skin=phantom]{--page:linear-gradient(112deg,transparent 70%,rgba(224,20,31,.08) 70%)}
+html[data-skin=phantom] #hero::before{background:radial-gradient(circle,rgba(0,0,0,.35) 1.6px,transparent 1.8px) 0 0/12px 12px,linear-gradient(90deg,#d7141f 0%,rgba(215,20,31,.88) 40%,transparent 80%),linear-gradient(0deg,#0b0b0b,transparent 45%)}
+html[data-skin=phantom] h1,html[data-skin=phantom] h2,html[data-skin=phantom] h3{text-transform:uppercase;letter-spacing:.02em;font-weight:400}
+html[data-skin=phantom] .rn{display:inline-block;padding:0 .06em}
+html[data-skin=phantom] #hero h1{transform:rotate(-2deg)}
+html[data-skin=phantom] .hd h2{background:#fff;color:#0b0b0b;padding:4px 14px 2px;transform:rotate(-2deg) skewX(-8deg);box-shadow:5px 5px 0 #e0141f}
+html[data-skin=phantom] .eyebrow{color:#fff;background:#0b0b0b;display:inline-block;padding:2px 10px}
+html[data-skin=phantom] .slot{clip-path:polygon(0 0,100% 0,98% 100%,0 97%);border-color:#fff}
+html[data-skin=phantom] .ask{clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);border-color:#fff}
+html[data-skin=phantom] button:where(:not(.wcb,.nav)){transform:skewX(-8deg)}
+html[data-skin=phantom] #rail{background:#0b0b0b;border-right:3px solid #e0141f}
+html[data-skin=phantom] .nav[aria-current=true]{background:#e0141f;color:#fff;clip-path:polygon(0 0,100% 8%,97% 100%,2% 92%)}
+html[data-skin=phantom] .nav[aria-current=true] svg{color:#fff}
+html[data-skin=phantom] .card .cv{clip-path:polygon(0 0,100% 2%,100% 100%,0 98%)}
+html[data-skin=phantom] .card:nth-child(even) .cv{clip-path:polygon(0 2%,100% 0,100% 98%,0 100%)}
+html[data-skin=phantom] .pills button[aria-pressed=true]{background:#e0141f;color:#fff;border-color:#fff}
+
+/* Aero: sky, glossy glass, bubbles and a green hill */
+html[data-skin=aero]{--page:
+ radial-gradient(circle at 34% 32%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,0) 9%) 8% 22%/90px 90px no-repeat,
+ radial-gradient(circle closest-side,rgba(255,255,255,.12) 0 58%,rgba(255,255,255,.6) 90%,rgba(255,255,255,0) 100%) 8% 22%/90px 90px no-repeat,
+ radial-gradient(circle at 34% 32%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,0) 8%) 88% 12%/140px 140px no-repeat,
+ radial-gradient(circle closest-side,rgba(255,255,255,.12) 0 58%,rgba(255,255,255,.6) 90%,rgba(255,255,255,0) 100%) 88% 12%/140px 140px no-repeat,
+ radial-gradient(circle at 34% 32%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 10%) 70% 64%/70px 70px no-repeat,
+ radial-gradient(circle closest-side,rgba(255,255,255,.12) 0 58%,rgba(255,255,255,.6) 90%,rgba(255,255,255,0) 100%) 70% 64%/70px 70px no-repeat,
+ url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 400' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2390e05a'/><stop offset='1' stop-color='%23329a2c'/></linearGradient><linearGradient id='h' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23b8f07a'/><stop offset='1' stop-color='%2352b53a'/></linearGradient></defs><path d='M0 260 C300 150 600 170 900 230 S1400 160 1600 200 V400 H0Z' fill='url(%23h)' opacity='.75'/><path d='M0 330 C400 230 800 250 1100 300 S1500 270 1600 290 V400 H0Z' fill='url(%23g)'/></svg>") bottom/100% 38vh no-repeat,
+ linear-gradient(180deg,#2aa6ef 0%,#7fd0fb 40%,#d6f3ff 75%,#e9fbff 100%)}
+html[data-skin=aero] .panel,html[data-skin=aero] .slot,html[data-skin=aero] .row-item,html[data-skin=aero] .ask,html[data-skin=aero] dialog{background-image:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.25) 48%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.3));box-shadow:var(--shadow),inset 0 1px 0 #fff}
+html[data-skin=aero] button:where(:not(.card,.topt,.del,.nav,.wcb)){background-image:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 50%,rgba(220,240,255,.6) 51%,rgba(255,255,255,.85));border-color:rgba(120,170,210,.6);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,80,140,.15)}
+html[data-skin=aero] button.pri,html[data-skin=aero] .seg button[aria-pressed=true],html[data-skin=aero] .vt2 button[aria-pressed=true]{background-image:linear-gradient(180deg,#8ff08f,#36c24f 50%,#1fa63f 51%,#3fd35c);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.4);border-color:#178a33}
+html[data-skin=aero] .pills button[aria-pressed=true]{background-image:linear-gradient(180deg,#9bd8ff,#2f97e6 50%,#1279cf 51%,#3aa6f0);color:#fff;border-color:#0f63a8}
+html[data-skin=aero] #bar{color:#0b2a3d;background:linear-gradient(rgba(255,255,255,.55),transparent)}
+html[data-skin=aero] #bar.solid{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.45));border-bottom-color:rgba(255,255,255,.9)}
+html[data-skin=aero] #rail{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.45));border-right-color:rgba(255,255,255,.9);box-shadow:inset -1px 0 0 rgba(120,170,210,.4)}
+html[data-skin=aero] .nav{color:#2b5470}
+html[data-skin=aero] .nav[aria-current=true]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(190,230,255,.8));box-shadow:inset 0 1px 0 #fff,0 1px 4px rgba(0,80,140,.2);color:#0b2a3d}
+html[data-skin=aero] #hero::before{background:linear-gradient(90deg,rgba(214,243,255,.95) 0%,rgba(214,243,255,.75) 42%,transparent 80%),linear-gradient(0deg,rgba(214,243,255,.9),transparent 40%)}
+html[data-skin=aero] #hero h1{color:#0b4a7a;text-shadow:0 1px 0 #fff}
+html[data-skin=aero] .eyebrow{color:#11823a}
+html[data-skin=aero] input,html[data-skin=aero] select,html[data-skin=aero] textarea{background:rgba(255,255,255,.8);border-color:rgba(120,170,210,.6)}
+html[data-skin=aero] .chip{background:rgba(255,255,255,.7)}
+html[data-skin=aero] #toast{background:linear-gradient(180deg,#3aa6f0,#1279cf)}
+
+/* Y2K Desktop: blue title bars, beige windows, green go button, hills under a blue sky */
+html[data-skin=y2k]{--page:
+ url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%236fc13a'/><stop offset='1' stop-color='%23347d1c'/></linearGradient></defs><path d='M0 250 C350 120 800 110 1200 210 C1400 260 1500 260 1600 240 V500 H0Z' fill='url(%23g)'/></svg>") bottom/100% 45vh no-repeat,
+ radial-gradient(60% 40% at 30% 25%,rgba(255,255,255,.55),transparent 70%),
+ radial-gradient(40% 25% at 75% 18%,rgba(255,255,255,.45),transparent 70%),
+ linear-gradient(180deg,#2f6fd6 0%,#6aa4ec 45%,#a9cdf5 70%)}
+html[data-skin=y2k] body{font-size:14px}
+html[data-skin=y2k] #bar,html[data-skin=y2k] #bar.solid{background:linear-gradient(180deg,#3d8af7 0%,#0a5fd8 8%,#0b54c2 85%,#0a3f9b 100%);border-bottom:1px solid #072f80;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-skin=y2k] #rail{background:linear-gradient(90deg,#d3e5fa,#fff 60%);border-right:3px solid #0a5fd8}
+html[data-skin=y2k] .nav{color:#000;font-weight:400;border-radius:3px}
+html[data-skin=y2k] .nav:hover,html[data-skin=y2k] .nav[aria-current=true]{background:#316ac5;color:#fff}
+html[data-skin=y2k] .nav[aria-current=true] svg{color:#fff}
+html[data-skin=y2k] #burger .logo{font-style:italic;color:#0a3f9b}
+html[data-skin=y2k] .wcb{width:30px;height:30px;margin:7px 2px;border:1px solid #fff;border-radius:4px;background:linear-gradient(180deg,#5a9cf8,#2563d8)}
+html[data-skin=y2k] .wcb svg{stroke-width:2}
+html[data-skin=y2k] .wcb.x{background:linear-gradient(180deg,#e9806a,#c83a1e)}
+html[data-skin=y2k] .wc{padding-right:6px}
+html[data-skin=y2k] #bar .logo{font-style:italic;text-shadow:1px 1px 1px #082c6c}
+html[data-skin=y2k] #stats,html[data-skin=y2k] #stats b{color:#fff}
+html[data-skin=y2k] .slot{border:3px solid #0a5fd8;border-top-width:26px}
+html[data-skin=y2k] .panel,html[data-skin=y2k] .ask,html[data-skin=y2k] dialog{border:3px solid #0a5fd8;border-top-width:0;box-shadow:var(--shadow)}
+html[data-skin=y2k] .ask::before,html[data-skin=y2k] dialog::before{content:attr(data-title);display:block;margin:-16px -16px 12px;padding:6px 12px;background:linear-gradient(180deg,#3d8af7,#0a5fd8 15%,#0b54c2 85%,#0a3f9b);color:#fff;font:bold 14px "Trebuchet MS",sans-serif;text-shadow:1px 1px 1px #082c6c;border-radius:6px 6px 0 0}
+html[data-skin=y2k] dialog::before{margin:-22px -22px 14px}
+html[data-skin=y2k] #det::before{margin:0}
+html[data-skin=y2k] button:where(:not(.card,.topt,.del,.nav,.wcb)){border:1px solid #003c74;background:var(--btn);color:#000;font-weight:400}
+html[data-skin=y2k] button.pri,html[data-skin=y2k] .seg button[aria-pressed=true],html[data-skin=y2k] .vt2 button[aria-pressed=true]{background:linear-gradient(180deg,#5fc85f,#3c9a3c 45%,#2f8a2f 55%,#3aa13a);color:#fff;font-style:italic;font-weight:700;text-shadow:1px 1px 1px #145214;border-color:#1f6b1f;border-radius:10px}
+html[data-skin=y2k] .pills button{background:var(--btn);border-color:#7f9db9}
+html[data-skin=y2k] .pills button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#c1d2ee);border-color:#316ac5;color:#000;font-weight:700}
+html[data-skin=y2k] #hero::before{background:linear-gradient(90deg,rgba(47,111,214,.95) 0%,rgba(47,111,214,.7) 45%,transparent 80%),linear-gradient(0deg,rgba(47,111,214,.9),transparent 40%)}
+html[data-skin=y2k] #hero{color:#fff}
+html[data-skin=y2k] #hero h1{text-shadow:2px 2px 2px #082c6c}
+html[data-skin=y2k] #hero .why,html[data-skin=y2k] #hero .rev,html[data-skin=y2k] .eyebrow{color:#e8f1ff}
+html[data-skin=y2k] #hero .note{color:#000}
+html[data-skin=y2k] .hd h2,html[data-skin=y2k] .hd p{color:#fff;text-shadow:1px 1px 2px #082c6c}
+html[data-skin=y2k] .row-item{border:1px solid #7f9db9}
+html[data-skin=y2k] .card .nm2{color:#fff;text-shadow:1px 1px 2px #082c6c}
+html[data-skin=y2k] .card .sub2{color:#e8f1ff}
+html[data-skin=y2k] .slot.open{background:rgba(236,233,216,.75);border:2px dashed #0a5fd8}
+html[data-skin=y2k] #toast{background:#ffffe1;color:#000;border:1px solid #000;border-radius:4px}
+html[data-skin=y2k] #toast button{color:#0a5fd8}
+html[data-skin=y2k] footer{color:#fff}
+
+/* Glass: dark, frosted panels over soft colour blobs */
+html[data-skin=glass]{--page:
+ radial-gradient(40vw 40vw at 10% 15%,rgba(122,162,255,.45),transparent 60%),
+ radial-gradient(35vw 35vw at 90% 30%,rgba(255,122,182,.35),transparent 60%),
+ radial-gradient(45vw 35vw at 55% 100%,rgba(80,230,200,.25),transparent 60%)}
+html[data-skin=glass] .slot,html[data-skin=glass] .panel,html[data-skin=glass] .row-item,html[data-skin=glass] .ask{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-skin=glass] .pills button[aria-pressed=true]{background:rgba(255,255,255,.9)}
+
+/* Custom background: the image behind everything, frosted panels on top */
+html[data-skin=custom]{--page:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 92%,transparent)),var(--heroImg) center/cover no-repeat fixed}
+html[data-skin=custom] #hero::before{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 85%,transparent) 0%,color-mix(in srgb,var(--bg) 45%,transparent) 50%,transparent 85%),linear-gradient(0deg,color-mix(in srgb,var(--bg) 80%,transparent),transparent 45%)}
+/* new pieces (logo, active bar, slot stripe, toolbar) per skin */
+html[data-skin=phantom] .mark .mg,html[data-skin=arcade] .mark .mg,html[data-skin=y2k] .mark .mg{display:none}
+html[data-skin=phantom] .nav[aria-current=true]::before,html[data-skin=y2k] .nav[aria-current=true]::before,html[data-skin=y2k] .slot::before{display:none}
+html[data-skin=phantom] .eyebrow{border-radius:0;border:0;letter-spacing:.12em}
+html[data-skin=phantom] .eyebrow::before{background:#e0141f;box-shadow:none;border-radius:0}
+html[data-skin=phantom] .lib-top{border:2px solid #fff;clip-path:polygon(0 0,100% 0,99.4% 100%,0 100%)}
+html[data-skin=phantom] .pills button[aria-pressed=true]{box-shadow:3px 3px 0 #fff}
+html[data-skin=phantom] .slot::before{height:5px;box-shadow:none}
+html[data-skin=phantom] #burger .wm{text-transform:uppercase;font-family:"Anton",sans-serif;font-weight:400;letter-spacing:.03em}
+html[data-skin=phantom] #burger .wm b{background:#e0141f;color:#fff;padding:0 4px;display:inline-block;transform:rotate(-3deg)}
+html[data-skin=y2k] #burger .wm b{color:#3c9a3c}
+html[data-skin=y2k] .eyebrow{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);border-radius:4px}
+html[data-skin=y2k] .eyebrow::before{background:#7fe07f;box-shadow:none}
+html[data-skin=y2k] .lib-top{border:1px solid #7f9db9;border-radius:6px;box-shadow:inset 0 1px 0 #fff,var(--shadow)}
+html[data-skin=y2k] .search input,html[data-skin=y2k] .lib-tools select{background:#fff;border:1px solid #7f9db9;border-radius:2px}
+html[data-skin=y2k] .pills button{background:transparent;border-color:transparent}
+html[data-skin=y2k] .pills button:hover{background:#c1d2ee}
+html[data-skin=y2k] ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#c8d7f5,#a9c2f0);border:1px solid #fff;border-radius:3px;background-clip:border-box}
+html[data-skin=aero] .eyebrow{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.9)}
+html[data-skin=aero] ::-webkit-scrollbar-thumb{background-color:rgba(22,131,232,.35)}
+html[data-skin=arcade] .eyebrow{border-radius:4px}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .12s,transform .08s}button:active{transform:translateY(1px)}html[data-skin=phantom] button:active{transform:skewX(-8deg) translateY(1px)}}
+</style>
+</head>
+<body>
+<div id="banner" role="status"></div>
+
+<nav id="rail" aria-label="Menu">
+ <button type="button" class="nav" id="burger" aria-label="Expand menu" aria-expanded="false" title="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><span class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="pnMask"><rect width="64" height="64" fill="#fff"/><rect x="28" y="9" width="31" height="46" rx="7.5" stroke="#000" stroke-width="7"/></mask><linearGradient id="pnGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#pnMask)"><rect class="mb" x="9.5" y="9" width="31" height="46" rx="7.5" transform="rotate(-18 25 32)"/></g><rect class="mf" x="28" y="9" width="31" height="46" rx="7.5"/><rect class="mg" x="28" y="9" width="31" height="46" rx="7.5"/><path class="mt" d="M35 23l8.5 9-8.5 9M43.5 23l8.5 9-8.5 9"/></svg><span class="wm">Play <b>next</b></span></span></button>
+ <button type="button" class="nav" data-go="hero" title="Tonight"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4 1.8 4.2L18 12l-4.2 1.8L12 18l-1.8-4.2L6 12l4.2-1.8z"/></svg><span>Tonight</span></button>
+ <button type="button" class="nav" data-go="nowSec" title="Now playing"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v14h-5z"/></svg><span>Now playing</span></button>
+ <button type="button" class="nav" id="railSpin" title="Spin"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg><span>Spin</span></button>
+ <div class="rlbl" aria-hidden="true">Library</div>
+ <button type="button" class="nav" data-go="libSec" data-f="" title="Library"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg><span>All games</span></button>
+ <button type="button" class="nav small" data-go="libSec" data-f="long" title="Long-haul"><i class="dot k-long"></i><span>Long-haul</span></button>
+ <button type="button" class="nav small" data-go="libSec" data-f="mid" title="Variety"><i class="dot k-mid"></i><span>Variety</span></button>
+ <button type="button" class="nav small" data-go="libSec" data-f="burst" title="Burst"><i class="dot k-burst"></i><span>Burst</span></button>
+ <button type="button" class="nav small" data-go="libSec" data-f="social" title="Duo"><i class="dot k-social"></i><span>Duo</span></button>
+ <button type="button" class="nav small" data-go="libSec" data-f="couch" title="Couch co-op"><svg class="i" viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 19c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5zm12.6 0c0-1.9-.7-3.6-1.9-4.9.9-.4 2-.6 3.3-.6 3.3 0 6 2.5 6 5.5z"/></svg><span>Couch co-op</span></button>
+ <button type="button" class="nav" data-go="libSec" data-f="done" title="Finished"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg><span>Finished</span></button>
+ <div class="rsep"></div>
+ <button type="button" class="nav" id="addBtn" title="Add games"><svg class="i" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span>Add games</span></button>
+ <div class="rgrow"></div>
+ <button type="button" class="nav" id="guideBtn" title="Guide &amp; FAQ"><svg class="i" viewBox="0 0 24 24"><path d="M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg><span>Guide &amp; FAQ</span></button>
+ <button type="button" class="nav" id="themeBtn" title="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>
+</nav>
+<div id="edge" aria-hidden="true"><i data-ht="12"></i><i data-ht="13"></i><i data-ht="14"></i></div>
+<header id="bar">
+ <div class="drag" id="drag"><div id="stats"></div></div>
+ <div class="wc" id="wc">
+  <button type="button" class="wcb" data-win="min" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M1 6.5h10"/></svg></button>
+  <button type="button" class="wcb" data-win="max" aria-label="Maximize" id="maxBtn"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></button>
+  <button type="button" class="wcb x" data-win="close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+ </div>
+</header>
+
+<section id="hero">
+ <div class="wrap">
+  <div id="pick" aria-live="polite"></div>
+  <div class="ask" data-title="Tonight">
+   <div><div class="lbl">Who's playing?</div>
+    <div class="seg" id="who"><button type="button" data-v="solo">Just me</button><button type="button" data-v="duo">The two of us</button></div></div>
+   <div class="solo"><div class="lbl">How much time do you have?</div>
+    <div class="seg" id="time"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hour</button><button type="button" data-v="120">2+ hours</button></div></div>
+   <div class="solo"><div class="lbl">How much energy?</div>
+    <div class="seg" id="energy"><button type="button" data-v="low">Wiped out</button><button type="button" data-v="ok">Okay</button><button type="button" data-v="high">Locked in</button></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="blk" id="nowSec">
+ <div class="wrap">
+  <div class="hd"><h2 data-rn>Now playing</h2><p>One game per slot. A new one gets in when this one is finished, shelved or dropped.</p></div>
+  <div id="slots"></div>
+ </div>
+</section>
+
+<section class="blk" id="libSec">
+ <div class="wrap">
+  <div class="hd"><h2 data-rn>Library</h2><p id="libSub">Click a game for what it's about and how well it's rated.</p></div>
+  <div class="lib-top">
+   <div class="pills" id="pills" role="group" aria-label="Filter"></div>
+   <div class="lib-tools">
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg><input id="q" type="search" placeholder="Search name or tag" aria-label="Search by name or tag"></label>
+    <select id="sortBy" aria-label="Sort">
+     <option value="recent">Recently played</option><option value="rated">Best rated</option><option value="gems">Unplayed, best rated</option><option value="played">Most played</option><option value="name">Name</option>
+    </select>
+    <div class="vt2 txt" id="srcT" role="group" aria-label="Show Steam or other games"></div>
+    <div class="vt2 txt" id="instT" role="group" aria-label="Show installed or not installed games"></div>
+    <div class="vt2" role="group" aria-label="View">
+     <button type="button" id="vGrid" title="Grid" aria-label="Grid view"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></button>
+     <button type="button" id="vList" title="List" aria-label="List view"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zM4 16h16v3H4z"/></svg></button>
+    </div>
+    <button type="button" id="spinBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Spin</button>
+   </div>
+  </div>
+  <div id="grid"></div>
+  <div id="list"></div>
+ </div>
+</section>
+<footer><div class="wrap">Ratings come from Steam user reviews and, where the store lists one, Metacritic. Masterpiece = 95%+ positive with 5,000+ reviews, or Metacritic 90+. Acclaimed = 90%+ with 1,000+, or Metacritic 85+.</div></footer>
+
+<dialog id="dlg" data-title="Play next"><form method="dialog"><h3 id="dTitle"></h3><div id="dBody"></div><div class="row" id="dRow"></div></form></dialog>
+<dialog id="det" aria-label="Game details"></dialog>
+<input type="file" id="coverFile" accept="image/*" hidden>
+<dialog id="infoDlg" aria-label="Find game info" data-title="Find game info">
+ <h3>Find game info</h3>
+ <p class="mute" style="margin:0 0 12px;font-size:14px">Pick the right game. Its description, cover, genres and review score come from that page. Only the name you search for is sent, to Wikipedia and the Steam store.</p>
+ <form id="infoForm" class="ownrow"><input id="infoQ" aria-label="Game name to search for" autocomplete="off"><button type="submit">Search</button></form>
+ <div id="infoList" role="list"></div>
+ <div class="row"><button type="button" class="ghost" id="infoNone">Remove info</button><button type="button" class="ghost" id="infoClose" style="margin-inline-start:auto">Close</button></div>
+</dialog>
+<dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><img class="sc" id="spImg" alt=""><div class="sn" id="spName"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button></div></dialog>
+<dialog id="themes" aria-label="Settings" data-title="Settings">
+ <div class="stop"><h3>Settings</h3><div class="seg" id="sTabs" role="group" aria-label="Section"><button type="button" data-tab="look" aria-pressed="true">Appearance</button><button type="button" data-tab="guide" aria-pressed="false">Guide &amp; FAQ</button></div></div>
+ <div id="tabLook"><p class="mute">Pick a look, or upload your own background and the app takes its colours from it.</p><div class="opts" id="tOpts"></div><div class="row"><input type="file" id="bgFile" accept="image/*" hidden><button type="button" class="pri" id="bgUp">Upload a background</button></div></div>
+ <div id="tabGuide" hidden></div>
+ <div class="row" style="justify-content:flex-end"><button type="button" id="tClose">Done</button></div>
+</dialog>
+<dialog id="welcome" aria-label="Where did you leave off?" data-title="Welcome back"><h3 id="wTitle"></h3><p class="mute" id="wSub"></p><label for="wNote">Where did you leave off?</label><textarea id="wNote" rows="3" placeholder="e.g. Just beat the second boss, next: talk to the blacksmith" style="margin-top:6px"></textarea><div class="row"><button type="button" class="pri" id="wSave">Save note</button><button type="button" class="ghost" id="wSkip">Skip</button></div></dialog>
+<dialog id="addDlg" aria-label="Add games" data-title="Add games">
+ <h3>Add games</h3>
+ <div class="grid2">
+  <div class="panel" id="steamPanel">
+   <b>From your Steam library</b>
+   <p class="mute" id="steamInfo" style="margin:0;font-size:14px">Reads your games, playtime and collections from Steam on this PC, then sorts them into slot types using their Steam tags. Nothing in Steam is changed.</p>
+   <button class="pri" type="button" id="scanBtn">Scan Steam library</button>
+   <div id="steamPick" hidden>
+    <div><label for="sSrc">Add which games?</label><select id="sSrc"></select></div>
+    <button type="button" id="importBtn">Add to library</button>
+   </div>
+  </div>
+  <div class="panel" id="ownedPanel">
+   <b>Import your whole Steam library (one time)</b>
+   <p class="mute" style="margin:0;font-size:14px">Finds games you own but never launched on this PC. Paste your Steam Web API key from <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">steamcommunity.com/dev/apikey</a>. It's sent only to Steam for this one request and never saved. Revoke it on that page afterwards.</p>
+   <div class="ownrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Steam Web API key" aria-label="Steam Web API key"><button type="button" id="ownedBtn">Import</button></div>
+   <p class="mute" id="ownedMsg" role="status" style="margin:0;font-size:14px"></p>
+  </div>
+  <div class="panel" id="scPanel">
+   <b>From your desktop shortcuts</b>
+   <p class="mute" style="margin:0;font-size:14px">Emulators, other launchers, anything with a shortcut on your desktop. Tick the games and pick their slot type. Play in Play next then starts them.</p>
+   <button type="button" id="scFind">Find desktop shortcuts</button>
+   <div id="scList" hidden></div>
+   <button type="button" class="pri" id="scAdd" hidden>Add selected</button>
+  </div>
+  <form class="panel" id="addForm">
+   <b>Add one by hand</b>
+   <div><label for="aName">Name</label><input id="aName" required placeholder="e.g. Hades"></div>
+   <div><label for="aPath">Starts with (optional)</label><div class="ownrow"><input id="aPath" readonly placeholder="A program, shortcut or emulator shortcut"><button type="button" id="aBrowse">Browse…</button></div></div>
+   <div class="two">
+    <div><label for="aKind">Slot type</label><select id="aKind"><option value="long">Long-haul</option><option value="mid">Variety</option><option value="burst">Burst</option><option value="social">Duo</option></select></div>
+    <div><label for="aHours">Length (hours)</label><input id="aHours" type="number" min="0" step="1" placeholder="HLTB main"></div>
+   </div>
+   <button type="submit">Add to library</button>
+  </form>
+ </div>
+ <div class="row"><button type="button" class="ghost" id="addClose">Done</button></div>
+</dialog>
+<div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Undo</button></div>
+
+<script>
+{
+const SLOTS=['long','mid','burst','social'];
+// 'social' is kept as the stored key for the Duo slot, so older saves keep working.
+const KINDS={long:{n:'Long-haul',d:'A story game or JRPG to make real progress in.'},mid:{n:'Variety',d:'Something in between: a shorter adventure, puzzle, sim or cozy game.'},burst:{n:'Burst',d:'A roguelike or anything you can drop into for one run.'},social:{n:'Duo',d:'A couch co-op game the two of you can make progress in together.'},unsorted:{n:'Unsorted',d:''}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host=window.chrome?.webview||null;
+const LS='playnext-v1';
+const IC={duo:'<svg viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 19c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5zm12.6 0c0-1.9-.7-3.6-1.9-4.9.9-.4 2-.6 3.3-.6 3.3 0 6 2.5 6 5.5z"/></svg>',dice:'<svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',dl:'<svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',more:'<svg class="i" viewBox="0 0 24 24"><path d="M6 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>'};
+let games=[],undo=null,loaded=false,scan=null,SHOW=120,meta=new Map(),lastScanAt=0,kf='';
+let settings={skin:'night',bgs:[],bg:null,view:'grid',ctx:{time:null,energy:null,who:'solo'},sort:'recent'};
+
+const ago=t=>{if(!t)return'never';const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d<2?'yesterday':d<14?d+' days ago':d<60?Math.round(d/7)+' weeks ago':d<730?Math.round(d/30)+' months ago':Math.round(d/365)+' years ago'};
+const hrs=m=>m>=60?Math.round(m/60)+'h played':m>0?m+' min played':'';
+const dur=m=>m>=60?`${Math.floor(m/60)}h ${m%60?m%60+'m':''}`.trim():m+' min';
+
+/* ---------- Steam data, artwork, ratings ---------- */
+// Info for a game: Steam's store data for Steam games, looked-up info (g.info) for the others.
+const M=g=>(g.steam&&meta.get(g.steam))||(!g.steam&&g.info)||{};
+const okUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+// Steam's local artwork cache first (instant, offline), then Steam's CDN, then hidden.
+const art=(g,file,fb,cls,extra='')=>g.steam&&host?`<img class="${cls}" alt="" loading="lazy" src="https://steamart.test/${esc(g.steam)}/${file}" data-fb="${esc(okUrl(fb))}" ${extra}>`:!g.steam&&(okUrl(g.cover)||okUrl(fb))?`<img class="${cls}" alt="" loading="lazy" src="${esc(okUrl(g.cover)||okUrl(fb))}" ${extra}>`:'';
+const fileName=p=>String(p||'').split(/[\\/]/).pop();
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;if(i.dataset.fb){i.src=i.dataset.fb;i.dataset.fb=''}else i.classList.add('gone')},true);
+const tagsOf=g=>M(g).tags?.length?M(g).tags:(g.tags||[]);
+const chips=(g,n=3)=>{const t=tagsOf(g);return t.length?`<div class="chipset">${t.slice(0,n).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''};
+function acclaim(g){
+ const m=M(g),p=m.pct|0,c=m.count|0,mc=m.mc|0;
+ if((p>=95&&c>=5000)||mc>=90)return{t:'Masterpiece',c:'gold'};
+ if((p>=90&&c>=1000)||mc>=85)return{t:'Acclaimed',c:'good'};
+ if(p>=80&&c>=200)return{t:'Well liked',c:'ok'};
+ if(c>=200&&p<60)return{t:'Divisive',c:'meh'};
+ return null;
+}
+const badge=g=>{const a=acclaim(g);return a?`<span class="verdict v-${a.c}">${a.t}</span>`:''};
+const mcTag=g=>{const v=M(g).mc;return v?`<span class="mc ${v>=75?'':v>=50?'mid':'low'}" title="Metacritic critic score">MC ${v}</span>`:''};
+const revLine=g=>{const m=M(g);return m.count?`${badge(g)}${mcTag(g)}<span>${esc(m.label||'')} · ${m.pct}% of ${Number(m.count).toLocaleString()}</span>`:m.mc?`${badge(g)}${mcTag(g)}`:''};
+const SRC={steam:'the Steam store',wiki:'Wikipedia'};
+const score=g=>{const m=M(g);return m.count?(m.pct||0)*(m.count/(m.count+100))+(m.mc?m.mc*0.15:0):m.mc?m.mc*0.9:-1};
+const installed=g=>!g.steam||M(g).installed!==false;
+
+const COOP=['Local Co-Op','Co-op','Local Multiplayer','Split Screen','Co-op Campaign','Online Co-Op','Party Game','Multiplayer'];
+const BURST=['Roguelike','Roguelite','Action Roguelike','Roguelike Deckbuilder','Auto Battler','Arcade','Bullet Hell','Bullet Heaven','Score Attack','Survivors-like','Card Battler'];
+const LONG=['JRPG','Story Rich','RPG','Visual Novel','Party-Based RPG','CRPG','Action RPG','Open World','Narrative','Choices Matter','Souls-like','Turn-Based Combat','Turn-Based RPG'];
+const MID=['Metroidvania','Adventure','Puzzle','Platformer','Puzzle Platformer','2D Platformer','3D Platformer','Cozy','Farming Sim','Life Sim','Simulation','City Builder','Colony Sim','Management','Strategy','Exploration','Point & Click','Detective','Mystery','Sandbox','Building','Survival','Hidden Object','Relaxing','Casual','Short','Racing','Sports','Rhythm','Stealth','Hack and Slash',"Beat 'em up",'Action-Adventure'];
+const isCouch=g=>(M(g).couch|0)===2;
+// m: Steam info for the game (its couch value says whether it has split/shared-screen co-op).
+function guess(tags,m){
+ tags=tags||[];
+ if((m?.couch|0)===2&&tags.slice(0,6).some(t=>COOP.includes(t)))return'social';
+ if(!tags.length)return'unsorted';
+ if(tags.some(t=>BURST.includes(t)))return'burst';
+ if(tags.slice(0,5).some(t=>LONG.includes(t)))return'long';
+ if(tags.slice(0,5).some(t=>MID.includes(t)))return'mid';
+ return'unsorted';
+}
+/* ---------- saving ---------- */
+let saveT,setT;
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{if(host)host.postMessage({type:'save',games});else try{localStorage.setItem(LS,JSON.stringify(games))}catch(e){}},150)}
+function saveSettings(){clearTimeout(setT);setT=setTimeout(()=>{if(host)host.postMessage({type:'saveSettings',settings});else try{localStorage.setItem(LS+'-set',JSON.stringify(settings))}catch(e){}},200)}
+function put(g){const i=games.findIndex(x=>x.id===g.id);if(i<0)games.push(g);else games[i]=g}
+function del(id){games=games.filter(x=>x.id!==id)}
+function commit(){persist();render();if(typeof queueInfo==='function')queueInfo()}
+function banner(t){const b=$('banner');b.textContent=t;b.style.display=t?'block':'none'}
+let seq=0;const newId=()=>'g'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
+function change(list,msg){undo=list;toast(msg);for(const [b,a] of list){if(a)put(a);else if(b)del(b.id)}commit()}
+$('tUndo').onclick=()=>{const u=undo;undo=null;$('toast').classList.remove('on');if(!u)return;for(const [b,a] of u.slice().reverse()){if(b)put(b);else if(a)del(a.id)}commit()};
+let tt;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+
+/* ---------- picking ---------- */
+const slot=k=>games.find(g=>g.status==='slot'&&g.kind===k);
+function suggest(){
+ const {time,energy,who}=settings.ctx;
+ if(who==='duo'){const D=slot('social');return D?{g:D,why:D.note?'Couch time. Pick up where you two left off.':'Couch time. Your game for the two of you.'}:null}
+ if(!time||!energy)return null;
+ const L=slot('long'),V=slot('mid'),B=slot('burst'),t=+time,opts=[];
+ if(energy==='low')opts.push([B,'Low energy: one quick run, no commitment.'],[V,'Low energy: something light and easy to pick up.']);
+ if(t>=120&&energy!=='low')opts.push([L,'You have a real session. This is the one to push forward.']);
+ if(t>=60&&energy==='high')opts.push([L,'An hour and you are focused: a good chunk of story fits.']);
+ if(t>=60&&energy==='ok')opts.push([V,'An hour and medium energy: a good fit for your in-between game.'],[L,'An hour is enough. Read your note, then play to the next save point.']);
+ if(t===30&&energy==='high')opts.push([V,'Half an hour and focused: make a bit of progress in your in-between game.'],[B,'Half an hour: a run or two.']);
+ if(t<=30)opts.push([B,'Short on time: a run fits perfectly.'],[V,'Short on time: a small step in your in-between game.']);
+ opts.push([B,'A run fits any time.'],[V,'Something in between.'],[L,'Your story game is waiting.']);
+ const hit=opts.find(o=>o[0]);return hit?{g:hit[0],why:hit[1]}:null;
+}const playBtn=(g,cls='')=>!host?'':!g.steam?(g.launch?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:''):installed(g)?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:`<button class="${cls}" type="button" data-act="install" data-id="${g.id}">${IC.dl}Install</button>`;
+
+/* ---------- render ---------- */
+function setChips(){const duo=settings.ctx.who==='duo';for(const d of document.querySelectorAll('.ask .solo'))d.hidden=duo;for(const k of ['who','time','energy'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(settings.ctx[k]||(k==='who'?'solo':''))))}
+function renderHero(){
+ const p=$('pick'),h=$('hero');
+ h.querySelector('img.hb')?.remove();h.classList.remove('empty');
+ if(!loaded){p.innerHTML='<div class="eyebrow">Loading…</div>';return}
+ const slotted=SLOTS.map(slot).filter(Boolean);
+ if(!slotted.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Start here</div><h1>Fill your slots</h1><p class="why">Pick a story game, an in-between game, a quick-run game and a game for the two of you. After that, this spot picks for you each night.</p>`;return}
+ const s=suggest(),g=s?s.g:(slot('long')||slotted[0]),m=M(g);
+ const bg=art(g,'library_hero.jpg',m.hero||g.hero,'hb');
+ if(bg)h.insertAdjacentHTML('afterbegin',bg);
+ if(!s&&settings.ctx.who==='duo'){const c=spinPool('social').length;p.innerHTML=`<div class="eyebrow">Tonight Â· Together</div><h1>What should we play?</h1><p class="why">${c?`You have ${c} games with couch co-op or in your Duo list. Spin one, or pick a game for the Duo slot so you always have one to come back to.`:'Nothing for two yet. Put a couch co-op game in your library under Duo.'}</p><div class="acts">${c?'<button type="button" class="pri" data-spinkind="social">Spin for us</button>':''}<button type="button" data-fill="couch">See couch co-op games</button></div>`;return}
+ if(!s){p.innerHTML=`<div class="eyebrow">Tonight</div><h1>What should I play?</h1><p class="why">Pick how much time and energy you have, and you get one game. No scrolling through your library.</p>`;return}
+ p.innerHTML=`<div class="eyebrow">Tonight · ${esc(KINDS[g.kind].n)}</div><h1>${esc(g.name)}</h1>
+ <p class="why">${esc(s.why)}</p>
+ ${revLine(g)?`<div class="rev">${revLine(g)}</div>`:''}
+ ${g.note?`<p class="note"><b>Where you left off:</b> ${esc(g.note)}</p>`:g.kind==='long'?'<p class="note mute">No note yet. When you stop tonight, write one line about what to do next.</p>':''}
+ <div class="acts">${playBtn(g,'pri')}<button type="button" data-act="log" data-id="${g.id}">${IC.check}I played it</button><button type="button" data-open="${g.id}">Details</button></div>`;
+}
+function renderSlots(){
+ $('slots').innerHTML=SLOTS.map(k=>{
+  const g=slot(k);
+  if(!g){const c=lib(k).length;return`<article class="slot open" style="--kc:var(--${k})"><div class="art"><span class="kt k-${k}">${KINDS[k].n}</span><button type="button" class="plus" data-fill="${k}" aria-label="Choose a ${KINDS[k].n} game"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Open slot</h3><p>${KINDS[k].d}</p><div class="btns"><button type="button" class="sm" data-fill="${k}">${c?`Choose from ${c} games`:'No games of this type yet'}</button>${spinPool(k).length?`<button type="button" class="sm" data-spinkind="${k}" title="Spin between your ${KINDS[k].n} games">${IC.dice}Spin</button>`:''}</div></div></article>`}
+  const m=M(g);
+  return `<article class="slot" style="--kc:var(--${k})"><div class="art" data-open="${g.id}" data-title="${esc(g.name)}">${art(g,'library_hero.jpg',m.hero||g.hero,'')}<span class="kt k-${k}">${KINDS[k].n}</span><span class="vt">${badge(g)}</span><h3>${esc(g.name)}</h3></div>
+  <div class="body"><div class="meta">${[g.last?'Played '+ago(g.last):'Not played yet',hrs(g.minutes),g.hours?`~${esc(g.hours)}h to beat`:'',installed(g)?'':'Not installed'].filter(Boolean).join(' · ')}</div>
+  <textarea id="n-${g.id}" data-note="${g.id}" rows="2" aria-label="Where I left off in ${esc(g.name)}" placeholder="Where I left off…">${esc(g.note)}</textarea>
+  <div class="row">${playBtn(g,'pri sm')}<button class="sm" type="button" data-act="log" data-id="${g.id}">${IC.check}Played it</button>
+   <details class="menu" style="margin-inline-start:auto"><summary aria-label="More actions">${IC.more}</summary><div class="mm"><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button><button type="button" data-act="shelve" data-id="${g.id}">Shelve for later</button><button type="button" data-act="drop" data-id="${g.id}">Drop it</button><button type="button" data-open="${g.id}">Details</button></div></details></div>
+  </div></article>`}).join('');
+}
+const lib=k=>games.filter(g=>g.status==='backlog'&&(!k||g.kind===k));
+// What a slot's Spin picks from. Duo also includes any couch co-op game in the library.
+const spinPool=k=>k==='social'?lib().filter(g=>g.kind==='social'||isCouch(g)):lib(k);
+const doneList=()=>games.filter(g=>g.status==='done'||g.status==='dropped');
+function renderPills(){
+ const P=[['','All',lib().length],['long','Long-haul',lib('long').length],['mid','Variety',lib('mid').length],['burst','Burst',lib('burst').length],['social','Duo',lib('social').length],['couch','Couch co-op',lib().filter(isCouch).length],['unsorted','Unsorted',lib('unsorted').length],['done','Finished',doneList().length]];
+ $('pills').innerHTML=P.filter(p=>p[0]!=='unsorted'||p[2]).map(([v,t,n])=>`<button type="button" data-kf="${v}" aria-pressed="${kf===v}">${v&&v!=='done'&&v!=='couch'?`<span class="dot k-${v}"></span>`:''}${t} <span class="n">${n}</span></button>`).join('');
+}
+const basePool=()=>kf==='done'?doneList():kf==='couch'?lib().filter(isCouch):lib(kf);
+// settings.inst: '' shows everything, 'yes' only installed games, 'no' only games that still need installing.
+const instOk=g=>!settings.inst||(settings.inst==='yes')===installed(g);
+// settings.src: '' everything, 'steam' only Steam games, 'other' only non-Steam games (emulators, other launchers).
+const srcOk=g=>!settings.src||(settings.src==='steam')===!!g.steam;
+function renderInst(){
+ const all=basePool(),s=all.filter(g=>g.steam).length;
+ $('srcT').innerHTML=[['','All',all.length],['steam','Steam',s],['other','Other',all.length-s]].map(([v,t,c])=>`<button type="button" data-src="${v}" aria-pressed="${(settings.src||'')===v}"${v==='other'?' title="Games outside Steam, like emulated games"':''}>${t} <span class="n">${c}</span></button>`).join('');
+ const b=all.filter(srcOk),n=b.filter(installed).length;
+ $('instT').innerHTML=[['','All',b.length],['yes','Installed',n],['no','Not installed',b.length-n]].map(([v,t,c])=>`<button type="button" data-inst="${v}" aria-pressed="${(settings.inst||'')===v}">${t} <span class="n">${c}</span></button>`).join('');
+}
+function filtered(){
+ const q=$('q').value.trim().toLowerCase(),s=settings.sort;
+ const l=basePool().filter(srcOk).filter(instOk).filter(g=>!q||g.name.toLowerCase().includes(q)||tagsOf(g).some(t=>t.toLowerCase().includes(q)));
+ const by={recent:(a,c)=>(c.last||0)-(a.last||0),rated:(a,c)=>score(c)-score(a),gems:(a,c)=>((a.minutes|0)>0)-((c.minutes|0)>0)||score(c)-score(a),played:(a,c)=>(c.minutes|0)-(a.minutes|0),name:()=>0}[kf==='done'?'done':s]||((a,c)=>(c.ended||0)-(a.ended||0));
+ return l.sort((a,c)=>(c.shelved?1:0)-(a.shelved?1:0)||by(a,c)||a.name.localeCompare(c.name));
+}
+function renderLists(){
+ renderPills();renderInst();markNav();
+ const all=filtered(),b=all.slice(0,SHOW),grid=settings.view==='grid';
+ $('vGrid').setAttribute('aria-pressed',String(grid));$('vList').setAttribute('aria-pressed',String(!grid));$('sortBy').value=settings.sort;
+ $('libSub').textContent=kf==='done'?'Everything you finished or dropped. Click one to bring it back.':"Click a game for what it's about and how well it's rated.";
+ const more=all.length>SHOW?`<div class="more">Showing ${SHOW} of ${all.length}<button type="button" class="sm" id="moreBtn">Show more</button></div>`:'';
+ const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':games.some(g=>g.status==='backlog')?'Nothing matches.':'Your library is empty. Use Add games at the top to scan Steam.'}</div>`;
+ const sub=g=>kf==='done'?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
+ $('grid').hidden=!grid;$('list').hidden=grid;
+ if(grid){
+  $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}" data-open="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
+ }else{
+  $('list').innerHTML=b.length?b.map(g=>`<div class="row-item">${art(g,'header.jpg',M(g).img||g.img,'th','data-open="'+g.id+'"')||'<span class="th"></span>'}<div class="info" data-open="${g.id}"><span class="nm"><span class="kd2"><span class="dot k-${g.kind}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></span></span>${esc(g.name)} ${badge(g)} ${mcTag(g)}</span><span class="mute">${[tagsOf(g).slice(0,3).join(', '),kf==='done'?sub(g):hrs(g.minutes),g.last&&kf!=='done'?'last '+ago(g.last):'',installed(g)?'':'not installed',g.auto?'type guessed from tags':''].filter(Boolean).join(' · ')}</span></div>
+  <div class="ctl">${kf==='done'?`<button class="sm" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:`<select aria-label="Slot type for ${esc(g.name)}" data-kind="${g.id}">${Object.keys(KINDS).map(k=>`<option value="${k}"${k===g.kind?' selected':''}>${KINDS[k].n}</option>`).join('')}</select>
+  <button class="sm pri" type="button" data-act="promote" data-id="${g.id}">Play next</button><button class="sm ghost icon" type="button" data-act="remove" data-id="${g.id}" aria-label="Remove ${esc(g.name)}" title="Remove">${IC.x}</button>`}</div></div>`).join('')+more:none;
+ }
+}
+function renderStats(){
+ const y=new Date().getFullYear(),fin=games.filter(g=>g.status==='done'&&g.ended&&new Date(g.ended).getFullYear()===y).length;
+ $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/4</b>playing</span><span><b>${lib().length}</b>in library</span><span><b>${fin}</b>finished in ${y}</span>`:'';
+}
+function render(){
+ setChips();renderHero();renderStats();
+ if(!document.activeElement?.dataset?.note&&!document.querySelector('.menu[open]'))renderSlots();
+ renderLists();ransom();
+}
+
+/* ---------- details ---------- */
+function openDetail(id){
+ const g=byId(id);if(!g)return;const m=M(g),d=$('det');
+ remember();
+ d.dataset.title=g.name;d.dataset.id=id;
+ d.innerHTML=`<button type="button" class="x sm icon" id="detX" aria-label="Close">${IC.x}</button>
+ <div class="dh">${art(g,'library_hero.jpg',m.hero||g.hero,'')}</div>
+ <div class="db">${art(g,'library_600x900.jpg',m.cover,'dc')||'<span></span>'}<div>
+  <h2>${esc(g.name)}</h2>
+  <div class="rev">${m.count?revLine(g)+'<span>Steam reviews</span>':m.mc?revLine(g)+'<span>Metacritic</span>':`<span>${g.steam?'No review data yet':g.info?'No review scores found':'Not a Steam game'}</span>`}</div>
+  ${chips(g,8)}
+  ${m.desc||g.desc?`<p class="d">${esc(m.desc||g.desc)}</p>`:''}
+  <div class="facts">${m.year?`<span>Released ${m.year}</span>`:''}<span>${g.minutes?hrs(g.minutes):g.last?'Barely played':'Never played'}</span>${g.last?`<span>Last played ${ago(g.last)}</span>`:''}<span>${installed(g)?'Installed':'Not installed'}</span>${isCouch(g)?'<span>Couch co-op (split or shared screen)</span>':(m.couch|0)===1?'<span>Local multiplayer (may be versus only)</span>':''}${m.rpt?'<span>Remote Play Together</span>':''}${g.note?`<span>Note: ${esc(g.note)}</span>`:''}</div>
+  ${!g.steam&&host?`<div class="cust"><div>${g.info?`Info from ${esc(SRC[g.info.src]||'the web')}${okUrl(g.info.url)?` · <a href="${esc(g.info.url)}" target="_blank" rel="noopener">${g.info.src==='wiki'?'Read the article':'Store page'}</a>`:''}`:infoQ.includes(g.id)||infoNow===g.id?'<span class="mute">Looking up info…</span>':'<span class="mute">No game info found yet.</span>'}</div>
+   <div class="row"><button type="button" class="sm" data-act="infopick" data-id="${g.id}">${g.info?'Wrong game? Change match…':'Find game info…'}</button>${g.info?`<button type="button" class="sm ghost" data-act="inforefresh" data-id="${g.id}">Refresh</button>`:''}</div>
+   <div>${g.launch?`Starts with <b>${esc(fileName(g.launch))}</b>`:'<span class="mute">Nothing set to start this game yet.</span>'}</div><div class="row"><button type="button" class="sm" data-act="pickrun" data-id="${g.id}">${g.launch?'Change what starts it…':'Choose program or shortcut…'}</button><button type="button" class="sm" data-act="pickcover" data-id="${g.id}">${g.cover?'Change cover…':'Add a cover image…'}</button></div><div class="mute" style="font-size:13px">Tip: copy a picture (for example from a website) and press Ctrl+V while this is open to use it as the cover.</div></div>`:''}
+  <div class="kindsel"><label for="detKind">Slot type</label><select id="detKind" data-kind="${g.id}">${Object.keys(KINDS).map(k=>`<option value="${k}"${k===g.kind?' selected':''}>${KINDS[k].n}</option>`).join('')}</select></div>
+  <div class="row">${playBtn(g,g.status==='slot'?'pri':'')}${g.status==='backlog'?`<button class="pri" type="button" data-act="promote" data-id="${g.id}">Play next</button>`:''}${g.status==='done'||g.status==='dropped'?`<button class="pri" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:''}${g.steam&&host?`<button type="button" data-act="store" data-id="${g.id}">Steam store page</button>`:''}${g.status==='backlog'?`<button class="ghost" type="button" data-act="remove" data-id="${g.id}">Remove</button>`:''}</div>
+ </div></div>`;
+ $('detX').onclick=()=>d.close();
+ if(!d.open)d.showModal();
+}
+$('det').addEventListener('click',e=>{if(e.target.id==='det')$('det').close()});
+
+/* ---------- dialog helper ---------- */
+function ask(title,body,buttons){return new Promise(res=>{
+ const d=$('dlg');$('dTitle').textContent=title;$('dBody').innerHTML=body;
+ $('dRow').innerHTML=buttons.map((b,i)=>`<button type="submit" value="${b.v}" class="${i===0?'pri':''}">${esc(b.t)}</button>`).join('')+'<button type="submit" value="" class="ghost">Cancel</button>';
+ d.onclose=()=>res(d.returnValue||null);d.returnValue='';d.showModal();
+})}
+
+/* ---------- actions ---------- */
+const byId=id=>games.find(g=>g.id===id);
+const cp=g=>g?{...g}:null;
+async function act(a,id,kindIn){
+ const g=byId(id);if(!g)return;const now=Date.now();
+ document.querySelectorAll('.menu[open]').forEach(m=>m.open=false);
+ if(a==='infopick'){openInfoPick(g);return}
+ if(a==='inforefresh'){if(g.info){host?.postMessage({type:'infoFetch',id:g.id,src:g.info.src,ref:g.info.ref});toast(`Refreshing info for ${g.name}…`)}return}
+ if(a==='pickrun'){host?.postMessage({type:'pickFile',forId:g.id});return}
+ if(a==='pickcover'){const f=$('coverFile');f.dataset.id=g.id;f.click();return}
+ if(a==='play'){
+  if(g.steam)host?.postMessage({type:'launch',appid:g.steam});
+  // Save first, so the app starts exactly the program saved with this game.
+  else{clearTimeout(saveT);host?.postMessage({type:'save',games});host?.postMessage({type:'run',id:g.id})}
+  change([[cp(g),{...g,last:now}]],`Launching ${g.name}. Have fun.`);return}
+ if(a==='install'){host?.postMessage({type:'install',appid:g.steam});toast(`Opening Steam to install ${g.name}.`);return}
+ if(a==='store'){host?.postMessage({type:'store',appid:g.steam});return}
+ if(a==='log'){change([[cp(g),{...g,last:now}]],`Logged a session of ${g.name}.`);if(g.status==='slot'){const t=$('n-'+g.id);t&&t.focus()}}
+ if(a==='finish')change([[cp(g),{...g,status:'done',ended:now}]],`${g.name} finished. Nice.`);
+ if(a==='drop')change([[cp(g),{...g,status:'dropped',ended:now}]],`Dropped ${g.name}. No guilt.`);
+ if(a==='shelve')change([[cp(g),{...g,status:'backlog',shelved:true}]],`${g.name} went back to the library, with your note.`);
+ if(a==='revive'){$('det').open&&$('det').close();change([[cp(g),{...g,status:'backlog',ended:null}]],`${g.name} is back in the library.`)}
+ if(a==='remove'){$('det').open&&$('det').close();change([[cp(g),null]],`Removed ${g.name}.`)}
+ if(a==='promote'){
+  $('det').open&&$('det').close();$('spin').open&&$('spin').close();
+  let kind=kindIn||g.kind;
+  if(kind==='unsorted'){kind=await ask(`What kind of game is ${g.name}?`,'<p>Pick the slot it belongs in.</p>',SLOTS.map(k=>({v:k,t:KINDS[k].n})));if(!kind)return}
+  const before=cp(g),next={...g,kind,auto:false,status:'slot',shelved:false},cur=slot(kind);
+  if(!cur)return change([[before,next]],`${g.name} is now your ${KINDS[kind].n.toLowerCase()} game.`);
+  const v=await ask(`Your ${KINDS[kind].n.toLowerCase()} slot is taken`,`<p>You're still playing <b>${esc(cur.name)}</b>. What happened to it?</p><p class="mute">One game per slot keeps the list short.</p>`,[{v:'shelve',t:'Shelve it'},{v:'done',t:'I finished it'},{v:'dropped',t:'Drop it'}]);
+  if(!v)return;
+  const out=v==='shelve'?{...cur,status:'backlog',shelved:true}:{...cur,status:v,ended:now};
+  change([[cp(cur),out],[before,next]],`${g.name} is in. ${cur.name} ${v==='shelve'?'is shelved':v==='done'?'is finished':'is dropped'}.`);
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b.dataset.id);return}
+ const sk=e.target.closest('[data-spinkind]');if(sk){spin(sk.dataset.spinkind);return}
+ const f=e.target.closest('[data-fill]');if(f){remember();kf=f.dataset.fill;SHOW=120;renderLists();document.querySelector('.lib-top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ const p=e.target.closest('[data-kf]');if(p){remember();kf=p.dataset.kf;SHOW=120;renderLists();return}
+ const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
+ if(e.target.id==='moreBtn'){SHOW+=120;renderLists()}
+ if(!e.target.closest('.menu'))document.querySelectorAll('.menu[open]').forEach(m=>m.open=false);
+});
+document.addEventListener('change',e=>{const k=e.target.dataset?.kind;if(k){const g=byId(k);if(g&&g.kind!==e.target.value)change([[cp(g),{...g,kind:e.target.value,auto:false}]],`${g.name} is now ${KINDS[e.target.value].n}.`)}});
+const noteT={};
+document.addEventListener('input',e=>{const id=e.target.dataset?.note;if(!id)return;clearTimeout(noteT[id]);const v=e.target.value;noteT[id]=setTimeout(()=>{const g=byId(id);if(g&&g.note!==v){put({...g,note:v,noteAt:Date.now()});persist()}},500)});
+document.addEventListener('focusout',e=>{if(e.target.dataset?.note)setTimeout(()=>{renderHero()},0)});
+
+for(const k of ['who','time','energy'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.ctx[k]=b.dataset.v;saveSettings();setChips();renderHero()});
+$('q').addEventListener('input',()=>{SHOW=120;renderLists()});
+$('sortBy').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();renderLists()});
+$('vGrid').onclick=()=>{settings.view='grid';saveSettings();renderLists()};
+$('vList').onclick=()=>{settings.view='list';saveSettings();renderLists()};
+$('srcT').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;remember();settings.src=b.dataset.src;SHOW=120;saveSettings();renderLists()};
+$('instT').onclick=e=>{const b=e.target.closest('[data-inst]');if(!b)return;remember();settings.inst=b.dataset.inst;SHOW=120;saveSettings();renderLists()};
+$('addBtn').onclick=()=>{remember();$('addDlg').showModal()};$('addClose').onclick=()=>$('addDlg').close();
+
+$('addForm').addEventListener('submit',e=>{e.preventDefault();if(!loaded)return;
+ const name=$('aName').value.trim();if(!name)return;
+ const h=parseInt($('aHours').value,10);
+ const launch=$('aPath').value||'';
+ change([[null,{id:newId(),name,kind:$('aKind').value,status:'backlog',added:Date.now(),note:'',hours:h>0?h:null,steam:'',launch}]],`Added ${name}.`);
+ $('aName').value='';$('aHours').value='';$('aPath').value='';$('aName').focus();
+});
+$('aBrowse').onclick=()=>{if(!host)return toast('Choosing a program works in the Play next app.');host.postMessage({type:'pickFile',forId:''})};
+
+/* ---------- non-Steam games: desktop shortcuts, launch file, cover ---------- */
+let shortcuts=[];
+const hasLaunch=p=>games.some(x=>x.launch&&x.launch.toLowerCase()===String(p).toLowerCase());
+$('scFind').onclick=()=>{if(!host)return toast('Finding shortcuts works in the Play next app.');$('scFind').disabled=true;$('scFind').textContent='Looking…';host.postMessage({type:'shortcuts'})};
+function onShortcuts(list){
+ shortcuts=list||[];const L=$('scList');
+ $('scFind').disabled=false;$('scFind').textContent='Look again';
+ const opts=k=>['unsorted',...SLOTS].map(v=>`<option value="${v}"${v===k?' selected':''}>${KINDS[v].n}</option>`).join('');
+ L.innerHTML=shortcuts.length?shortcuts.map((s,i)=>{const had=hasLaunch(s.path);return`<div class="scrow${had?' had':''}"><label title="${esc(s.path)}"><input type="checkbox" data-sc="${i}"${had?' disabled':''}><span>${esc(s.name)}${had?' · already added':''}</span></label>${had?'':`<select data-sck="${i}" aria-label="Slot type for ${esc(s.name)}">${opts('unsorted')}</select>`}</div>`}).join(''):'<p class="mute" style="margin:6px">No shortcuts found on your desktop.</p>';
+ L.hidden=false;$('scAdd').hidden=!shortcuts.length;
+}
+$('scAdd').onclick=()=>{
+ const add=[];
+ for(const c of $('scList').querySelectorAll('input[data-sc]:checked')){
+  const s=shortcuts[+c.dataset.sc];if(!s||hasLaunch(s.path))continue;
+  const k=$('scList').querySelector(`[data-sck="${c.dataset.sc}"]`)?.value||'unsorted';
+  add.push([null,{id:newId(),name:s.name,kind:k,status:'backlog',added:Date.now(),note:'',hours:null,steam:'',launch:s.path}]);
+ }
+ if(!add.length)return toast('Tick the games you want to add first.');
+ change(add,add.length===1?`Added ${add[0][1].name}.`:`Added ${add.length} games.`);
+ onShortcuts(shortcuts);
+};
+function onPicked(m){
+ if(!m.path)return;
+ if(!m.forId){$('aPath').value=m.path;if(!$('aName').value.trim())$('aName').value=m.name||'';return}
+ const g=byId(m.forId);if(!g)return;
+ change([[cp(g),{...g,launch:m.path}]],`${g.name} now starts with ${fileName(m.path)}.`);
+ if($('det').open&&$('det').dataset.id===g.id)openDetail(g.id);
+}
+// Covers are shrunk to at most 1200px and saved next to your list as a JPEG.
+function setCover(file,id){
+ if(!file||!host||!byId(id))return;
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{
+  const sc=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  host.postMessage({type:'saveCover',id,data:c.toDataURL('image/jpeg',.9).split(',')[1]});
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);toast("That couldn't be opened as an image.")};
+ img.src=url;
+}
+$('coverFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';setCover(f,e.target.dataset.id)});
+document.addEventListener('paste',e=>{
+ if(!$('det').open)return;const g=byId($('det').dataset.id);if(!g||g.steam)return;
+ const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;
+ e.preventDefault();setCover(it.getAsFile(),g.id);
+});
+/* ---------- game info for non-Steam games (Steam store or Wikipedia, looked up by name) ---------- */
+const infoQ=[],infoLater=new Set();let infoNow=null;
+function queueInfo(){
+ if(!host)return;
+ for(const g of games)if(!g.steam&&!g.info&&!g.infoTried&&infoNow!==g.id&&!infoQ.includes(g.id)&&!infoLater.has(g.id))infoQ.push(g.id);
+ pumpInfo();
+}
+function pumpInfo(){
+ if(infoNow||!host)return;const id=infoQ.shift();if(!id)return;
+ const g=byId(id);if(!g){pumpInfo();return}
+ infoNow=id;host.postMessage({type:'infoAuto',id,name:g.name});
+}
+function onInfo(m){
+ if(m.auto&&infoNow===m.id){infoNow=null;setTimeout(pumpInfo,600)}
+ // Couldn't reach Wikipedia: leave it for the next time the app opens.
+ if(m.auto&&m.failed){infoLater.add(m.id);return}
+ const g=byId(m.id);
+ if($('infoDlg').open&&$('infoDlg').dataset.id===m.id){if(m.error){$('infoList').innerHTML=`<p class="mute">${esc(m.error)}</p>`;return}$('infoDlg').close()}
+ else if(m.error&&!m.auto){toast(m.error);return}
+ if(!g)return;
+ if(!m.info){if(m.auto){put({...g,infoTried:true});persist();if($('det').open&&$('det').dataset.id===g.id)openDetail(g.id)}return}
+ const next={...g,info:m.info,infoTried:true};
+ // Unsorted games get a slot type from their genres, like Steam games do.
+ if(g.kind==='unsorted'){const k=guess(m.info.tags,m.info);if(k!=='unsorted'){next.kind=k;next.auto=true}}
+ put(next);commit();
+ if(!m.auto)toast(`${g.name}: info from ${SRC[m.info.src]||'the web'}.`);
+ if($('det').open&&$('det').dataset.id===g.id)openDetail(g.id);
+}
+function openInfoPick(g){
+ if(!host)return;const d=$('infoDlg');d.dataset.id=g.id;$('infoQ').value=g.name;$('infoNone').hidden=!g.info;
+ searchInfo();d.showModal();
+}
+function searchInfo(){
+ const v=$('infoQ').value.trim();if(!v)return;
+ $('infoList').innerHTML='<p class="mute">Searching Wikipedia and the Steam store…</p>';
+ host.postMessage({type:'infoSearch',id:$('infoDlg').dataset.id,name:v});
+}
+let infoCands=[];
+function onInfoCands(m){
+ if(!$('infoDlg').open||$('infoDlg').dataset.id!==m.id)return;
+ infoCands=m.list||[];
+ $('infoList').innerHTML=m.error?`<p class="mute">${esc(m.error)}</p>`:infoCands.length?infoCands.map((c,i)=>`<button type="button" class="cand" data-cand="${i}">${okUrl(c.img)?`<img src="${esc(c.img)}" alt="">`:'<span class="ci"></span>'}<span><b>${esc(c.name)}</b><span class="mute">${esc(c.note)}</span></span></button>`).join(''):'<p class="mute">Nothing found. Try a shorter or different name.</p>';
+}
+$('infoForm').addEventListener('submit',e=>{e.preventDefault();searchInfo()});
+$('infoList').addEventListener('click',e=>{const b=e.target.closest('[data-cand]');if(!b)return;const c=infoCands[+b.dataset.cand];if(!c)return;$('infoList').innerHTML=`<p class="mute">Loading info for ${esc(c.name)}…</p>`;host.postMessage({type:'infoFetch',id:$('infoDlg').dataset.id,src:c.src,ref:c.ref})});
+$('infoClose').onclick=()=>$('infoDlg').close();
+$('infoNone').onclick=()=>{const g=byId($('infoDlg').dataset.id);$('infoDlg').close();if(!g)return;change([[cp(g),{...g,info:null,infoTried:true}]],`Removed the looked-up info for ${g.name}.`);if($('det').open&&$('det').dataset.id===g.id)openDetail(g.id)};
+function onCoverSaved(id){
+ const g=byId(id);if(!g)return;
+ put({...g,cover:`https://covers.test/${id}.jpg?v=${Date.now()}`});commit();toast(`New cover for ${g.name}.`);
+ if($('det').open&&$('det').dataset.id===id)openDetail(id);
+}
+
+/* ---------- spin ---------- */
+let spinPick=null,spinTimer=null;
+let spinKind=null;
+function spin(kind){
+ spinKind=typeof kind==='string'&&KINDS[kind]?kind:null;
+ $('spT').textContent=spinKind?(spinKind==='social'?'Spin: something for the two of you':`Spin: ${KINDS[spinKind].n}`):"Can't decide?";
+ $('spSlot').hidden=true;
+ const pool=spinKind?spinPool(spinKind):filtered().filter(g=>g.status==='backlog'&&(g.kind!=='unsorted'||kf==='unsorted'));
+ const d=$('spin');if(!d.open)d.showModal();
+ if(!pool.length){$('spName').textContent='Nothing to spin here. Pick another filter.';$('spV').innerHTML='';$('spImg').removeAttribute('src');return}
+ const show=g=>{const i=$('spImg');i.classList.remove('gone');i.dataset.fb=okUrl(M(g).cover);i.src=g.steam&&host?`https://steamart.test/${g.steam}/library_600x900.jpg`:'';$('spName').textContent=g.name};
+ clearTimeout(spinTimer);$('spV').innerHTML='';$('spOpen').disabled=true;
+ const final=pool[Math.floor(Math.random()*pool.length)];
+ let n=matchMedia('(prefers-reduced-motion: reduce)').matches?0:16,delay=60;
+ const step=()=>{
+  if(n--<=0){spinPick=final;show(final);$('spV').innerHTML=`${badge(final)} <span class="mute">${esc(KINDS[final.kind].n)}${tagsOf(final).length?' · '+esc(tagsOf(final).slice(0,3).join(', ')):''}</span>`;$('spOpen').disabled=false;if(spinKind){$('spSlot').hidden=false;$('spSlot').textContent=`Put it in the ${KINDS[spinKind].n} slot`}return}
+  show(pool[Math.floor(Math.random()*pool.length)]);delay*=1.18;spinTimer=setTimeout(step,delay);
+ };
+ step();
+}
+$('spinBtn').onclick=()=>spin();$('spAgain').onclick=()=>spin(spinKind);$('spSlot').onclick=()=>{if(spinPick&&spinKind)act('promote',spinPick.id,spinKind)};$('spClose').onclick=()=>$('spin').close();
+$('spOpen').onclick=()=>{$('spin').close();if(spinPick)openDetail(spinPick.id)};
+
+/* ---------- welcome back: ask for a note after a session ---------- */
+function welcome(g,mins){
+ const d=$('welcome');if(d.open||$('dlg').open)return;
+ $('wTitle').textContent=`Welcome back from ${g.name}`;
+ $('wSub').textContent=`Steam says you played about ${dur(mins)} this session.`;
+ $('wNote').value=g.note||'';d.dataset.id=g.id;d.showModal();$('wNote').focus();
+}
+$('wSave').onclick=()=>{const d=$('welcome'),g=byId(d.dataset.id);d.close();if(!g)return;const v=$('wNote').value.trim();if(v!==(g.note||'')){put({...g,note:v,noteAt:Date.now()});commit();toast('Note saved. Future you says thanks.')}};
+$('wSkip').onclick=()=>$('welcome').close();
+
+/* ---------- themes ---------- */
+const SKINS=[
+ {id:'night',n:'Night',bg:'radial-gradient(circle at 80% 0%,#3b4b99,transparent 60%),#0e1016'},
+ {id:'glass',n:'Glass',bg:'radial-gradient(circle at 15% 20%,#5d7fe0,transparent 55%),radial-gradient(circle at 85% 40%,#d0558f,transparent 55%),#090b14'},
+ {id:'aero',n:'Aero',bg:'radial-gradient(circle at 25% 30%,rgba(255,255,255,.8) 0 8%,transparent 9%),linear-gradient(180deg,#2aa6ef,#bfeaff 65%,#52b53a 66%,#329a2c)'},
+ {id:'y2k',n:'Y2K Desktop',bg:'linear-gradient(180deg,#0a5fd8 0 16%,#6aa4ec 16%,#a9cdf5 60%,#6fc13a 61%,#347d1c)'},
+ {id:'phantom',n:'Phantom',bg:'linear-gradient(112deg,#d7141f 55%,#0b0b0b 55%,#0b0b0b 75%,#fff 75%)'},
+ {id:'arcade',n:'Arcade',bg:'linear-gradient(135deg,#2337c6 60%,#ff5a4e 60%)'}];
+const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2rgb([h,s,l]){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]}
+const hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+// Find the image's main colours: shrink it, group similar pixels, then pick a base tone and three distinct accents.
+function palette(img){
+ const c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,72,72);
+ const px=x.getImageData(0,0,72,72).data,b=new Map();
+ for(let i=0;i<px.length;i+=4){const k=(px[i]>>4)<<8|(px[i+1]>>4)<<4|(px[i+2]>>4);const e=b.get(k)||{n:0,r:0,g:0,b:0};e.n++;e.r+=px[i];e.g+=px[i+1];e.b+=px[i+2];b.set(k,e)}
+ const cols=[...b.values()].map(e=>{const rgb=[e.r/e.n,e.g/e.n,e.b/e.n];return{rgb,n:e.n,hsl:rgb2hsl(rgb)}}).sort((a,c)=>c.n-a.n);
+ const base=cols[0].hsl;
+ const vivid=cols.filter(c=>c.hsl[1]>.3&&c.hsl[2]>.25&&c.hsl[2]<.8).sort((a,c)=>c.n*c.hsl[1]-a.n*a.hsl[1]);
+ const acc=[];
+ for(const c of vivid){if(acc.every(a=>hueGap(a[0],c.hsl[0])>35))acc.push(c.hsl);if(acc.length===3)break}
+ const seed=acc[0]||[base[0],.6,.55];
+ // Few distinct colours in the image: use its lightest common tone, then a neighbouring shade of the main colour.
+ if(acc.length<2){const lt=cols.find(c=>c.hsl[2]>.72&&c.n>4);acc.push(lt?lt.hsl:[seed[0],.12,.9])}
+ if(acc.length<3)acc.push([(seed[0]+40)%360,.75,.55]);
+ const fix=([h,s,l])=>l>.72?hsl2rgb([h,Math.min(s,.3),Math.min(l,.94)]):hsl2rgb([h,Math.min(.85,Math.max(s,.5)),Math.min(.62,Math.max(l,.45))]);
+ const ink=c=>lum(c)>.4?'#101018':'#ffffff';
+ const [a1,a2,a3]=acc.map(fix),bh=base[0],bs=Math.min(base[1],.4);
+ return{bg:hex(hsl2rgb([bh,bs,.07])),card:hex(hsl2rgb([bh,bs,.12])),line:hex(hsl2rgb([bh,bs,.22])),mute:hex(hsl2rgb([bh,.15,.72])),hero:hex(hsl2rgb([bh,bs,.14])),
+  acc:hex(a1),accInk:ink(a1),long:hex(a1),longInk:ink(a1),burst:hex(a2),burstInk:ink(a2),social:hex(a3),socialInk:ink(a3),sw:[hex(a1),hex(a2),hex(a3),hex(hsl2rgb([bh,bs,.12]))]};
+}
+const VARS=['bg','mute','acc','accInk','long','longInk','burst','burstInk','social','socialInk'];
+function applySkin(){
+ const r=document.documentElement,bg=settings.skin==='custom'&&settings.bgs.find(b=>b.id===settings.bg);
+ for(const v of [...VARS,'line','heroImg','ink'])r.style.removeProperty('--'+v);
+ if(bg){r.dataset.skin='custom';for(const v of VARS)if(bg.pal?.[v])r.style.setProperty('--'+v,bg.pal[v]);r.style.setProperty('--line','rgba(255,255,255,.12)');r.style.setProperty('--ink','#f4f4f8');r.style.setProperty('--heroImg',`url("https://bg.test/${bg.id}.jpg?v=${bg.v||1}")`)}
+ else r.dataset.skin=SKINS.some(s=>s.id===settings.skin)?settings.skin:'night';
+ ransom();
+}
+// Phantom skin: cut-out ransom-note lettering on section headings
+function ransom(){
+ const on=document.documentElement.dataset.skin==='phantom';
+ for(const h of document.querySelectorAll('[data-rn]')){
+  if(!h.dataset.txt)h.dataset.txt=h.textContent;
+  if(!on){if(h.textContent!==h.dataset.txt||h.children.length)h.textContent=h.dataset.txt;continue}
+  if(h.children.length)continue;
+  const st=[['#fff','#0b0b0b'],['#0b0b0b','#fff'],['#e0141f','#fff'],['#fff','#e0141f']];
+  h.innerHTML=[...h.dataset.txt].map((ch,i)=>{if(ch===' ')return' ';const [bg,fg]=st[(i*7+ch.charCodeAt(0))%st.length],rot=((i*37)%11)-5,sz=90+((i*53)%25);return`<span class="rn" style="background:${bg};color:${fg};transform:rotate(${rot}deg);font-size:${sz}%">${esc(ch)}</span>`}).join('');
+ }
+}
+function renderThemes(){
+ const cur=settings.skin==='custom'?'bg:'+settings.bg:document.documentElement.dataset.skin;
+ $('tOpts').innerHTML=SKINS.map(s=>`<button type="button" class="topt" data-skin="${s.id}" aria-pressed="${cur===s.id}" style="background:${s.bg}"><span>${s.n}</span></button>`).join('')+
+ settings.bgs.map(b=>`<div style="position:relative"><button type="button" class="topt" data-bg="${esc(b.id)}" aria-pressed="${cur==='bg:'+b.id}" style="background-image:url('https://bg.test/${esc(b.id)}.jpg?v=${b.v||1}')"><span>${esc(b.name||'My background')}<span class="sw">${(b.pal?.sw||[]).map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span></span></button><button type="button" class="del" data-delbg="${esc(b.id)}" aria-label="Delete this background">${IC.x}</button></div>`).join('');
+}
+/* ---------- guide & FAQ (Settings > Guide & FAQ) ---------- */
+const GI={
+ pick:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4 1.8 4.2L18 12l-4.2 1.8L12 18l-1.8-4.2L6 12l4.2-1.8z',
+ slots:'M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v14h-5z',
+ note:'M5 3h10l4 4v14H5zm2 6v2h10V9zm0 4v2h10v-2zm0 4v2h6v-2z',
+ steam:'M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8zm8 8a8 8 0 0 1-15.4 3H7v-2H1v6h2v-2.3A10 10 0 0 0 22 12z',
+ star:'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z',
+ lib:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',
+ dice:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+ info:'M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z',
+ check:'M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z',
+ play:'M8 5v14l11-7z',
+ paint:'M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-1.1-1-1.5-1-2.6 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3zM7 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
+ lock:'M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2 0h6V7a3 3 0 0 0-6 0z'};
+const FEATS=[
+ ['pick','Tonight\'s pick','Say whether it\'s just you or the two of you. Solo, add your time and energy and it picks one of your games and says why, with your last note and a Play button.'],
+ ['slots','Four slots','Long-haul for a story game, Variety for something in between, Burst for quick runs, and Duo for a couch co-op game you two play together. A new game only gets in when one leaves.'],
+ ['dice','Spin a slot','An open slot has its own Spin, which only picks from that slot\'s games. Duo also spins between every couch co-op game you own.'],
+ ['info','Couch co-op','Games with split or shared-screen co-op get a Co-op tag, and the Couch co-op filter shows all of them, whatever slot they\'re in.'],
+ ['note','Where I left off','Each slot game has a note. Write one line when you stop, so picking a JRPG back up after a week is easy.'],
+ ['steam','Welcome-back prompt','Played a slot game for 5+ minutes? When you come back to the app it asks where you left off.'],
+ ['steam','Steam import','Reads your games, playtime, last played date and collections from Steam on this PC, and sorts them into slots by their Steam tags.'],
+ ['steam','Always up to date','Rescans Steam when the app opens and whenever you switch back to it, so playtime and new games show up on their own.'],
+ ['star','Ratings','Steam review scores and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive.'],
+ ['lib','Library','Grid or list, filters per slot type, search by name or tag, and sorting by recent, best rated, hidden gems (unplayed, best rated), most played or name. Your mouse\'s back and forward buttons (or Alt+Left and Alt+Right) step through the places and windows you opened.'],
+ ['dice','Spin','Can\'t decide? Spin picks a random game from what the library is showing right now, filters included.'],
+ ['info','Game details','Click any game: description, tags, release year, playtime, its slot type, and a link to its Steam store page.'],
+ ['play','Play and install','Play starts the game through Steam. Not installed? The button turns into Install. In the library, the All / Installed / Not installed toggle shows only what is ready to play or what still needs a download.'],
+ ['play','Non-Steam games','Emulators and other launchers too: add them from your desktop shortcuts in Add games, or pick any program or shortcut by hand. Play starts them, and you can give them a cover by pasting a picture into their details.'],
+ ['check','Finish, shelve, drop','Every change can be undone from the message at the bottom. Finished games are counted in the top bar.'],
+ ['paint','Themes','Night, Glass, Aero, Y2K Desktop, Phantom and Arcade, or your own background with colours taken from the image.'],
+ ['info','Info for non-Steam games','Emulated and other non-Steam games get a description, cover, genres and Metacritic score on their own, from the Steam store if the game is sold there, otherwise from Wikipedia. Wrong game? Open it and change the match.'],
+ ['lock','Stays on your PC','Your list lives on this computer. Only Steam app numbers are sent to Steam\'s store, and the names of your non-Steam games to Steam\'s store search and Wikipedia, to look up names, art and reviews.']];
+const FAQ=[
+ ['Why only four games at once?','Having too many "current" games is what makes picking hard. One per mood means there is always a right answer: the story game when you have time, the in-between game for a normal evening, the burst game when you\'re tired, and the Duo game when you\'re playing together.'],
+ ['What counts as couch co-op?','Steam lists which games support split or shared-screen co-op. Those get the Co-op tag. Games with only local versus are mentioned in their details but not tagged. Games outside Steam (for example ones you play in an emulator) can be added by hand under Duo.'],
+ ['What is the difference between Finish, Shelve and Drop?','Finish: you beat it or got what you wanted out of it. Shelve: you want to come back later, so it goes back to the library with your note kept and sits at the top. Drop: you\'re done with it, no guilt. Finished and dropped games are under the Finished filter, and Back to library undoes either.'],
+ ['What does Unsorted mean?','Its Steam tags didn\'t clearly say story, roguelike or multiplayer. Pick a slot type in list view or in the game\'s details. Unsorted games are left out of Spin unless you are on the Unsorted filter.'],
+ ['A game is missing from my library.','Open Add games and press Scan again, then add the group it\'s in (for example Everything found or one of your collections). Tools, soundtracks and demos are left out on purpose. Non-Steam games can be added by hand.'],
+ ['Why does a game have no rating?','Ratings load in the background after a scan, and critic scores are checked one game at a time, so a big library takes a while. Small or very new games may have too few reviews for a badge.'],
+ ['How are the rating badges decided?','Masterpiece: 95%+ positive with 5,000+ reviews, or Metacritic 90+. Acclaimed: 90%+ with 1,000+, or Metacritic 85+. Well liked: 80%+ with 200+. Divisive: under 60% with 200+.'],
+ ['Does it change anything in Steam?','No. It only reads Steam\'s files. Play and Install just ask Steam to do it, the same as clicking a steam:// link.'],
+ ['Can it read my library from my Steam profile instead?','Steam only shows profile game lists to signed-in visitors, so the app reads Steam\'s files on this PC instead. That also works offline and includes your collections.'],
+ ['Where is my data and is it backed up?','In %LOCALAPPDATA%\\PlayNext: games.json is your list (with games.json.bak as the previous save), settings.json your theme and choices, backgrounds holds uploaded images. Copy that folder to back it up.'],
+ ['How does a custom background pick its colours?','It shrinks the image, groups similar colours, and uses the most common one as the base and up to three vivid, clearly different colours as accents. Text colour is chosen for contrast automatically.']];
+function renderGuide(){
+ const g=$('tabGuide');if(g.dataset.done)return;g.dataset.done='1';
+ g.innerHTML=`<div class="g-hero"><h4>Play next picks tonight's game for you</h4><p>A short list instead of a huge backlog: four games you're actually playing, and one clear answer when you sit down.</p>
+ <div class="steps"><div><b>1. Fill your slots</b>Story, in-between, quick runs, and one for the two of you.</div><div><b>2. Say who, time and energy</b>At the top, every time you sit down.</div><div><b>3. Play, then leave a note</b>One line, so next time starts fast.</div></div></div>
+ <h4 class="gh">What it can do</h4><div class="feats">${FEATS.map(([i,t,d])=>`<div class="feat"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="${GI[i]}"/></svg></span><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>
+ <h4 class="gh">Questions</h4><div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+}
+function setTab(t){for(const b of $('sTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tab===t));$('tabLook').hidden=t!=='look';$('tabGuide').hidden=t!=='guide';if(t==='guide')renderGuide()}
+$('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+$('themeBtn').onclick=()=>{remember();renderThemes();setTab('look');$('themes').showModal()};
+$('guideBtn').onclick=()=>{remember();renderThemes();setTab('guide');$('themes').showModal()};
+
+/* ---------- side menu ---------- */
+function setNav(open){document.documentElement.classList.toggle('navOpen',open);$('burger').setAttribute('aria-expanded',String(open));$('burger').setAttribute('aria-label',open?'Collapse menu':'Expand menu')}
+$('burger').onclick=()=>{settings.nav=!document.documentElement.classList.contains('navOpen');setNav(settings.nav);saveSettings()};
+$('railSpin').onclick=()=>spin();
+$('rail').addEventListener('click',e=>{
+ const b=e.target.closest('[data-go]');if(!b)return;
+ remember();
+ if(b.dataset.f!==undefined&&b.dataset.f!==kf){kf=b.dataset.f;SHOW=120;renderLists()}
+ const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ if(b.dataset.go==='hero')scrollTo({top:0,behavior:smooth});else $(b.dataset.go).scrollIntoView({behavior:smooth});
+ if(matchMedia('(max-width:900px)').matches&&document.documentElement.classList.contains('navOpen'))setNav(false);
+});
+// Highlight where you are, and make the title bar solid once you scroll past the top.
+function markNav(){
+ const y=120,cur=['libSec','nowSec'].find(id=>$(id).getBoundingClientRect().top<=y)||'hero';
+ for(const b of document.querySelectorAll('#rail [data-go]'))b.setAttribute('aria-current',String(b.dataset.go===cur&&(cur!=='libSec'||b.dataset.f===kf)));
+ $('bar').classList.toggle('solid',scrollY>30);
+}
+let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;markNav()})},{passive:true});
+
+/* ---------- back and forward (mouse side buttons, Alt+Left / Alt+Right) ---------- */
+// A view is the library filter, the scroll position and which window inside the app is open.
+// remember() saves the current view just before something moves you somewhere else.
+const H={back:[],fwd:[],busy:false};
+function view(){
+ const d=['det','addDlg','themes'].find(i=>$(i).open)||null;
+ return{kf,inst:settings.inst||'',src:settings.src||'',y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?($('tabGuide').hidden?'look':'guide'):null};
+}
+const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
+function remember(){
+ if(H.busy)return;const v=view(),last=H.back[H.back.length-1];
+ if(!last||!sameView(last,v)){H.back.push(v);if(H.back.length>60)H.back.shift()}
+ H.fwd=[];
+}
+function restore(v){
+ H.busy=true;
+ for(const i of ['det','addDlg','themes'])if($(i).open)$(i).close();
+ if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')){settings.inst=v.inst;settings.src=v.src;saveSettings()}SHOW=120;renderLists()}
+ scrollTo({top:v.y,behavior:'instant'});
+ if(v.dlg==='det'&&byId(v.id))openDetail(v.id);
+ else if(v.dlg==='addDlg')$('addDlg').showModal();
+ else if(v.dlg==='themes'){renderThemes();setTab(v.tab);$('themes').showModal()}
+ H.busy=false;
+}
+function goHist(dir){
+ // Back first closes a small pop-up (spin result, a question, the welcome-back note).
+ const pop=['dlg','welcome','spin','infoDlg'].find(i=>$(i).open);
+ if(pop){if(dir<0)$(pop).close();return}
+ const from=dir<0?H.back:H.fwd,to=dir<0?H.fwd:H.back,cur=view();
+ let v;while((v=from.pop())&&sameView(v,cur)){}
+ if(!v)return;
+ to.push(cur);restore(v);
+}
+addEventListener('mousedown',e=>{if(e.button===3||e.button===4)e.preventDefault()});
+addEventListener('mouseup',e=>{if(e.button===3||e.button===4){e.preventDefault();goHist(e.button===3?-1:1)}});
+addEventListener('keydown',e=>{
+ if(e.key==='BrowserBack'||(e.altKey&&e.key==='ArrowLeft')){e.preventDefault();goHist(-1)}
+ else if(e.key==='BrowserForward'||(e.altKey&&e.key==='ArrowRight')){e.preventDefault();goHist(1)}
+});
+
+/* ---------- window buttons (the window has no Windows title bar) ---------- */
+const W=(op,extra)=>host?.postMessage({type:'win',op,...extra});
+if(!host){$('wc').hidden=true;$('edge').hidden=true}
+$('wc').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(b)W(b.dataset.win)});
+$('drag').addEventListener('mousedown',e=>{if(e.button!==0)return;if(e.detail===2)W('max');else W('drag')});
+$('edge').addEventListener('mousedown',e=>{const i=e.target.closest('[data-ht]');if(i&&e.button===0){e.preventDefault();W('resize',{ht:+i.dataset.ht})}});
+function onWin(max){document.documentElement.classList.toggle('max',max);$('maxBtn').setAttribute('aria-label',max?'Restore':'Maximize');$('maxBtn').innerHTML=max?'<svg viewBox="0 0 12 12"><rect x="1.5" y="3.5" width="7" height="7"/><path d="M3.5 3.5v-2h7v7h-2"/></svg>':'<svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg>'}
+$('tClose').onclick=()=>$('themes').close();
+$('tOpts').addEventListener('click',e=>{
+ const d=e.target.closest('[data-delbg]');
+ if(d){const id=d.dataset.delbg;settings.bgs=settings.bgs.filter(b=>b.id!==id);if(settings.bg===id){settings.skin='night';settings.bg=null}host?.postMessage({type:'deleteBg',id});saveSettings();applySkin();renderThemes();return}
+ const t=e.target.closest('.topt');if(!t)return;
+ if(t.dataset.skin){settings.skin=t.dataset.skin;settings.bg=null}else{settings.skin='custom';settings.bg=t.dataset.bg}
+ saveSettings();applySkin();renderThemes();
+});
+$('bgUp').onclick=()=>{if(!host)return toast('Custom backgrounds work in the Play next app.');$('bgFile').click()};
+$('bgFile').addEventListener('change',e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  const sc=Math.min(1,2400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const pal=palette(img),id='bg'+Date.now().toString(36);
+  settings.bgs.push({id,name:f.name.replace(/\.[^.]+$/,'').slice(0,40),pal,v:1});settings.skin='custom';settings.bg=id;
+  host.postMessage({type:'saveBg',id,data:c.toDataURL('image/jpeg',.88).split(',')[1]});
+  saveSettings();
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);toast("That file couldn't be opened as an image.")};
+ img.src=url;
+});
+
+/* ---------- Steam import ---------- */
+$('scanBtn').onclick=()=>{if(!host)return banner('Steam scanning works in the Play next app, not in a browser.');$('scanBtn').disabled=true;$('scanBtn').textContent='Scanning…';host.postMessage({type:'scan'})};
+function sources(){
+ const have=new Set(games.map(g=>g.steam).filter(Boolean)),fresh=l=>l.filter(x=>!have.has(x.appid)),G=scan.games;
+ return[['played','Games I have played',fresh(G.filter(x=>x.minutes>0))],['recent','Played in the last year',fresh(G.filter(x=>x.last>Date.now()-365*864e5))],['installed','Installed games',fresh(G.filter(x=>x.installed))],['all','Everything found',fresh(G)],['never','Owned but never played',fresh(G.filter(x=>!x.minutes&&!x.last))],
+  ...scan.collections.map((c,i)=>{const s=new Set(c.apps);return['c'+i,'Collection: '+c.name,fresh(G.filter(x=>s.has(x.appid)))]})];
+}
+function showSources(){const v=$('sSrc').value;$('sSrc').innerHTML=sources().map(([v,t,a])=>`<option value="${esc(v)}">${esc(t)} (${a.length} new)</option>`).join('');if(v)$('sSrc').value=v;$('steamPick').hidden=false}
+$('importBtn').onclick=()=>{
+ const pick=sources().find(s=>s[0]===$('sSrc').value);if(!pick||!pick[2].length)return toast('No new games in that group.');
+ const now=Date.now(),rows=pick[2].map(x=>{const kind=guess(x.tags,x);return[null,{id:newId(),name:x.name,kind,auto:kind!=='unsorted',status:'backlog',added:now,note:'',hours:null,steam:x.appid,minutes:x.minutes,last:x.last||null,tags:x.tags||[]}]});
+ const left=rows.filter(r=>r[1].kind==='unsorted').length;
+ change(rows,`Added ${rows.length} games, sorted by their Steam tags${left?` (${left} left unsorted)`:''}.`);showSources();
+};
+function onSteam(m){
+ $('scanBtn').disabled=false;$('scanBtn').textContent='Scan again';
+ if(!m.ok){if(!m.silent)banner(m.error||'Could not read your Steam library.');return}
+ scan=m;meta=new Map(m.games.map(x=>[x.appid,x]));
+ let changed=false,best=null;
+ games=games.map(g=>{
+  const s=g.steam&&meta.get(g.steam);if(!s)return g;
+  const last=Math.max(g.last||0,s.last||0)||null,tags=s.tags?.length?s.tags:(g.tags||[]);
+  // a slot game gained playtime since we last looked: a session just ended
+  if(g.status==='slot'&&g.minutes!=null&&s.minutes>g.minutes){const d=s.minutes-g.minutes;if(!best||d>best.d)best={id:g.id,d}}
+  if(last===g.last&&s.minutes===g.minutes&&JSON.stringify(tags)===JSON.stringify(g.tags||[]))return g;
+  changed=true;const n={...g,last,minutes:s.minutes,tags};
+  if(g.kind==='unsorted'&&g.status==='backlog'){const k=guess(tags,s);if(k!=='unsorted'){n.kind=k;n.auto=true}}
+  return n;
+ });
+ if(changed)persist();
+ // One-time: re-sort games the app sorted itself (never ones you picked by hand) for the four-slot layout.
+ if(settings.sortV!==2&&!m.pending){
+  settings.sortV=2;saveSettings();
+  const moves=games.filter(g=>g.status==='backlog'&&(g.auto||g.kind==='unsorted')).map(g=>{const k=guess(tagsOf(g),meta.get(g.steam));return k!==g.kind?[cp(g),{...g,kind:k,auto:k!=='unsorted'}]:null}).filter(Boolean);
+  if(moves.length){change(moves,`Re-sorted ${moves.length} games for the new Variety and Duo slots. Undo puts them back.`);if(best&&best.d>=5){const g=byId(best.id);if(g)welcome(g,best.d)}return}
+ }
+ render();
+ if(best&&best.d>=5){const g=byId(best.id);if(g)welcome(g,best.d)}
+ showOwned(m);
+ $('steamInfo').textContent=`Found ${m.games.length} games, ${m.games.filter(x=>x.minutes>0).length} of them played${m.collections.length?`, and ${m.collections.length} collections`:''}.`+(m.pending?` Fetching details for ${m.pending} games…`:m.mcPending?` Checking critic scores for ${m.mcPending} games in the background…`:'');
+ if(!m.silent||!$('steamPick').hidden)showSources();
+}
+/* ---------- one-time full-library import (Steam Web API key, never saved) ---------- */
+function showOwned(m){if(m.owned&&!$('ownedMsg').textContent)$('ownedMsg').textContent=`Last import ${ago(m.ownedAt)}: ${m.owned} games you own. Import again any time with a fresh key.`}
+$('ownedBtn').onclick=()=>{
+ if(!host)return;
+ const k=$('apiKey').value.trim();$('apiKey').value='';
+ if(!/^[0-9a-fA-F]{32}$/.test(k)){$('ownedMsg').textContent="That doesn't look like a Steam Web API key. It's 32 letters and numbers.";return}
+ $('ownedBtn').disabled=true;$('ownedBtn').textContent='Importing…';$('ownedMsg').textContent='Asking Steam for your full library…';
+ host.postMessage({type:'ownedImport',key:k});
+};
+function onOwned(m){
+ $('ownedBtn').disabled=false;$('ownedBtn').textContent='Import';
+ if(!m.ok){$('ownedMsg').textContent=m.error||'The import failed.';return}
+ $('ownedMsg').textContent=`Steam says you own ${m.count} games. The key wasn't saved, so you can revoke it now. Fetching details for the new games, then pick "Owned but never played" or "Everything found" above to add them.`;
+ lastScanAt=Date.now();host.postMessage({type:'scan'});
+}
+function rescan(){if(host&&loaded&&Date.now()-lastScanAt>15000){lastScanAt=Date.now();host.postMessage({type:'scan',silent:true})}}
+
+/* ---------- boot ---------- */
+function boot(saved,set){
+ games=Array.isArray(saved)?saved:[];
+ if(set&&typeof set==='object')settings={...settings,...set,ctx:{...settings.ctx,...(set.ctx||{})},bgs:Array.isArray(set.bgs)?set.bgs:[]};
+ if(settings.skin==='classic')settings.skin='arcade';
+ if(settings.skin==='midnight')settings.skin='night';
+ setNav(settings.nav!==false);
+ loaded=true;applySkin();render();
+}
+applySkin();render();
+if(host){
+ host.addEventListener('message',e=>{
+  const m=e.data;
+  if(m.type==='loaded'){boot(m.games,m.settings);rescan();queueInfo()}
+  else if(m.type==='steam')onSteam(m);
+  else if(m.type==='owned')onOwned(m);
+  else if(m.type==='shortcuts')onShortcuts(m.list);
+  else if(m.type==='picked')onPicked(m);
+  else if(m.type==='coverSaved')onCoverSaved(m.id);
+  else if(m.type==='runError')toast(m.message);
+  else if(m.type==='info')onInfo(m);
+  else if(m.type==='infoCands')onInfoCands(m);
+  else if(m.type==='activated')rescan();
+  else if(m.type==='win')onWin(!!m.max);
+  else if(m.type==='bgSaved'){applySkin();if($('themes').open)renderThemes()}
+  else if(m.type==='error'){banner(m.what==='save'?'Your last change could not be saved: '+m.message:'Something went wrong: '+m.message);$('scanBtn').disabled=false;$('scanBtn').textContent='Scan Steam library'}
+ });
+ host.postMessage({type:'load'});W('state');
+}else{
+ let g=[],s=null;try{g=JSON.parse(localStorage.getItem(LS)||'[]');s=JSON.parse(localStorage.getItem(LS+'-set')||'null')}catch(e){}
+ boot(g,s);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+PLAY NEXT
+Decide what to play tonight. A small Windows app for your game backlog: four "now playing"
+slots, a pick for tonight based on your time and energy, couch co-op picks for two, Steam import
+with ratings, and non-Steam games (emulators, other launchers) too.
+
+INSTALL
+1. Unzip this folder anywhere (for example your Downloads).
+2. Double-click Install.cmd.
+   It copies Play next to your user folder and adds it to the Desktop and Start menu.
+   No admin rights needed.
+Or skip installing: just double-click PlayNext.exe to run it from where it is.
+
+FIRST START
+- Windows may say "Windows protected your PC", because the app isn't signed by a company.
+  Click "More info", then "Run anyway".
+- Open "Add games" and click "Scan Steam library" to bring in your games.
+- If Play next says it needs the "WebView2 Runtime", click Yes, install it from Microsoft's page,
+  and start Play next again. Most Windows 10 and 11 PCs already have it.
+
+YOUR DATA
+Your game list and settings are saved on your own PC, in %LOCALAPPDATA%\PlayNext.
+Nothing is uploaded. To look up game info, Play next sends Steam app numbers to Steam's store,
+and the names of non-Steam games to Steam's store search and Wikipedia.
+
+UNINSTALL
+Double-click Uninstall.cmd. It asks whether to keep or delete your game list.
+
+Needs: Windows 10 or 11, 64-bit.

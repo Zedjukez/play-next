@@ -1,0 +1,374 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+static class Program
+{
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        if (args.Contains("--scan"))
+        {
+            // Diagnostic: write what the Steam scan finds to scan.json and exit.
+            Directory.CreateDirectory(MainForm.Root);
+            var scan1 = SteamScan.Run();
+            if (scan1.Pending > 0) StoreCache.Resolve(scan1.Missing, () => Task.CompletedTask).GetAwaiter().GetResult();
+            File.WriteAllText(Path.Combine(MainForm.Root, "scan.json"), JsonSerializer.Serialize(SteamScan.Run(), new JsonSerializerOptions { WriteIndented = true }));
+            return;
+        }
+        using var mx = new Mutex(true, "PlayNext.SingleInstance", out bool first);
+        if (!first && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PLAYNEXT_TEST")))
+        {
+            // Already running: bring the existing window to the front instead.
+            var me = Process.GetCurrentProcess();
+            foreach (var p in Process.GetProcessesByName(me.ProcessName))
+                if (p.Id != me.Id && p.MainWindowHandle != IntPtr.Zero) { ShowWindow(p.MainWindowHandle, 9); SetForegroundWindow(p.MainWindowHandle); }
+            return;
+        }
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new MainForm());
+    }
+}
+
+class MainForm : Form
+{
+    // PLAYNEXT_ROOT points test runs at a copy of the data, so they never touch the real list.
+    public static readonly string Root = Environment.GetEnvironmentVariable("PLAYNEXT_ROOT") is { Length: > 0 } r ? r
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PlayNext");
+    static string DataFile => Path.Combine(Root, "games.json");
+    static string WindowFile => Path.Combine(Root, "window.json");
+    static string SettingsFile => Path.Combine(Root, "settings.json");
+    static string BgDir => Path.Combine(Root, "backgrounds");
+    static string CoverDir => Path.Combine(Root, "covers");
+    static bool SafeId(string s) => !string.IsNullOrEmpty(s) && s.Length <= 40 && s.All(ch => char.IsLetterOrDigit(ch) || ch == '-');
+    static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    volatile bool resolving;
+    readonly WebView2 web =new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(14, 16, 22) };
+
+    // ---- Borderless window: the page draws its own title bar ----
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern int GetSystemMetricsForDpi(int i, uint dpi);
+    [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f);
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    const int WM_NCCALCSIZE = 0x83, WM_NCLBUTTONDOWN = 0xA1;
+
+    // Test runs (PLAYNEXT_TEST set) open behind other windows without taking focus,
+    // so screenshots can be taken without interrupting whatever is on screen.
+    static readonly bool TestRun = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PLAYNEXT_TEST"));
+    protected override bool ShowWithoutActivation => TestRun;
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        if (TestRun) SetWindowPos(Handle, (IntPtr)1, 0, 0, 0, 0, 0x0010 | 0x0002 | 0x0001); // HWND_BOTTOM, no activate/move/size
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        // Recalculate the frame so the caption goes away right from the start.
+        SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0020 | 0x0002 | 0x0001 | 0x0004);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
+        {
+            // Drop the caption but keep Windows' own (invisible) resize borders and shadow
+            // on the left, right and bottom. Maximized: fill the monitor's work area exactly.
+            // Always work relative to the rectangle Windows proposes. (Snapping the client area
+            // to the monitor's work area broke minimize/restore: mid-transition the client area
+            // could end up outside the window, so it didn't draw when you alt-tabbed back.)
+            var r = Marshal.PtrToStructure<RECT>(m.LParam);
+            uint dpi = GetDpiForWindow(Handle);
+            int pad = GetSystemMetricsForDpi(92, dpi);
+            int fx = GetSystemMetricsForDpi(32, dpi) + pad, fy = GetSystemMetricsForDpi(33, dpi) + pad;
+            if (IsIconic(Handle)) { /* minimized: leave it as Windows proposes */ }
+            else if (IsZoomed(Handle)) { r.L += fx; r.T += fy; r.R -= fx; r.B -= fy; } // maximized windows hang over the screen edge by the frame size
+            else { r.L += fx; r.R -= fx; r.B -= fy; }
+            Marshal.StructureToPtr(r, m.LParam, false);
+            m.Result = IntPtr.Zero;
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    // Hand a mouse press on the page's title bar or top edge to Windows (move or resize).
+    void NcPress(int hit)
+    {
+        if (MouseButtons != MouseButtons.Left) return;
+        ReleaseCapture();
+        web.Capture = false;
+        SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)hit, IntPtr.Zero);
+    }
+
+    public MainForm()
+    {
+        Text = "Play next";
+        Width = 1200; Height = 860; MinimumSize = new Size(420, 500);
+        StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Color.FromArgb(14, 16, 22);
+        Resize += (_, _) => { try { if (web.CoreWebView2 != null) Reply(new { type = "win", max = WindowState == FormWindowState.Maximized }); } catch { } };
+        try
+        {
+            using var s = typeof(MainForm).Assembly.GetManifestResourceStream("PlayNext.playnext.ico");
+            if (s != null) Icon = new Icon(s);
+        }
+        catch { }
+        RestoreBounds_();
+        Controls.Add(web);
+        Load += async (_, _) =>
+        {
+            try { await Init(); }
+            catch (WebView2RuntimeNotFoundException)
+            {
+                // Windows 10/11 usually has this already; on PCs that don't, point to Microsoft's free installer.
+                var r = MessageBox.Show(this, "Play next needs the Microsoft Edge WebView2 Runtime, a free part of Windows that isn't on this PC yet.\n\nOpen Microsoft's download page now? Install it, then start Play next again.",
+                    "Play next", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (r == DialogResult.Yes) Open("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+                Close();
+            }
+        };
+        FormClosing += (_, _) => { if (!TestRun) SaveBounds(); };
+    }
+
+    void RestoreBounds_()
+    {
+        try
+        {
+            if (!File.Exists(WindowFile)) return;
+            var b = JsonNode.Parse(File.ReadAllText(WindowFile));
+            var r = new Rectangle((int)b["x"], (int)b["y"], (int)b["w"], (int)b["h"]);
+            if (Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r)))
+            {
+                StartPosition = FormStartPosition.Manual; Bounds = r;
+                if ((bool?)b["max"] == true && !TestRun) WindowState = FormWindowState.Maximized;
+            }
+        }
+        catch { }
+    }
+
+    void SaveBounds()
+    {
+        try
+        {
+            var r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            File.WriteAllText(WindowFile, JsonSerializer.Serialize(new { x = r.X, y = r.Y, w = r.Width, h = r.Height, max = WindowState == FormWindowState.Maximized }));
+        }
+        catch { }
+    }
+
+    async Task Init()
+    {
+        Directory.CreateDirectory(Root);
+        if (TestRun) GameInfo.Log = s => { try { File.AppendAllText(Path.Combine(Root, "info-errors.log"), s + "\n"); } catch { } };
+        // Turn off Chromium's "window is hidden" detection: with a borderless window it could
+        // decide the page was covered and stop drawing it after alt-tab or minimize.
+        var opts = new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion");
+        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Root, "webview"), opts);
+        await web.EnsureCoreWebView2Async(env);
+        var c = web.CoreWebView2;
+        c.SetVirtualHostNameToFolderMapping("playnext.test", Path.Combine(AppContext.BaseDirectory, "web"), CoreWebView2HostResourceAccessKind.Deny);
+        // Steam's own cached artwork, so thumbnails show instantly and offline
+        var art = Path.Combine(SteamScan.SteamPath(), "appcache", "librarycache");
+        if (Directory.Exists(art)) c.SetVirtualHostNameToFolderMapping("steamart.test", art, CoreWebView2HostResourceAccessKind.Allow);
+        // Your own theme backgrounds
+        Directory.CreateDirectory(BgDir);
+        c.SetVirtualHostNameToFolderMapping("bg.test", BgDir, CoreWebView2HostResourceAccessKind.Allow);
+        // Cover images you chose for non-Steam games
+        Directory.CreateDirectory(CoverDir);
+        c.SetVirtualHostNameToFolderMapping("covers.test", CoverDir, CoreWebView2HostResourceAccessKind.Allow);
+        Activated += (_, _) => { try { Reply(new { type = "activated" }); } catch { } };
+        c.Settings.IsStatusBarEnabled = false;
+        c.Settings.AreDevToolsEnabled = false;
+        c.Settings.IsZoomControlEnabled = true;
+        // Lets the page mark its title bar with CSS app-region: drag (native move, snap, double-click).
+        try { c.Settings.IsNonClientRegionSupportEnabled = true; } catch { }
+        c.WebMessageReceived += OnMessage;
+        c.NewWindowRequested += (_, a) => { a.Handled = true; Open(a.Uri); };
+        c.NavigationStarting += (_, a) =>
+        {
+            if (!a.Uri.StartsWith("https://playnext.test/")) { a.Cancel = true; Open(a.Uri); }
+        };
+        // Testing aid: a script given in PLAYNEXT_TEST runs once the page has loaded.
+        var test = Environment.GetEnvironmentVariable("PLAYNEXT_TEST");
+        if (!string.IsNullOrEmpty(test)) c.NavigationCompleted += async (_, _) => { await Task.Delay(4000); await c.ExecuteScriptAsync(test); };
+        c.Navigate("https://playnext.test/index.html");
+    }
+
+    static void Open(string uri)
+    {
+        if (uri.StartsWith("https://") || uri.StartsWith("steam://"))
+            try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); } catch { }
+    }
+
+    void Reply(object o) => web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(o, Json));
+
+    async void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        JsonNode m;
+        try { m = JsonNode.Parse(e.WebMessageAsJson); } catch { return; }
+        string type = (string)m?["type"];
+        try
+        {
+            switch (type)
+            {
+                case "load":
+                    var text = File.Exists(DataFile) ? File.ReadAllText(DataFile) : "[]";
+                    JsonNode games;
+                    try { games = JsonNode.Parse(text); } catch { games = new JsonArray(); }
+                    JsonNode settings = null;
+                    try { if (File.Exists(SettingsFile)) settings = JsonNode.Parse(File.ReadAllText(SettingsFile)); } catch { }
+                    Reply(new { type = "loaded", games, settings, dataFile = DataFile });
+                    break;
+                case "saveSettings":
+                    File.WriteAllText(SettingsFile, m["settings"]?.ToJsonString() ?? "{}");
+                    break;
+                case "saveBg":
+                {
+                    var bid = (string)m["id"];
+                    var b64 = (string)m["data"];
+                    if (!SafeId(bid) || b64 == null || b64.Length > 12_000_000) break;
+                    File.WriteAllBytes(Path.Combine(BgDir, bid + ".jpg"), Convert.FromBase64String(b64));
+                    Reply(new { type = "bgSaved", id = bid });
+                    break;
+                }
+                case "deleteBg":
+                {
+                    var bid = (string)m["id"];
+                    if (SafeId(bid)) File.Delete(Path.Combine(BgDir, bid + ".jpg"));
+                    break;
+                }
+                case "install":
+                {
+                    var iid = (string)m["appid"];
+                    if (!string.IsNullOrEmpty(iid) && iid.All(char.IsDigit)) Open("steam://install/" + iid);
+                    break;
+                }
+                case "store":
+                {
+                    var sid = (string)m["appid"];
+                    if (!string.IsNullOrEmpty(sid) && sid.All(char.IsDigit)) Open("https://store.steampowered.com/app/" + sid);
+                    break;
+                }
+                case "save":
+                    var tmp = DataFile + ".tmp";
+                    File.WriteAllText(tmp, m["games"]?.ToJsonString() ?? "[]");
+                    if (File.Exists(DataFile)) File.Replace(tmp, DataFile, DataFile + ".bak");
+                    else File.Move(tmp, DataFile);
+                    break;
+                case "win":
+                    switch ((string)m["op"])
+                    {
+                        case "drag": NcPress(2); break;
+                        case "resize": { int ht = (int?)m["ht"] ?? 0; if (ht is 12 or 13 or 14) NcPress(ht); break; }
+                        case "min": WindowState = FormWindowState.Minimized; break;
+                        case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
+                        case "close": Close(); break;
+                        case "state": Reply(new { type = "win", max = WindowState == FormWindowState.Maximized }); break;
+                    }
+                    break;
+                case "ownedImport":
+                {
+                    // The key goes straight to Steam for this one request and is not stored anywhere.
+                    var (count, err) = await OwnedImport.Run((string)m["key"]);
+                    m = null;
+                    Reply(new { type = "owned", ok = err == null, count, error = err });
+                    break;
+                }
+                case "saveCover":
+                {
+                    var gid = (string)m["id"];
+                    var b64 = (string)m["data"];
+                    if (!SafeId(gid) || b64 == null || b64.Length > 6_000_000) break;
+                    File.WriteAllBytes(Path.Combine(CoverDir, gid + ".jpg"), Convert.FromBase64String(b64));
+                    Reply(new { type = "coverSaved", id = gid });
+                    break;
+                }
+                case "pickFile":
+                {
+                    // You pick the program, shortcut or file that starts a non-Steam game.
+                    using var dlg = new OpenFileDialog
+                    {
+                        Title = "Choose what starts this game",
+                        Filter = "Games and shortcuts|*.exe;*.lnk;*.url;*.bat;*.cmd|All files|*.*",
+                        DereferenceLinks = false, // keep the shortcut itself, so its settings (like which ROM) are kept
+                        InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    };
+                    var ok = dlg.ShowDialog(this) == DialogResult.OK;
+                    Reply(new { type = "picked", forId = (string)m["forId"], path = ok ? dlg.FileName : null, name = ok ? CustomGames.CleanName(dlg.FileName) : null });
+                    break;
+                }
+                case "shortcuts":
+                    Reply(new { type = "shortcuts", list = await Task.Run(CustomGames.DesktopShortcuts) });
+                    break;
+                case "infoAuto":
+                {
+                    // Only the game's name is sent (to Steam's store search and Wikipedia).
+                    var gid = (string)m["id"];
+                    JsonObject info = null; bool failed = false;
+                    try { info = await GameInfo.Auto((string)m["name"]); }
+                    catch (Exception ex) { failed = true; GameInfo.Log?.Invoke(m["name"] + " (auto): " + ex); } // network trouble: try again the next time the app opens
+                    Reply(new { type = "info", id = gid, auto = true, info, failed });
+                    break;
+                }
+                case "infoSearch":
+                {
+                    var gid = (string)m["id"];
+                    List<GameInfo.Candidate> list = null; string err = null;
+                    try { list = await GameInfo.Search((string)m["name"]); } catch { err = "Couldn't reach Wikipedia right now. It may be busy: try again in a minute."; }
+                    Reply(new { type = "infoCands", id = gid, list, error = err });
+                    break;
+                }
+                case "infoFetch":
+                {
+                    var gid = (string)m["id"];
+                    JsonObject info = null; string err = null;
+                    try { info = await GameInfo.Fetch((string)m["src"], (string)m["ref"]); } catch { err = "Couldn't load that page. Check your internet connection."; }
+                    Reply(new { type = "info", id = gid, info, error = err ?? (info == null ? "No info found there." : null) });
+                    break;
+                }
+                case "run":
+                {
+                    // Starts a non-Steam game. Only the launch path saved with that game in your list is used.
+                    var err = CustomGames.Run(DataFile, (string)m["id"]);
+                    if (err != null) Reply(new { type = "runError", id = (string)m["id"], message = err });
+                    break;
+                }
+                case "launch":
+                    var id = (string)m["appid"];
+                    if (!string.IsNullOrEmpty(id) && id.All(char.IsDigit)) Open("steam://rungameid/" + id);
+                    break;
+                case "scan":
+                    var r = await Task.Run(SteamScan.Run);
+                    Reply(new { type = "steam", silent = (bool?)m["silent"] == true, r.Ok, r.Error, r.Games, r.Collections, r.Pending, r.McPending, r.Owned, r.OwnedAt });
+                    if (r.Missing.Count > 0 && !resolving)
+                    {
+                        resolving = true;
+                        _ = Task.Run(() => StoreCache.Resolve(r.Missing, async () =>
+                        {
+                            var u = await Task.Run(SteamScan.Run);
+                            if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Reply(new { type = "steam", silent = true, update = true, u.Ok, u.Error, u.Games, u.Collections, u.Pending, u.McPending, u.Owned, u.OwnedAt }));
+                        })).ContinueWith(_ => resolving = false);
+                    }
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Reply(new { type = "error", what = type, message = ex.Message });
+        }
+    }
+}
