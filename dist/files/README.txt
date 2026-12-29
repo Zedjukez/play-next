@@ -22,6 +22,12 @@ Your game list and settings are saved on your own PC, in %LOCALAPPDATA%\PlayNext
 Nothing is uploaded. To look up game info, Play next sends Steam app numbers to Steam's store,
 and the names of non-Steam games to Steam's store search and Wikipedia.
 
+UPDATES
+When a new version is out, a card at the bottom right says so. Click Update: Play next downloads
+it from its GitHub releases, checks it, and restarts. Your games and settings stay.
+The check only asks GitHub for the latest version number, at most once a day.
+Turn it off, or check right away, in Settings > About.
+
 UNINSTALL
 Double-click Uninstall.cmd. It asks whether to keep or delete your game list.
 

@@ -22,6 +22,8 @@ static class Program
             File.WriteAllText(Path.Combine(MainForm.Root, "scan.json"), JsonSerializer.Serialize(SteamScan.Run(), new JsonSerializerOptions { WriteIndented = true }));
             return;
         }
+        // After an update: wait for the old version to close, then tidy up its leftover exe.
+        Updater.AfterStart(args);
         using var mx = new Mutex(true, "PlayNext.SingleInstance", out bool first);
         if (!first && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PLAYNEXT_TEST")))
         {
@@ -52,6 +54,7 @@ class MainForm : Form
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     volatile bool resolving;
+    Updater.Release latest; bool updating;
     readonly WebView2 web =new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(14, 16, 22) };
 
     // ---- Borderless window: the page draws its own title bar ----
@@ -231,8 +234,40 @@ class MainForm : Form
                     try { games = JsonNode.Parse(text); } catch { games = new JsonArray(); }
                     JsonNode settings = null;
                     try { if (File.Exists(SettingsFile)) settings = JsonNode.Parse(File.ReadAllText(SettingsFile)); } catch { }
-                    Reply(new { type = "loaded", games, settings, dataFile = DataFile });
+                    Reply(new { type = "loaded", games, settings, dataFile = DataFile, app = new { version = Updater.Text(Updater.Current), canUpdate = Updater.CanUpdate } });
                     break;
+                case "updCheck":
+                {
+                    // Asks GitHub for the latest release's version number. Nothing else is sent.
+                    bool auto = (bool?)m["auto"] == true;
+                    GameInfo.Log?.Invoke("update check requested, auto=" + auto);
+                    try
+                    {
+                        latest = await Updater.Latest();
+                        Reply(new { type = "upd", auto, ok = true, newer = latest.Version > Updater.Current, version = Updater.Text(latest.Version), page = latest.Page, canApply = Updater.CanUpdate && latest.Url != null });
+                    }
+                    catch (Exception ex) { GameInfo.Log?.Invoke("update check: " + ex); Reply(new { type = "upd", auto, ok = false, error = "Couldn't reach GitHub to check for updates. Check your internet connection." }); }
+                    break;
+                }
+                case "updApply":
+                {
+                    if (updating) break;
+                    updating = true;
+                    try
+                    {
+                        // Uses the release the app found itself, never a link from the page.
+                        latest ??= await Updater.Latest();
+                        if (latest.Version <= Updater.Current) { Reply(new { type = "updErr", message = "You already have the latest version." }); break; }
+                        var exe = await Updater.Apply(latest, pct => { if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Reply(new { type = "updProg", pct })); });
+                        Reply(new { type = "updDone" });
+                        await Task.Delay(600);
+                        Updater.Restart(exe);
+                        Close();
+                    }
+                    catch (Exception ex) { GameInfo.Log?.Invoke("update apply: " + ex); Reply(new { type = "updErr", message = ex is HttpRequestException ? "The download stopped. Check your internet connection and try again." : ex.Message, page = latest?.Page }); }
+                    finally { updating = false; }
+                    break;
+                }
                 case "saveSettings":
                     File.WriteAllText(SettingsFile, m["settings"]?.ToJsonString() ?? "{}");
                     break;

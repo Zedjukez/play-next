@@ -285,6 +285,7 @@ dialog::backdrop{background:rgba(5,6,15,.6);-webkit-backdrop-filter:blur(6px);ba
 @keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
 @keyframes bdIn{from{opacity:0}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
+@keyframes updIn{from{opacity:0;transform:translateY(12px)}}
 dialog h3{font-size:21px;margin-bottom:8px}
 dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 dialog p{margin:0 0 8px}
@@ -367,6 +368,29 @@ html[data-skin=aero] .g-hero{background:linear-gradient(180deg,rgba(255,255,255,
 #toast{position:fixed;left:calc(50% + var(--railW) / 2);bottom:22px;transform:translateX(-50%);background:rgba(20,22,31,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;max-width:min(92vw,640px);z-index:20;box-shadow:0 14px 40px rgba(0,0,0,.45);font-size:14px}
 #toast.on{display:flex}
 #toast button{background:transparent;color:#ffd166;border-color:transparent;min-height:32px}
+/* update card (bottom right) and Settings > About */
+#upd{position:fixed;right:22px;bottom:22px;z-index:19;width:min(360px,calc(100vw - 44px));background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r);padding:14px 14px 12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.45);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+#upd[hidden]{display:none}
+#upd .ut{display:flex;flex-direction:column;gap:2px}
+#upd .ut b{font:700 16px/1.25 var(--hfont),"Segoe UI",sans-serif}
+#upd .ut .mute{font-size:13px}
+#upd .ub{display:flex;align-items:center;gap:8px}
+#upd .ub a{color:var(--ink);opacity:.85;font-size:13.5px;margin-inline-end:auto;text-underline-offset:3px}
+#upd .ub a:hover{opacity:1}
+#upd .ub button{min-height:34px}
+#upd .ubar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+#upd .ubar i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px;transition:width .2s}
+@media(prefers-reduced-motion:no-preference){#upd:not([hidden]){animation:updIn .25s cubic-bezier(.2,.8,.3,1)}}
+.about{display:flex;gap:14px;align-items:center;margin-top:8px}
+.about>svg{width:42px;height:42px;padding:10px;border-radius:12px;background:var(--acc);fill:var(--accInk);flex:none}
+.about b{font:700 18px/1.2 var(--hfont),"Segoe UI",sans-serif}
+.about p{margin:2px 0 0}
+#tabAbout a{color:var(--acc)}
+#tabAbout .chk{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px}
+#tabAbout .chk input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--acc)}
+#tabAbout .about a{color:var(--ink);text-underline-offset:3px}
+#tabAbout .row{align-items:center;margin-top:10px}
+#tabAbout .small{font-size:13px;margin-top:12px}
 #banner{display:none;background:#ffc54d;color:#1a1400;padding:10px max(4vw,16px);font-weight:600}
 
 /* =========================================================
@@ -591,9 +615,19 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
 </dialog>
 <dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><img class="sc" id="spImg" alt=""><div class="sn" id="spName"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button></div></dialog>
 <dialog id="themes" aria-label="Settings" data-title="Settings">
- <div class="stop"><h3>Settings</h3><div class="seg" id="sTabs" role="group" aria-label="Section"><button type="button" data-tab="look" aria-pressed="true">Appearance</button><button type="button" data-tab="guide" aria-pressed="false">Guide &amp; FAQ</button></div></div>
+ <div class="stop"><h3>Settings</h3><div class="seg" id="sTabs" role="group" aria-label="Section"><button type="button" data-tab="look" aria-pressed="true">Appearance</button><button type="button" data-tab="guide" aria-pressed="false">Guide &amp; FAQ</button><button type="button" data-tab="about" aria-pressed="false">About</button></div></div>
  <div id="tabLook"><p class="mute">Pick a look, or upload your own background and the app takes its colours from it.</p><div class="opts" id="tOpts"></div><div class="row"><input type="file" id="bgFile" accept="image/*" hidden><button type="button" class="pri" id="bgUp">Upload a background</button></div></div>
  <div id="tabGuide" hidden></div>
+ <div id="tabAbout" hidden>
+  <div class="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><div><b>Play next <span id="abVer"></span></b><p class="mute">A game backlog picker for Windows. Source and downloads: <a href="https://github.com/Zedjukez/play-next" target="_blank" rel="noopener">github.com/Zedjukez/play-next</a></p></div></div>
+  <h4 class="gh">Updates</h4>
+  <div id="abUpd">
+   <label class="chk"><input type="checkbox" id="abAuto"> Check for updates when the app opens (at most once a day)</label>
+   <div class="row"><button type="button" id="abCheck">Check now</button><span class="mute" id="abMsg" role="status"></span></div>
+   <p class="mute small">The check asks GitHub for the latest version number. Nothing about you or your library is sent. Updates are downloaded from this app's GitHub releases and checked against GitHub's checksum before they're used.</p>
+  </div>
+  <p class="mute" id="abDev" hidden>This copy is a developer build, so it doesn't update itself. Whoever builds it keeps it up to date.</p>
+ </div>
  <div class="row" style="justify-content:flex-end"><button type="button" id="tClose">Done</button></div>
 </dialog>
 <dialog id="welcome" aria-label="Where did you leave off?" data-title="Welcome back"><h3 id="wTitle"></h3><p class="mute" id="wSub"></p><label for="wNote">Where did you leave off?</label><textarea id="wNote" rows="3" placeholder="e.g. Just beat the second boss, next: talk to the blacksmith" style="margin-top:6px"></textarea><div class="row"><button type="button" class="pri" id="wSave">Save note</button><button type="button" class="ghost" id="wSkip">Skip</button></div></dialog>
@@ -636,6 +670,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <div class="row"><button type="button" class="ghost" id="addClose">Done</button></div>
 </dialog>
 <div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Undo</button></div>
+<aside id="upd" hidden aria-live="polite"><div class="ut"><b id="uTitle"></b><span class="mute" id="uSub"></span></div><div class="ub"><a href="#" id="uNotes" target="_blank" rel="noopener">What's new</a><button type="button" class="ghost" id="uLater">Later</button><button type="button" class="pri" id="uGo">Update</button></div><div class="ubar" hidden><i id="uBar"></i></div></aside>
 
 <script>
 {
@@ -1188,7 +1223,8 @@ const FEATS=[
  ['check','Finish, shelve, drop','Every change can be undone from the message at the bottom. Finished games are counted in the top bar.'],
  ['paint','Themes','Night, Glass, Aero, Y2K Desktop, Phantom and Arcade, or your own background with colours taken from the image.'],
  ['info','Info for non-Steam games','Emulated and other non-Steam games get a description, cover, genres and Metacritic score on their own, from the Steam store if the game is sold there, otherwise from Wikipedia. Wrong game? Open it and change the match.'],
- ['lock','Stays on your PC','Your list lives on this computer. Only Steam app numbers are sent to Steam\'s store, and the names of your non-Steam games to Steam\'s store search and Wikipedia, to look up names, art and reviews.']];
+ ['steam','Updates','When a new version is out, a card at the bottom right says so. One click downloads it from GitHub, checks it, and restarts the app. Your games and settings stay. Settings > About has the switch and a Check now button.'],
+ ['lock','Stays on your PC','Your list lives on this computer. Only Steam app numbers are sent to Steam\'s store, and the names of your non-Steam games to Steam\'s store search and Wikipedia, to look up names, art and reviews. The update check only asks GitHub for the latest version number.']];
 const FAQ=[
  ['Why only four games at once?','Having too many "current" games is what makes picking hard. One per mood means there is always a right answer: the story game when you have time, the in-between game for a normal evening, the burst game when you\'re tired, and the Duo game when you\'re playing together.'],
  ['What counts as couch co-op?','Steam lists which games support split or shared-screen co-op. Those get the Co-op tag. Games with only local versus are mentioned in their details but not tagged. Games outside Steam (for example ones you play in an emulator) can be added by hand under Duo.'],
@@ -1208,7 +1244,55 @@ function renderGuide(){
  <h4 class="gh">What it can do</h4><div class="feats">${FEATS.map(([i,t,d])=>`<div class="feat"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="${GI[i]}"/></svg></span><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>
  <h4 class="gh">Questions</h4><div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 }
-function setTab(t){for(const b of $('sTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tab===t));$('tabLook').hidden=t!=='look';$('tabGuide').hidden=t!=='guide';if(t==='guide')renderGuide()}
+function setTab(t){t=t||'look';for(const b of $('sTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tab===t));$('tabLook').hidden=t!=='look';$('tabGuide').hidden=t!=='guide';$('tabAbout').hidden=t!=='about';if(t==='guide')renderGuide();if(t==='about')renderAbout()}
+
+/* ---------- updates (Settings > About, and the card at the bottom right) ---------- */
+// Only the downloadable app updates itself (APP.canUpdate). The check asks GitHub for the
+// latest version number, at most once a day, and only if "Check for updates" is on.
+let APP={version:'',canUpdate:false},UPD=null;
+function renderAbout(){
+ $('abVer').textContent=APP.version||'';
+ $('abUpd').hidden=!APP.canUpdate;$('abDev').hidden=!host||APP.canUpdate;
+ $('abAuto').checked=settings.updAuto!==false;
+}
+function autoCheck(){
+ if(!host||!APP.canUpdate||settings.updAuto===false)return;
+ if(Date.now()-(settings.updAt||0)<20*3600e3){if(settings.updNew&&settings.updNew.v!==settings.updSkip&&newer(settings.updNew.v))showUpd(settings.updNew);return}
+ host.postMessage({type:'updCheck',auto:true});
+}
+// Compares "1.10" and "1.9" as versions, not text.
+function newer(v){const a=String(v).split('.').map(Number),b=String(APP.version).split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
+function onUpd(m){
+ if(m.ok){settings.updAt=Date.now();settings.updNew=m.newer?{v:m.version,page:m.page,can:m.canApply}:null;saveSettings()}
+ if(!m.auto)$('abMsg').textContent=!m.ok?m.error:m.newer?`Play next ${m.version} is available.`:`You have the latest version (${APP.version}).`;
+ if(m.ok&&m.newer&&(!m.auto||settings.updSkip!==m.version))showUpd({v:m.version,page:m.page,can:m.canApply});
+}
+function showUpd(u){
+ UPD=u;const c=$('upd');
+ $('uTitle').textContent=`Play next ${u.v} is out`;
+ $('uSub').textContent=u.can?`You have ${APP.version}. Updating takes a minute, and your games and settings stay.`:'Download it from GitHub to update.';
+ $('uNotes').href=u.page||'https://github.com/Zedjukez/play-next/releases/latest';
+ $('uGo').textContent=u.can?'Update':'Open GitHub';$('uGo').disabled=false;$('uLater').hidden=false;
+ c.querySelector('.ubar').hidden=true;c.hidden=false;
+}
+$('uLater').onclick=()=>{if(UPD){settings.updSkip=UPD.v;saveSettings()}$('upd').hidden=true};
+$('uGo').onclick=()=>{
+ if(!UPD)return;
+ if(!UPD.can){window.open(UPD.page||'https://github.com/Zedjukez/play-next/releases/latest');return}
+ $('uGo').disabled=true;$('uGo').textContent='Downloading…';$('uLater').hidden=true;
+ $('upd').querySelector('.ubar').hidden=false;$('uBar').style.width='0';
+ $('uSub').textContent='Downloading the new version from GitHub…';
+ host.postMessage({type:'updApply'});
+};
+function onUpdProg(p){$('uBar').style.width=p+'%';$('uGo').textContent=p+'%'}
+function onUpdDone(){$('uBar').style.width='100%';$('uGo').textContent='Restarting…';$('uSub').textContent='Checked and installed. Play next restarts in a moment.'}
+function onUpdErr(m){
+ $('uSub').textContent=m.message+(m.page?' You can also download it from GitHub.':'');
+ $('uGo').disabled=false;$('uGo').textContent='Try again';$('uLater').hidden=false;$('upd').querySelector('.ubar').hidden=true;
+ if(m.page)UPD.page=m.page;
+}
+$('abAuto').onchange=e=>{settings.updAuto=e.target.checked;saveSettings();if(e.target.checked)autoCheck()};
+$('abCheck').onclick=()=>{$('abMsg').textContent='Checking…';host?.postMessage({type:'updCheck'})};
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 $('themeBtn').onclick=()=>{remember();renderThemes();setTab('look');$('themes').showModal()};
 $('guideBtn').onclick=()=>{remember();renderThemes();setTab('guide');$('themes').showModal()};
@@ -1239,7 +1323,7 @@ let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFr
 const H={back:[],fwd:[],busy:false};
 function view(){
  const d=['det','addDlg','themes'].find(i=>$(i).open)||null;
- return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?($('tabGuide').hidden?'look':'guide'):null};
+ return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?(!$('tabGuide').hidden?'guide':!$('tabAbout').hidden?'about':'look'):null};
 }
 const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
 function remember(){
@@ -1376,7 +1460,11 @@ applySkin();render();
 if(host){
  host.addEventListener('message',e=>{
   const m=e.data;
-  if(m.type==='loaded'){boot(m.games,m.settings);rescan();queueInfo()}
+  if(m.type==='loaded'){if(m.app)APP=m.app;boot(m.games,m.settings);rescan();queueInfo();setTimeout(autoCheck,3000)}
+  else if(m.type==='upd')onUpd(m);
+  else if(m.type==='updProg')onUpdProg(m.pct);
+  else if(m.type==='updDone')onUpdDone();
+  else if(m.type==='updErr')onUpdErr(m);
   else if(m.type==='steam')onSteam(m);
   else if(m.type==='owned')onOwned(m);
   else if(m.type==='shortcuts')onShortcuts(m.list);

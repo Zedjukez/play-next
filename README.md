@@ -18,7 +18,9 @@ Tell it how much time and energy you have and it picks one for tonight.
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you
 - **Non-Steam games**: add emulators and other launchers from your desktop shortcuts. Play starts them, and covers, descriptions and review scores are looked up on the Steam store or Wikipedia
 - **Library**: grid or list, filters for slot type, Steam or other games, and installed or not, plus search, sorting and Spin
+- **Fits tonight**: your time, energy and who's playing also rank your whole library, with the best five under tonight's pick and a library filter for everything that fits
 - **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, or your own background
+- **Updates**: when a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
 - Mouse back and forward buttons, undo for every change, and a built-in Guide & FAQ
 
 ## Download
@@ -31,7 +33,7 @@ Needs Windows 10 or 11 (64-bit). It uses the Microsoft Edge WebView2 Runtime, wh
 
 ## Privacy
 
-Your game list stays on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. The optional one-time "whole library" import uses your own Steam Web API key for one request and never saves it.
+Your game list stays on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" import uses your own Steam Web API key for one request and never saves it.
 
 ## Build it yourself
 
