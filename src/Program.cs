@@ -241,6 +241,7 @@ class MainForm : Form
             switch (type)
             {
                 case "load":
+                    Backups.Daily(Root, DataFile);
                     var text = File.Exists(DataFile) ? File.ReadAllText(DataFile) : "[]";
                     JsonNode games;
                     try { games = JsonNode.Parse(text); } catch { games = new JsonArray(); }
@@ -325,6 +326,66 @@ class MainForm : Form
                     File.WriteAllText(tmp, m["games"]?.ToJsonString() ?? "[]");
                     if (File.Exists(DataFile)) File.Replace(tmp, DataFile, DataFile + ".bak");
                     else File.Move(tmp, DataFile);
+                    Backups.Daily(Root, DataFile);
+                    break;
+                case "dataInfo":
+                    Reply(new { type = "dataInfo", backups = Backups.List(Root), dir = Backups.Dir(Root) });
+                    break;
+                case "export":
+                {
+                    // Your list (with diary and milestones), settings and daily playtime, in one file you choose.
+                    using var dlg = new SaveFileDialog
+                    {
+                        Title = "Export your Play next list",
+                        Filter = "Play next backup|*.json",
+                        FileName = "Play next backup " + DateTime.Now.ToString("yyyy-MM-dd") + ".json",
+                        InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    };
+                    if (dlg.ShowDialog(this) != DialogResult.OK) { Reply(new { type = "exported", ok = false }); break; }
+                    var bundle = new JsonObject
+                    {
+                        ["app"] = "Play next",
+                        ["version"] = Updater.Text(Updater.Current),
+                        ["exported"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                        ["games"] = File.Exists(DataFile) ? JsonNode.Parse(File.ReadAllText(DataFile)) : new JsonArray(),
+                        ["settings"] = File.Exists(SettingsFile) ? JsonNode.Parse(File.ReadAllText(SettingsFile)) : null,
+                    };
+                    File.WriteAllText(dlg.FileName, bundle.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+                    Reply(new { type = "exported", ok = true, name = Path.GetFileName(dlg.FileName) });
+                    break;
+                }
+                case "import":
+                case "restore":
+                {
+                    string path, from;
+                    if (type == "import")
+                    {
+                        using var dlg = new OpenFileDialog
+                        {
+                            Title = "Import a Play next list",
+                            Filter = "Play next backup|*.json|All files|*.*",
+                            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        };
+                        if (dlg.ShowDialog(this) != DialogResult.OK) break;
+                        path = dlg.FileName; from = Path.GetFileName(path);
+                    }
+                    else
+                    {
+                        path = Backups.PathOf(Root, (string)m["file"]);
+                        if (path == null) { Reply(new { type = "importErr", message = "That backup isn't there anymore." }); break; }
+                        from = "the backup";
+                    }
+                    try
+                    {
+                        var (g, s) = Backups.Read(path);
+                        Reply(new { type = "importData", games = g, settings = s, from, restore = type == "restore", count = g.Count });
+                    }
+                    catch (InvalidDataException ex) { Reply(new { type = "importErr", message = ex.Message }); }
+                    break;
+                }
+                case "backupNow":
+                    Backups.BeforeReplace(Root, DataFile);
+                    Reply(new { type = "backedUp", id = (string)m["id"] });
                     break;
                 case "win":
                     switch ((string)m["op"])
@@ -410,7 +471,8 @@ class MainForm : Form
                     break;
                 case "scan":
                     var r = await Task.Run(SteamScan.Run);
-                    Reply(new { type = "steam", silent = (bool?)m["silent"] == true, r.Ok, r.Error, r.Games, r.Collections, r.Pending, r.McPending, r.Owned, r.OwnedAt });
+                    var play = r.Ok ? await Task.Run(() => PlayLog.Update(Root, r.Games)) : null;
+                    Reply(new { type = "steam", silent = (bool?)m["silent"] == true, r.Ok, r.Error, r.Games, r.Collections, r.Pending, r.McPending, r.Owned, r.OwnedAt, play });
                     if (r.Missing.Count > 0 && !resolving)
                     {
                         resolving = true;

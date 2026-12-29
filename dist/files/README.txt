@@ -1,7 +1,8 @@
 PLAY NEXT
-Decide what to play tonight. A small Windows app for your game backlog: four "now playing"
-slots, a pick for tonight based on your time and energy, couch co-op picks for two, Steam import
-with ratings and achievements, tag filters, and non-Steam games (emulators, other launchers) too.
+Decide what to play next. A small Windows app for your game backlog: four "now playing"
+slots, a pick based on your time and energy, couch co-op picks for two, a diary for each game,
+progress and milestones, a weekly playtime overview, Steam import with ratings and achievements,
+tag filters, controller support, and non-Steam games (emulators, other launchers) too.
 
 INSTALL
 1. Unzip this folder anywhere (for example your Downloads).
@@ -18,7 +19,9 @@ FIRST START
   and start Play next again. Most Windows 10 and 11 PCs already have it.
 
 YOUR DATA
-Your game list and settings are saved on your own PC, in %LOCALAPPDATA%\PlayNext.
+Your game list, diary and settings are saved on your own PC, in %LOCALAPPDATA%\PlayNext.
+Play next keeps a daily backup there, and Settings > Your data can export everything to one
+file and import it again, for example on a new PC.
 Nothing is uploaded. To look up game info, Play next sends Steam app numbers to Steam's store,
 and the names of non-Steam games to Steam's store search and Wikipedia.
 

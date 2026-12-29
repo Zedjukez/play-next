@@ -10,6 +10,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-powershell -NoProfile -Command "$s = New-Object -ComObject WScript.Shell; foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { $l = $s.CreateShortcut((Join-Path $d 'Play next.lnk')); $l.TargetPath = Join-Path $env:DEST 'PlayNext.exe'; $l.WorkingDirectory = $env:DEST; $l.IconLocation = (Join-Path $env:DEST 'PlayNext.exe') + ',0'; $l.Description = 'Play next: decide what to play tonight'; $l.Save() }"
+powershell -NoProfile -Command "$s = New-Object -ComObject WScript.Shell; foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { $l = $s.CreateShortcut((Join-Path $d 'Play next.lnk')); $l.TargetPath = Join-Path $env:DEST 'PlayNext.exe'; $l.WorkingDirectory = $env:DEST; $l.IconLocation = (Join-Path $env:DEST 'PlayNext.exe') + ',0'; $l.Description = 'Play next: decide what to play next'; $l.Save() }"
 echo Done. Play next is on your Desktop and in the Start menu.
 start "" "%DEST%\PlayNext.exe"

@@ -1,6 +1,6 @@
 # Play next
 
-**Decide what to play tonight.** A small Windows app for a big game backlog.
+**Decide what to play next.** A small Windows app for a big game backlog.
 
 Instead of scrolling through hundreds of games, you keep four "now playing" slots, one per mood:
 
@@ -9,7 +9,7 @@ Instead of scrolling through hundreds of games, you keep four "now playing" slot
 - **Burst**: a quick run (roguelikes, arcade games)
 - **Duo**: a game for the two of you on the couch
 
-Tell it how much time and energy you have and it picks one for tonight.
+Tell it how much time and energy you have and it picks one for right now.
 
 ## Features
 
@@ -20,8 +20,14 @@ Tell it how much time and energy you have and it picks one for tonight.
 - **Library**: grid or list, filters for slot type, Steam or other games, and installed or not, plus search, sorting and Spin
 - **Tag filters**: type part of a tag in the search and pick it to make a chip; add more chips to narrow it down
 - **Achievements**: your Steam achievement progress, read from Steam on your PC (no key needed): completion bars on every cover, the easiest ones left, recent unlocks, and a "going for" star that shows on the slot card
-- **Fits tonight**: your time, energy and who's playing also rank your whole library, with the best five under tonight's pick and a library filter for everything that fits
-- **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, or your own background
+- **Fits now**: your time, energy and who's playing also rank your whole library, with a scrollable row of the best fits under the pick and a library filter for everything that fits
+- **Diary**: write a line after you play and it goes in the game's diary, with the date and how long you played. Come back after a break and you get a "Previously on" recap
+- **Progress**: set how long a game takes to beat, or add milestones like chapters, and the slot card shows how far along you are and what's next
+- **Your week**: where your playtime went over the last seven days, by slot type and by game, compared with the week before
+- **Sort backlog**: go through games you never really played, one at a time: keep, someday or drop
+- **Controller**: move around and pick with a gamepad
+- **Backups**: a daily copy of your list, plus export and import for moving to a new PC
+- **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, Kawaii, or your own background
 - **Updates**: when a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
 - Mouse back and forward buttons, undo for every change, and a built-in Guide & FAQ
 
@@ -35,7 +41,7 @@ Needs Windows 10 or 11 (64-bit). It uses the Microsoft Edge WebView2 Runtime, wh
 
 ## Privacy
 
-Your game list stays on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" import uses your own Steam Web API key for one request and never saves it.
+Your game list, diary and backups stay on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" import uses your own Steam Web API key for one request and never saves it.
 
 ## Build it yourself
 

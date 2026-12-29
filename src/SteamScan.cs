@@ -23,6 +23,7 @@ class SteamGame
     public int Couch { get; set; }
     public bool Rpt { get; set; }
     public Achievements.Summary Ach { get; set; }   // null = no achievements
+    public int Min2w { get; set; }      // minutes in the last two weeks, as Steam last noted it (0 = none)
 }
 
 class SteamCollection
@@ -89,6 +90,7 @@ static class SteamScan
 
             // 2. The most recent Steam user's playtime and collections
             var played = new Dictionary<string, (int min, long last)>();
+            var twoWeeks = new Dictionary<string, int>();
             var user = FindUserDir(steam);
             var hidden = new HashSet<string>();
             if (user != null)
@@ -104,6 +106,7 @@ static class SteamScan
                                 int.TryParse(a.Str("Playtime"), out var min);
                                 long.TryParse(a.Str("LastPlayed"), out var lp);
                                 if (min > 0 || lp > 0) played[kv.Key] = (min, lp * 1000);
+                                if (int.TryParse(a.Str("Playtime2wks"), out var w2) && w2 > 0) twoWeeks[kv.Key] = w2;
                             }
                 }
                 var cs = Path.Combine(user, "config", "cloudstorage", "cloud-storage-namespace-1.json");
@@ -163,7 +166,7 @@ static class SteamScan
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 res.Games.Add(new SteamGame
                 {
-                    Appid = id, Name = name.Trim(), Minutes = pl.min,
+                    Appid = id, Name = name.Trim(), Minutes = pl.min, Min2w = twoWeeks.GetValueOrDefault(id),
                     Last = Math.Max(pl.last, ins.last), Installed = installed.ContainsKey(id),
                     Tags = si?.Tags ?? new(), Img = si?.Img, Hero = si?.Hero, Desc = si?.Desc,
                     Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false
