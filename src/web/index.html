@@ -151,6 +151,23 @@ html[data-skin=custom] #hero{background:var(--heroImg) center/cover}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk);box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}
 @media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s,box-shadow .15s,color .15s}}
 #hero.empty{min-height:300px}
+/* "Also good tonight": library games that fit the chosen time, energy and who */
+#fitStrip{grid-column:1/-1;display:grid;gap:10px;margin-top:4px}
+#fitStrip .fs-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#fitStrip .fs-hd b{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 75%,transparent);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#fitStrip .fs-hd button{margin-inline-start:auto}
+#fitStrip .fs-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){#fitStrip .fs-row{grid-template-columns:repeat(3,minmax(0,1fr))}#fitStrip .fcard:nth-child(n+4){display:none}}
+#fitStrip .fcard{display:grid;gap:3px;padding:0;border:0;background:none;text-align:left;color:var(--ink);min-height:0;border-radius:0;justify-items:stretch}
+#fitStrip .fcard:hover{filter:none}
+#fitStrip .fi{position:relative;display:block;aspect-ratio:460/215;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--line));box-shadow:var(--shadow);border:1px solid var(--line)}
+#fitStrip .fi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fitStrip .fi .ph{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:12px;font-weight:700;text-align:center;color:var(--mute)}
+#fitStrip .fcard:hover .fi{outline:2px solid var(--acc);outline-offset:1px}
+#fitStrip .fn{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#fitStrip .fw{font-size:12px;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fitStrip .none{font-size:14px;color:color-mix(in srgb,var(--ink) 75%,transparent)}
+#fitT[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 
 /* ---------- shared bits ---------- */
 .chipset{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -525,6 +542,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
    <div class="solo"><div class="lbl">How much energy?</div>
     <div class="seg" id="energy"><button type="button" data-v="low">Wiped out</button><button type="button" data-v="ok">Okay</button><button type="button" data-v="high">Locked in</button></div></div>
   </div>
+  <div id="fitStrip" hidden></div>
  </div>
 </section>
 
@@ -545,6 +563,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
     <select id="sortBy" aria-label="Sort">
      <option value="recent">Recently played</option><option value="rated">Best rated</option><option value="gems">Unplayed, best rated</option><option value="played">Most played</option><option value="name">Name</option>
     </select>
+    <button type="button" id="fitT" aria-pressed="false" title="Only games that fit the time, energy and who you picked at the top, best fit first"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l1 2.6 2.6 1-2.6 1L19 22.2l-1-2.6-2.6-1 2.6-1z"/></svg>Fits tonight</button>
     <div class="vt2 txt" id="srcT" role="group" aria-label="Show Steam or other games"></div>
     <div class="vt2 txt" id="instT" role="group" aria-label="Show installed or not installed games"></div>
     <div class="vt2" role="group" aria-label="View">
@@ -703,11 +722,56 @@ function suggest(){
  if(t<=30)opts.push([B,'Short on time: a run fits perfectly.'],[V,'Short on time: a small step in your in-between game.']);
  opts.push([B,'A run fits any time.'],[V,'Something in between.'],[L,'Your story game is waiting.']);
  const hit=opts.find(o=>o[0]);return hit?{g:hit[0],why:hit[1]}:null;
-}const playBtn=(g,cls='')=>!host?'':!g.steam?(g.launch?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:''):installed(g)?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:`<button class="${cls}" type="button" data-act="install" data-id="${g.id}">${IC.dl}Install</button>`;
+}
+/* ---------- how well a game fits tonight (time, energy, who) ---------- */
+const CHILL=['Relaxing','Cozy','Casual','Farming Sim','Life Sim','Wholesome','Cute','Family Friendly','Puzzle','Hidden Object','Short','Point & Click','Card Game','Card Battler','Idler','Incremental','Sandbox','Building','Colorful','Creature Collector'];
+const HARD=['Difficult','Souls-like','Strategy','Grand Strategy','RTS','4X','Competitive','PvP','Tactical','Turn-Based Strategy','Precision Platformer','Bullet Hell','Hardcore','Immersive Sim','Simulation'];
+const STORY=['Story Rich','JRPG','RPG','Narrative','Choices Matter','CRPG','Party-Based RPG','Turn-Based RPG','Action RPG','Visual Novel','Mystery','Detective'];
+const SHORTS=[...BURST,'Short','Party Game','Arcade','Card Battler','Puzzle','Fighting','Racing','Sports','Rhythm'];
+const LONGS=[...LONG,'Open World','Grand Strategy','City Builder','Colony Sim','MMORPG','Survival','4X','Management'];
+const fitReady=()=>{const c=settings.ctx;return c.who==='duo'||(c.time&&c.energy)};
+// 0-100, plus a few words on why. null = doesn't fit at all (e.g. not a game for two in duo mode).
+function fit(g){
+ const {time,energy,who}=settings.ctx,t=+time||0,T=tagsOf(g),has=l=>T.some(x=>l.includes(x)),top=l=>T.slice(0,6).some(x=>l.includes(x));
+ const duo=who==='duo';
+ if(duo&&!(isCouch(g)||g.kind==='social'))return null;
+ let s=50;const why=[];
+ const shortish=g.kind==='burst'||top(SHORTS),longish=g.kind==='long'||top(LONGS),chill=top(CHILL),hard=top(HARD),story=top(STORY);
+ if(duo){s+=15;why.push('couch co-op')}
+ if(t){
+  if(t<=30){if(shortish){s+=25;why.push('quick to play')}if(longish){s-=30}if(g.kind==='mid')s+=t===30?5:-5}
+  else if(t===60){if(g.kind==='mid'){s+=15;why.push('fits an hour')}if(shortish)s+=10;if(longish)s+=energy==='high'?12:4}
+  else{if(longish){s+=25;why.push('good for a long session')}if(g.kind==='mid')s+=10}
+ }
+ if(energy==='low'){if(chill){s+=20;why.push('relaxing')}if(hard)s-=25;if(story&&!chill)s-=10;if(shortish)s+=5}
+ else if(energy==='ok'){if(chill)s+=5;if(hard)s-=5}
+ else if(energy==='high'){if(hard){s+=10;why.push('for when you\'re focused')}if(story){s+=10;if(!why.length)why.push('story to sink into')}if(chill)s-=5}
+ if(installed(g)){s+=10;why.push('installed')}else s-=t&&t<=30?25:8;
+ const sc=score(g);if(sc>0){const b=Math.max(0,Math.min(15,(sc-60)/2.5));s+=b;if(b>=10)why.push('highly rated')}
+ if(g.minutes>0&&g.last&&g.last>Date.now()-60*864e5){s+=6;why.push('you played it recently')}
+ if(g.kind==='unsorted'&&!T.length)s-=10;
+ return{s:Math.max(0,Math.min(100,Math.round(s))),why};
+}
+const FIT_MIN=62;
+// Library games (not in a slot) that fit tonight, best first.
+const fitList=()=>fitReady()?lib().map(g=>({g,f:fit(g)})).filter(x=>x.f&&x.f.s>=FIT_MIN).sort((a,b)=>b.f.s-a.f.s||score(b.g)-score(a.g)):[];
+const fitWhy=f=>f&&f.why.length?f.why.slice(0,2).join(' · ').replace(/^./,c=>c.toUpperCase()):'';
+const playBtn=(g,cls='')=>!host?'':!g.steam?(g.launch?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:''):installed(g)?`<button class="${cls}" type="button" data-act="play" data-id="${g.id}">${IC.play}Play</button>`:`<button class="${cls}" type="button" data-act="install" data-id="${g.id}">${IC.dl}Install</button>`;
 
 /* ---------- render ---------- */
 function setChips(){const duo=settings.ctx.who==='duo';for(const d of document.querySelectorAll('.ask .solo'))d.hidden=duo;for(const k of ['who','time','energy'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(settings.ctx[k]||(k==='who'?'solo':''))))}
-function renderHero(){
+function renderHero(){renderPick();renderFit()}
+// The strip under tonight's pick: the best-fitting library games for the time, energy and who you picked.
+function renderFit(){
+ const el=$('fitStrip');
+ if(!loaded||!fitReady()||!lib().length){el.hidden=true;return}
+ const all=fitList(),duo=settings.ctx.who==='duo';
+ el.hidden=false;
+ el.innerHTML=`<div class="fs-hd"><b>${duo?'Also good for the two of you':'From your library · also good tonight'}</b>${all.length?`<button type="button" class="sm" id="fitAll">See all ${all.length} that fit</button>`:''}</div>`+
+  (all.length?`<div class="fs-row">${all.slice(0,5).map(({g,f})=>`<button type="button" class="fcard" data-open="${g.id}" title="${esc(g.name)}"><span class="fi"><span class="ph">${esc(g.name)}</span>${art(g,'header.jpg',M(g).img||g.img,'')}</span><span class="fn">${esc(g.name)}</span><span class="fw">${esc(fitWhy(f))}</span></button>`).join('')}</div>`
+  :`<div class="none">Nothing in your library fits this well. Try a bit more time or energy.</div>`);
+}
+function renderPick(){
  const p=$('pick'),h=$('hero');
  h.querySelector('img.hb')?.remove();h.classList.remove('empty');
  if(!loaded){p.innerHTML='<div class="eyebrow">Loading…</div>';return}
@@ -755,9 +819,17 @@ function renderInst(){
  const b=all.filter(srcOk),n=b.filter(installed).length;
  $('instT').innerHTML=[['','All',b.length],['yes','Installed',n],['no','Not installed',b.length-n]].map(([v,t,c])=>`<button type="button" data-inst="${v}" aria-pressed="${(settings.inst||'')===v}">${t} <span class="n">${c}</span></button>`).join('');
 }
+// While "Fits tonight" is on, this holds each shown game's fit (score and reasons).
+let fitNow=new Map();
+const fitOn=()=>!!settings.fit&&kf!=='done';
 function filtered(){
  const q=$('q').value.trim().toLowerCase(),s=settings.sort;
- const l=basePool().filter(srcOk).filter(instOk).filter(g=>!q||g.name.toLowerCase().includes(q)||tagsOf(g).some(t=>t.toLowerCase().includes(q)));
+ let l=basePool().filter(srcOk).filter(instOk).filter(g=>!q||g.name.toLowerCase().includes(q)||tagsOf(g).some(t=>t.toLowerCase().includes(q)));
+ if(fitOn()){
+  fitNow=new Map();if(!fitReady())return[];
+  for(const g of l){const f=fit(g);if(f&&f.s>=FIT_MIN)fitNow.set(g.id,f)}
+  return l.filter(g=>fitNow.has(g.id)).sort((a,c)=>fitNow.get(c.id).s-fitNow.get(a.id).s||score(c)-score(a));
+ }
  const by={recent:(a,c)=>(c.last||0)-(a.last||0),rated:(a,c)=>score(c)-score(a),gems:(a,c)=>((a.minutes|0)>0)-((c.minutes|0)>0)||score(c)-score(a),played:(a,c)=>(c.minutes|0)-(a.minutes|0),name:()=>0}[kf==='done'?'done':s]||((a,c)=>(c.ended||0)-(a.ended||0));
  return l.sort((a,c)=>(c.shelved?1:0)-(a.shelved?1:0)||by(a,c)||a.name.localeCompare(c.name));
 }
@@ -765,10 +837,12 @@ function renderLists(){
  renderPills();renderInst();markNav();
  const all=filtered(),b=all.slice(0,SHOW),grid=settings.view==='grid';
  $('vGrid').setAttribute('aria-pressed',String(grid));$('vList').setAttribute('aria-pressed',String(!grid));$('sortBy').value=settings.sort;
- $('libSub').textContent=kf==='done'?'Everything you finished or dropped. Click one to bring it back.':"Click a game for what it's about and how well it's rated.";
+ const fo=fitOn(),c=settings.ctx;
+ $('fitT').setAttribute('aria-pressed',String(!!settings.fit));$('sortBy').disabled=fo;$('sortBy').title=fo?'Sorted by best fit while Fits tonight is on':'';
+ $('libSub').textContent=kf==='done'?'Everything you finished or dropped. Click one to bring it back.':fo&&fitReady()?`Best fit first for ${c.who==='duo'?'the two of you':`${({15:'15 minutes',30:'30 minutes',60:'an hour',120:'2+ hours'})[c.time]}, ${({low:'wiped out',ok:'okay energy',high:'locked in'})[c.energy]}`}. Change it at the top.`:"Click a game for what it's about and how well it's rated.";
  const more=all.length>SHOW?`<div class="more">Showing ${SHOW} of ${all.length}<button type="button" class="sm" id="moreBtn">Show more</button></div>`:'';
- const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':games.some(g=>g.status==='backlog')?'Nothing matches.':'Your library is empty. Use Add games at the top to scan Steam.'}</div>`;
- const sub=g=>kf==='done'?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
+ const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':fo&&!fitReady()?'Pick who\'s playing, your time and your energy at the top, and this shows the games that fit.':fo?'Nothing here fits tonight. Try a bit more time or energy, or turn off Fits tonight.':games.some(g=>g.status==='backlog')?'Nothing matches.':'Your library is empty. Use Add games at the top to scan Steam.'}</div>`;
+ const sub=g=>fo&&fitNow.has(g.id)?fitWhy(fitNow.get(g.id))||'Good fit':kf==='done'?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
  $('grid').hidden=!grid;$('list').hidden=grid;
  if(grid){
   $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}" data-open="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
@@ -868,11 +942,16 @@ const noteT={};
 document.addEventListener('input',e=>{const id=e.target.dataset?.note;if(!id)return;clearTimeout(noteT[id]);const v=e.target.value;noteT[id]=setTimeout(()=>{const g=byId(id);if(g&&g.note!==v){put({...g,note:v,noteAt:Date.now()});persist()}},500)});
 document.addEventListener('focusout',e=>{if(e.target.dataset?.note)setTimeout(()=>{renderHero()},0)});
 
-for(const k of ['who','time','energy'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.ctx[k]=b.dataset.v;saveSettings();setChips();renderHero()});
+for(const k of ['who','time','energy'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.ctx[k]=b.dataset.v;saveSettings();setChips();renderHero();if(settings.fit)renderLists()});
 $('q').addEventListener('input',()=>{SHOW=120;renderLists()});
 $('sortBy').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();renderLists()});
 $('vGrid').onclick=()=>{settings.view='grid';saveSettings();renderLists()};
 $('vList').onclick=()=>{settings.view='list';saveSettings();renderLists()};
+$('fitT').onclick=()=>{
+ remember();settings.fit=!settings.fit;SHOW=120;saveSettings();renderLists();
+ if(settings.fit&&!fitReady())toast('Pick your time and energy at the top, and the library shows what fits.');
+};
+$('fitStrip').addEventListener('click',e=>{if(e.target.id!=='fitAll')return;remember();settings.fit=true;if(kf==='done')kf='';SHOW=120;saveSettings();renderLists();document.querySelector('.lib-top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('srcT').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;remember();settings.src=b.dataset.src;SHOW=120;saveSettings();renderLists()};
 $('instT').onclick=e=>{const b=e.target.closest('[data-inst]');if(!b)return;remember();settings.inst=b.dataset.inst;SHOW=120;saveSettings();renderLists()};
 $('addBtn').onclick=()=>{remember();$('addDlg').showModal()};$('addClose').onclick=()=>$('addDlg').close();
@@ -1101,6 +1180,7 @@ const FEATS=[
  ['steam','Always up to date','Rescans Steam when the app opens and whenever you switch back to it, so playtime and new games show up on their own.'],
  ['star','Ratings','Steam review scores and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive.'],
  ['lib','Library','Grid or list, filters per slot type, search by name or tag, and sorting by recent, best rated, hidden gems (unplayed, best rated), most played or name. Your mouse\'s back and forward buttons (or Alt+Left and Alt+Right) step through the places and windows you opened.'],
+ ['dice','Fits tonight','Your time, energy and who\'s playing also rank your whole library. Under tonight\'s pick you get the five best fits, and the Fits tonight button in the library shows every game that fits, best first, with a few words on why. Spin then picks among those.'],
  ['dice','Spin','Can\'t decide? Spin picks a random game from what the library is showing right now, filters included.'],
  ['info','Game details','Click any game: description, tags, release year, playtime, its slot type, and a link to its Steam store page.'],
  ['play','Play and install','Play starts the game through Steam. Not installed? The button turns into Install. In the library, the All / Installed / Not installed toggle shows only what is ready to play or what still needs a download.'],
@@ -1159,9 +1239,9 @@ let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFr
 const H={back:[],fwd:[],busy:false};
 function view(){
  const d=['det','addDlg','themes'].find(i=>$(i).open)||null;
- return{kf,inst:settings.inst||'',src:settings.src||'',y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?($('tabGuide').hidden?'look':'guide'):null};
+ return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?($('tabGuide').hidden?'look':'guide'):null};
 }
-const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
+const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
 function remember(){
  if(H.busy)return;const v=view(),last=H.back[H.back.length-1];
  if(!last||!sameView(last,v)){H.back.push(v);if(H.back.length>60)H.back.shift()}
@@ -1170,7 +1250,7 @@ function remember(){
 function restore(v){
  H.busy=true;
  for(const i of ['det','addDlg','themes'])if($(i).open)$(i).close();
- if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')){settings.inst=v.inst;settings.src=v.src;saveSettings()}SHOW=120;renderLists()}
+ if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit){settings.inst=v.inst;settings.src=v.src;settings.fit=v.fit;saveSettings()}SHOW=120;renderLists()}
  scrollTo({top:v.y,behavior:'instant'});
  if(v.dlg==='det'&&byId(v.id))openDetail(v.id);
  else if(v.dlg==='addDlg')$('addDlg').showModal();
