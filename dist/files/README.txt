@@ -1,7 +1,7 @@
 PLAY NEXT
 Decide what to play tonight. A small Windows app for your game backlog: four "now playing"
 slots, a pick for tonight based on your time and energy, couch co-op picks for two, Steam import
-with ratings, and non-Steam games (emulators, other launchers) too.
+with ratings and achievements, tag filters, and non-Steam games (emulators, other launchers) too.
 
 INSTALL
 1. Unzip this folder anywhere (for example your Downloads).

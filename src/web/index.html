@@ -59,6 +59,20 @@ html[data-skin=glass]{--mid:#7affd4;--midInk:#062a20}
 html[data-skin=custom]{--mid:color-mix(in oklab,var(--long) 50%,var(--social));--midInk:#fff}
 .couch,.card .ni{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .card .ni{left:auto;right:8px}
+/* achievement completion strip along the bottom of a cover or list thumbnail */
+.acb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:16px 8px 7px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8));color:#fff;font-size:11px;line-height:1;pointer-events:none}
+.acb svg{width:12px;height:12px;fill:#ffd166;flex:none}
+.acb b{font-weight:700;min-width:26px}
+.acbar{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.acbar i{display:block;height:100%;border-radius:2px;background:#5ee08a}
+.acb.full b{color:#ffd166}.acb.full .acbar i{background:linear-gradient(90deg,#ffd166,#ffb020)}
+.cv:has(.acb) .couch,.cv:has(.acb) .ni{bottom:30px}
+.thw{position:relative;display:block;width:120px;border-radius:calc(var(--r) - 8px);overflow:hidden}
+.thw .th{border-radius:0}
+.thw .acb{padding:9px 6px 4px;gap:4px;font-size:10px}
+.thw .acb svg{width:10px;height:10px}
+.thw .acb b{min-width:22px}
+.thw .acbar{height:3px}
 .card .ni.io{padding:3px 5px}
 .couch svg,.card .ni svg{width:13px;height:13px;fill:currentColor}
 .slot.open .plus{cursor:pointer;background:transparent;padding:0;min-height:0}
@@ -172,6 +186,8 @@ html[data-skin=custom] #hero{background:var(--heroImg) center/cover}
 /* ---------- shared bits ---------- */
 .chipset{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+button.chip.tagb{min-height:0;box-shadow:none;cursor:pointer}
+button.chip.tagb:hover{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 16%,var(--panel2));filter:none}
 .verdict{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
 .v-gold{background:#ffd166;color:#3a2a00}.v-good{background:#3ddc97;color:#06301f}.v-ok{background:#cfe3ff;color:#12305c}.v-meh{background:#e4e4e4;color:#444}
 .rev{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -232,11 +248,28 @@ html[data-skin=aero] .lib-top{border-radius:22px}
 .pills .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .lib-tools{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
 .lib-tools>*{min-height:38px}
-.search{position:relative;flex:1 1 220px;max-width:320px}
-.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.6}
-.search input,.lib-tools select{min-height:38px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent}
-.search input{padding-left:36px}
-.search input:focus,.lib-tools select:focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent);outline:none}
+.search{position:relative;flex:1 1 240px;max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 6px 3px 34px;border-radius:var(--rs);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid transparent;cursor:text}
+.search:has(.qtag){flex:1 1 400px;max-width:620px}
+.search>svg{position:absolute;left:11px;top:19px;transform:translateY(-50%);opacity:.6}
+.search:focus-within,.lib-tools select:focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent);outline:none}
+.search input{flex:1 1 100px;min-width:100px;min-height:30px;padding:2px 4px;background:transparent;border:0}
+.search input:focus{outline:none}
+#qTags{display:contents}
+.qtag{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;padding:2px 3px 2px 10px;border-radius:999px;background:var(--acc);color:var(--accInk);white-space:nowrap}
+.qtag button{min-height:0;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;box-shadow:none}
+.qtag button:hover{background:rgba(0,0,0,.18)}
+.qtag button svg{width:12px;height:12px}
+#qSug{position:fixed;left:0;top:0;width:300px;z-index:60;max-height:min(340px,60vh);overflow:auto;background:linear-gradient(var(--panel),var(--panel)),var(--bg);border:1px solid var(--line);border-radius:var(--rs);box-shadow:0 16px 40px rgba(0,0,0,.4);padding:4px}
+#qSug[hidden]{display:none}
+/* Aero's glass and gloss stay off the list: plain solid panel */
+html[data-skin=aero] #qSug{background:linear-gradient(180deg,#fff,#eef8ff);border-color:rgba(120,170,210,.7);border-radius:12px;box-shadow:0 12px 32px rgba(0,60,110,.25),inset 0 1px 0 #fff}
+html[data-skin=aero] #qSug button{background:transparent;border:0;box-shadow:none;text-shadow:none;color:#0b2a3d}
+html[data-skin=aero] #qSug button[aria-selected=true],html[data-skin=aero] #qSug button:hover{background:rgba(60,170,90,.16)}
+#qSug .sh{font-size:12px;color:var(--mute);padding:4px 10px 2px}
+#qSug button{display:flex;width:100%;align-items:center;gap:10px;background:transparent;border:0;min-height:34px;padding:4px 10px;border-radius:calc(var(--rs) - 3px);text-align:left;box-shadow:none;color:var(--ink);font-size:14px}
+#qSug button .n{margin-inline-start:auto;color:var(--mute);font-size:12.5px}
+#qSug button[aria-selected=true],#qSug button:hover{background:color-mix(in srgb,var(--acc) 20%,transparent);filter:none}
+.lib-tools select{min-height:38px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent}
 .lib-tools select{width:auto}
 .lib-tools select option{background:var(--bg);color:var(--ink)}
 .vt2{display:flex;border:1px solid var(--line);border-radius:var(--rs);overflow:hidden;background:transparent}
@@ -272,7 +305,7 @@ html[data-skin=aero] .lib-top{border-radius:22px}
 .row-item .ctl{display:flex;gap:6px;align-items:center}
 .row-item .ctl select{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
 .row-item:hover{border-color:var(--acc)}
-@media(max-width:760px){.row-item{grid-template-columns:90px minmax(0,1fr)}.row-item .th{width:90px}.row-item .ctl{grid-column:1/-1}}
+@media(max-width:760px){.row-item{grid-template-columns:90px minmax(0,1fr)}.row-item .th,.thw{width:90px}.row-item .ctl{grid-column:1/-1}}
 .more{padding:18px 0;display:flex;gap:12px;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
 .emptyl{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
 footer{padding:30px 0 50px;color:var(--mute);font-size:12px}
@@ -368,6 +401,42 @@ html[data-skin=aero] .g-hero{background:linear-gradient(180deg,rgba(255,255,255,
 #toast{position:fixed;left:calc(50% + var(--railW) / 2);bottom:22px;transform:translateX(-50%);background:rgba(20,22,31,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;max-width:min(92vw,640px);z-index:20;box-shadow:0 14px 40px rgba(0,0,0,.45);font-size:14px}
 #toast.on{display:flex}
 #toast button{background:transparent;color:#ffd166;border-color:transparent;min-height:32px}
+/* achievements (game details, slot card) */
+.achs{margin:14px 0 4px;padding:14px 14px 10px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.achs .ah{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.achs .ah b{display:flex;align-items:center;gap:8px;font:700 16px/1.2 var(--hfont),"Segoe UI",sans-serif}
+.achs .ah b svg{width:18px;height:18px;fill:#ffd166}
+.achs .ah span{color:var(--mute);font-size:13.5px}
+.abar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-bottom:6px}
+.abar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.abar.full i{background:linear-gradient(90deg,#ffd166,#ffb020)}
+.achs h5{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 6px}
+.achs .hint{font-size:12.5px;margin:-4px 0 6px}
+.arow{display:flex;gap:12px;align-items:center;padding:7px 6px;border-radius:0;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.achs h5+.arow,.achs .hint+.arow,.aseg+.arow{box-shadow:none}
+.arow.goal{background:color-mix(in srgb,#ffd166 14%,transparent);border-radius:var(--rs);box-shadow:none}
+.arow img,.arow .noi{width:44px;height:44px;border-radius:8px;flex:none;object-fit:cover;background:var(--panel2)}
+.arow .noi{display:grid;place-items:center}.arow .noi svg{width:22px;height:22px;fill:var(--mute)}
+.arow:not(.got) img{filter:grayscale(1);opacity:.7}
+.arow .at{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.arow .at b{font-size:14px}
+.arow .at span{font-size:12.5px;color:var(--mute)}
+.arow .apw{display:flex;align-items:center;gap:8px}
+.arow .ap{flex:1;max-width:180px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.arow .ap i{display:block;height:100%;background:var(--acc)}
+.arow .apn{font-size:12px;color:var(--mute)}
+.arow .am{display:flex;align-items:center;gap:6px;flex:none;font-size:12.5px;color:var(--mute);text-align:right}
+.arow.got .am{color:color-mix(in srgb,#c98a00 65%,var(--ink));font-weight:600}
+.arow .star{min-height:32px;width:32px;padding:0}
+.arow .star svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.arow .star[aria-pressed=true]{color:#ffb020}.arow .star[aria-pressed=true] svg{fill:#ffd166;stroke:#ffb020}
+.linkb{background:none!important;border:0!important;padding:0;min-height:0;color:var(--acc)!important;font-size:inherit;font-weight:600;text-decoration:underline;text-shadow:none!important;box-shadow:none!important;border-radius:0;cursor:pointer}
+.perfect{display:flex;align-items:center;gap:8px;font-weight:600;margin:12px 0 4px}.perfect svg{width:20px;height:20px;fill:#ffd166}
+.aseg{margin:12px 0 6px}
+.achs .row{margin-top:10px}
+.slot .goal{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 8px;padding:6px 10px;min-height:0;border-radius:var(--rs);border:1px solid color-mix(in srgb,#ffd166 45%,transparent);background:color-mix(in srgb,#ffd166 10%,transparent);color:var(--ink);font-size:13px;text-align:left;box-shadow:none}
+.slot .goal svg{width:16px;height:16px;fill:#ffd166;flex:none}
+.slot .goal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* update card (bottom right) and Settings > About */
 #upd{position:fixed;right:22px;bottom:22px;z-index:19;width:min(360px,calc(100vw - 44px));background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r);padding:14px 14px 12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.45);color:var(--ink);display:flex;flex-direction:column;gap:10px}
 #upd[hidden]{display:none}
@@ -513,7 +582,7 @@ html[data-skin=y2k] #burger .wm b{color:#3c9a3c}
 html[data-skin=y2k] .eyebrow{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);border-radius:4px}
 html[data-skin=y2k] .eyebrow::before{background:#7fe07f;box-shadow:none}
 html[data-skin=y2k] .lib-top{border:1px solid #7f9db9;border-radius:6px;box-shadow:inset 0 1px 0 #fff,var(--shadow)}
-html[data-skin=y2k] .search input,html[data-skin=y2k] .lib-tools select{background:#fff;border:1px solid #7f9db9;border-radius:2px}
+html[data-skin=y2k] .search,html[data-skin=y2k] .lib-tools select{background:#fff;border:1px solid #7f9db9;border-radius:2px}
 html[data-skin=y2k] .pills button{background:transparent;border-color:transparent}
 html[data-skin=y2k] .pills button:hover{background:#c1d2ee}
 html[data-skin=y2k] ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#c8d7f5,#a9c2f0);border:1px solid #fff;border-radius:3px;background-clip:border-box}
@@ -583,9 +652,9 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
   <div class="lib-top">
    <div class="pills" id="pills" role="group" aria-label="Filter"></div>
    <div class="lib-tools">
-    <label class="search"><svg class="i" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg><input id="q" type="search" placeholder="Search name or tag" aria-label="Search by name or tag"></label>
+    <div class="search" id="qBox"><svg class="i" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg><span id="qTags" role="group" aria-label="Tag filters"></span><input id="q" type="search" placeholder="Search name or tag" aria-label="Search by name or tag" autocomplete="off" role="combobox" aria-controls="qSug" aria-expanded="false"></div>
     <select id="sortBy" aria-label="Sort">
-     <option value="recent">Recently played</option><option value="rated">Best rated</option><option value="gems">Unplayed, best rated</option><option value="played">Most played</option><option value="name">Name</option>
+     <option value="recent">Recently played</option><option value="rated">Best rated</option><option value="gems">Unplayed, best rated</option><option value="played">Most played</option><option value="ach">Achievements done</option><option value="name">Name</option>
     </select>
     <button type="button" id="fitT" aria-pressed="false" title="Only games that fit the time, energy and who you picked at the top, best fit first"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l1 2.6 2.6 1-2.6 1L19 22.2l-1-2.6-2.6-1 2.6-1z"/></svg>Fits tonight</button>
     <div class="vt2 txt" id="srcT" role="group" aria-label="Show Steam or other games"></div>
@@ -669,6 +738,8 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  </div>
  <div class="row"><button type="button" class="ghost" id="addClose">Done</button></div>
 </dialog>
+<!-- Tag suggestions for the library search. Lives here, on top of the page, so nothing in the library can cover it. -->
+<div id="qSug" role="listbox" aria-label="Matching tags" hidden></div>
 <div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Undo</button></div>
 <aside id="upd" hidden aria-live="polite"><div class="ut"><b id="uTitle"></b><span class="mute" id="uSub"></span></div><div class="ub"><a href="#" id="uNotes" target="_blank" rel="noopener">What's new</a><button type="button" class="ghost" id="uLater">Later</button><button type="button" class="pri" id="uGo">Update</button></div><div class="ubar" hidden><i id="uBar"></i></div></aside>
 
@@ -681,7 +752,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host=window.chrome?.webview||null;
 const LS='playnext-v1';
-const IC={duo:'<svg viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 19c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5zm12.6 0c0-1.9-.7-3.6-1.9-4.9.9-.4 2-.6 3.3-.6 3.3 0 6 2.5 6 5.5z"/></svg>',dice:'<svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',dl:'<svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',more:'<svg class="i" viewBox="0 0 24 24"><path d="M6 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>'};
+const IC={duo:'<svg viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 19c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5zm12.6 0c0-1.9-.7-3.6-1.9-4.9.9-.4 2-.6 3.3-.6 3.3 0 6 2.5 6 5.5z"/></svg>',dice:'<svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',dl:'<svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',more:'<svg class="i" viewBox="0 0 24 24"><path d="M6 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>',
+ trophy:'<svg class="i" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2z"/></svg>',
+ star:'<svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'};
 let games=[],undo=null,loaded=false,scan=null,SHOW=120,meta=new Map(),lastScanAt=0,kf='';
 let settings={skin:'night',bgs:[],bg:null,view:'grid',ctx:{time:null,energy:null,who:'solo'},sort:'recent'};
 
@@ -692,6 +765,12 @@ const dur=m=>m>=60?`${Math.floor(m/60)}h ${m%60?m%60+'m':''}`.trim():m+' min';
 /* ---------- Steam data, artwork, ratings ---------- */
 // Info for a game: Steam's store data for Steam games, looked-up info (g.info) for the others.
 const M=g=>(g.steam&&meta.get(g.steam))||(!g.steam&&g.info)||{};
+// Steam achievement progress from the last scan: {got, total, last, year}, or null.
+const achOf=g=>g.steam&&meta.get(g.steam)?.ach||null;
+const achPct=a=>a&&a.total?Math.floor(a.got*100/a.total):0;
+// The trophy + % + bar strip on covers and list thumbnails.
+const achStrip=g=>{const a=achOf(g);if(!a)return'';const p=achPct(a),full=a.got===a.total;return`<span class="acb${full?' full':''}" title="${a.got} of ${a.total} achievements">${IC.trophy}<b>${p}%</b><span class="acbar"><i style="width:${p}%"></i></span></span>`};
+const achLine=a=>a.total===1?(a.got?'Its 1 achievement done':'1 achievement'):a.got===a.total?`All ${a.total} achievements`:`${a.got}/${a.total} achievements`;
 const okUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 // Steam's local artwork cache first (instant, offline), then Steam's CDN, then hidden.
 const art=(g,file,fb,cls,extra='')=>g.steam&&host?`<img class="${cls}" alt="" loading="lazy" src="https://steamart.test/${esc(g.steam)}/${file}" data-fb="${esc(okUrl(fb))}" ${extra}>`:!g.steam&&(okUrl(g.cover)||okUrl(fb))?`<img class="${cls}" alt="" loading="lazy" src="${esc(okUrl(g.cover)||okUrl(fb))}" ${extra}>`:'';
@@ -738,9 +817,10 @@ function del(id){games=games.filter(x=>x.id!==id)}
 function commit(){persist();render();if(typeof queueInfo==='function')queueInfo()}
 function banner(t){const b=$('banner');b.textContent=t;b.style.display=t?'block':'none'}
 let seq=0;const newId=()=>'g'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
-function change(list,msg){undo=list;toast(msg);for(const [b,a] of list){if(a)put(a);else if(b)del(b.id)}commit()}
+function change(list,msg){toast(msg,list);for(const [b,a] of list){if(a)put(a);else if(b)del(b.id)}commit()}
 $('tUndo').onclick=()=>{const u=undo;undo=null;$('toast').classList.remove('on');if(!u)return;for(const [b,a] of u.slice().reverse()){if(b)put(b);else if(a)del(a.id)}commit()};
-let tt;function toast(m){$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+// Undo only shows for the change this message is about (change() passes it), never for an older one.
+let tt;function toast(m,u){undo=u||null;$('tUndo').hidden=!undo;$('tMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 
 /* ---------- picking ---------- */
 const slot=k=>games.find(g=>g.status==='slot'&&g.kind===k);
@@ -815,7 +895,7 @@ function renderPick(){
  const s=suggest(),g=s?s.g:(slot('long')||slotted[0]),m=M(g);
  const bg=art(g,'library_hero.jpg',m.hero||g.hero,'hb');
  if(bg)h.insertAdjacentHTML('afterbegin',bg);
- if(!s&&settings.ctx.who==='duo'){const c=spinPool('social').length;p.innerHTML=`<div class="eyebrow">Tonight Â· Together</div><h1>What should we play?</h1><p class="why">${c?`You have ${c} games with couch co-op or in your Duo list. Spin one, or pick a game for the Duo slot so you always have one to come back to.`:'Nothing for two yet. Put a couch co-op game in your library under Duo.'}</p><div class="acts">${c?'<button type="button" class="pri" data-spinkind="social">Spin for us</button>':''}<button type="button" data-fill="couch">See couch co-op games</button></div>`;return}
+ if(!s&&settings.ctx.who==='duo'){const c=spinPool('social').length;p.innerHTML=`<div class="eyebrow">Tonight · Together</div><h1>What should we play?</h1><p class="why">${c?`You have ${c} games with couch co-op or in your Duo list. Spin one, or pick a game for the Duo slot so you always have one to come back to.`:'Nothing for two yet. Put a couch co-op game in your library under Duo.'}</p><div class="acts">${c?'<button type="button" class="pri" data-spinkind="social">Spin for us</button>':''}<button type="button" data-fill="couch">See couch co-op games</button></div>`;return}
  if(!s){p.innerHTML=`<div class="eyebrow">Tonight</div><h1>What should I play?</h1><p class="why">Pick how much time and energy you have, and you get one game. No scrolling through your library.</p>`;return}
  p.innerHTML=`<div class="eyebrow">Tonight · ${esc(KINDS[g.kind].n)}</div><h1>${esc(g.name)}</h1>
  <p class="why">${esc(s.why)}</p>
@@ -829,7 +909,8 @@ function renderSlots(){
   if(!g){const c=lib(k).length;return`<article class="slot open" style="--kc:var(--${k})"><div class="art"><span class="kt k-${k}">${KINDS[k].n}</span><button type="button" class="plus" data-fill="${k}" aria-label="Choose a ${KINDS[k].n} game"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Open slot</h3><p>${KINDS[k].d}</p><div class="btns"><button type="button" class="sm" data-fill="${k}">${c?`Choose from ${c} games`:'No games of this type yet'}</button>${spinPool(k).length?`<button type="button" class="sm" data-spinkind="${k}" title="Spin between your ${KINDS[k].n} games">${IC.dice}Spin</button>`:''}</div></div></article>`}
   const m=M(g);
   return `<article class="slot" style="--kc:var(--${k})"><div class="art" data-open="${g.id}" data-title="${esc(g.name)}">${art(g,'library_hero.jpg',m.hero||g.hero,'')}<span class="kt k-${k}">${KINDS[k].n}</span><span class="vt">${badge(g)}</span><h3>${esc(g.name)}</h3></div>
-  <div class="body"><div class="meta">${[g.last?'Played '+ago(g.last):'Not played yet',hrs(g.minutes),g.hours?`~${esc(g.hours)}h to beat`:'',installed(g)?'':'Not installed'].filter(Boolean).join(' · ')}</div>
+  <div class="body"><div class="meta">${[g.last?'Played '+ago(g.last):'Not played yet',hrs(g.minutes),g.hours?`~${esc(g.hours)}h to beat`:'',achOf(g)?achLine(achOf(g)):'',installed(g)?'':'Not installed'].filter(Boolean).join(' · ')}</div>
+  ${g.goals?.length?`<button type="button" class="goal" data-open="${g.id}" title="Achievements you're going for">${IC.trophy}<span>Going for <b>${esc(g.goals[0].name)}</b>${g.goals.length>1?` +${g.goals.length-1} more`:''}</span></button>`:''}
   <textarea id="n-${g.id}" data-note="${g.id}" rows="2" aria-label="Where I left off in ${esc(g.name)}" placeholder="Where I left off…">${esc(g.note)}</textarea>
   <div class="row">${playBtn(g,'pri sm')}<button class="sm" type="button" data-act="log" data-id="${g.id}">${IC.check}Played it</button>
    <details class="menu" style="margin-inline-start:auto"><summary aria-label="More actions">${IC.more}</summary><div class="mm"><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button><button type="button" data-act="shelve" data-id="${g.id}">Shelve for later</button><button type="button" data-act="drop" data-id="${g.id}">Drop it</button><button type="button" data-open="${g.id}">Details</button></div></details></div>
@@ -859,37 +940,38 @@ let fitNow=new Map();
 const fitOn=()=>!!settings.fit&&kf!=='done';
 function filtered(){
  const q=$('q').value.trim().toLowerCase(),s=settings.sort;
- let l=basePool().filter(srcOk).filter(instOk).filter(g=>!q||g.name.toLowerCase().includes(q)||tagsOf(g).some(t=>t.toLowerCase().includes(q)));
+ let l=basePool().filter(srcOk).filter(instOk).filter(tagOk).filter(g=>!q||g.name.toLowerCase().includes(q)||tagsOf(g).some(t=>t.toLowerCase().includes(q)));
  if(fitOn()){
   fitNow=new Map();if(!fitReady())return[];
   for(const g of l){const f=fit(g);if(f&&f.s>=FIT_MIN)fitNow.set(g.id,f)}
   return l.filter(g=>fitNow.has(g.id)).sort((a,c)=>fitNow.get(c.id).s-fitNow.get(a.id).s||score(c)-score(a));
  }
- const by={recent:(a,c)=>(c.last||0)-(a.last||0),rated:(a,c)=>score(c)-score(a),gems:(a,c)=>((a.minutes|0)>0)-((c.minutes|0)>0)||score(c)-score(a),played:(a,c)=>(c.minutes|0)-(a.minutes|0),name:()=>0}[kf==='done'?'done':s]||((a,c)=>(c.ended||0)-(a.ended||0));
+ const by={recent:(a,c)=>(c.last||0)-(a.last||0),rated:(a,c)=>score(c)-score(a),gems:(a,c)=>((a.minutes|0)>0)-((c.minutes|0)>0)||score(c)-score(a),played:(a,c)=>(c.minutes|0)-(a.minutes|0),ach:(a,c)=>(!!achOf(c))-(!!achOf(a))||achPct(achOf(c))-achPct(achOf(a))||(achOf(c)?.got|0)-(achOf(a)?.got|0),name:()=>0}[kf==='done'?'done':s]||((a,c)=>(c.ended||0)-(a.ended||0));
  return l.sort((a,c)=>(c.shelved?1:0)-(a.shelved?1:0)||by(a,c)||a.name.localeCompare(c.name));
 }
 function renderLists(){
- renderPills();renderInst();markNav();
+ renderPills();renderInst();renderTagChips();markNav();
  const all=filtered(),b=all.slice(0,SHOW),grid=settings.view==='grid';
  $('vGrid').setAttribute('aria-pressed',String(grid));$('vList').setAttribute('aria-pressed',String(!grid));$('sortBy').value=settings.sort;
  const fo=fitOn(),c=settings.ctx;
  $('fitT').setAttribute('aria-pressed',String(!!settings.fit));$('sortBy').disabled=fo;$('sortBy').title=fo?'Sorted by best fit while Fits tonight is on':'';
  $('libSub').textContent=kf==='done'?'Everything you finished or dropped. Click one to bring it back.':fo&&fitReady()?`Best fit first for ${c.who==='duo'?'the two of you':`${({15:'15 minutes',30:'30 minutes',60:'an hour',120:'2+ hours'})[c.time]}, ${({low:'wiped out',ok:'okay energy',high:'locked in'})[c.energy]}`}. Change it at the top.`:"Click a game for what it's about and how well it's rated.";
  const more=all.length>SHOW?`<div class="more">Showing ${SHOW} of ${all.length}<button type="button" class="sm" id="moreBtn">Show more</button></div>`:'';
- const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':fo&&!fitReady()?'Pick who\'s playing, your time and your energy at the top, and this shows the games that fit.':fo?'Nothing here fits tonight. Try a bit more time or energy, or turn off Fits tonight.':games.some(g=>g.status==='backlog')?'Nothing matches.':'Your library is empty. Use Add games at the top to scan Steam.'}</div>`;
- const sub=g=>fo&&fitNow.has(g.id)?fitWhy(fitNow.get(g.id))||'Good fit':kf==='done'?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
+ const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':fo&&!fitReady()?'Pick who\'s playing, your time and your energy at the top, and this shows the games that fit.':fo?'Nothing here fits tonight. Try a bit more time or energy, or turn off Fits tonight.':tagF().length&&games.some(g=>g.status==='backlog')?`No game here has all of these tags. Remove one to see more.`:games.some(g=>g.status==='backlog')?'Nothing matches.':'Your library is empty. Use Add games at the top to scan Steam.'}</div>`;
+ const sub=g=>fo&&fitNow.has(g.id)?fitWhy(fitNow.get(g.id))||'Good fit':kf==='done'?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):settings.sort==='ach'?(achOf(g)?achLine(achOf(g)):'No achievements'):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
  $('grid').hidden=!grid;$('list').hidden=grid;
  if(grid){
-  $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}" data-open="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
+  $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}" data-open="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}${achStrip(g)}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
  }else{
-  $('list').innerHTML=b.length?b.map(g=>`<div class="row-item">${art(g,'header.jpg',M(g).img||g.img,'th','data-open="'+g.id+'"')||'<span class="th"></span>'}<div class="info" data-open="${g.id}"><span class="nm"><span class="kd2"><span class="dot k-${g.kind}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></span></span>${esc(g.name)} ${badge(g)} ${mcTag(g)}</span><span class="mute">${[tagsOf(g).slice(0,3).join(', '),kf==='done'?sub(g):hrs(g.minutes),g.last&&kf!=='done'?'last '+ago(g.last):'',installed(g)?'':'not installed',g.auto?'type guessed from tags':''].filter(Boolean).join(' · ')}</span></div>
+  $('list').innerHTML=b.length?b.map(g=>`<div class="row-item"><span class="thw">${art(g,'header.jpg',M(g).img||g.img,'th','data-open="'+g.id+'"')||'<span class="th"></span>'}${achStrip(g)}</span><div class="info" data-open="${g.id}"><span class="nm"><span class="kd2"><span class="dot k-${g.kind}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></span></span>${esc(g.name)} ${badge(g)} ${mcTag(g)}</span><span class="mute">${[tagsOf(g).slice(0,3).join(', '),kf==='done'?sub(g):hrs(g.minutes),achOf(g)?achLine(achOf(g)):'',g.last&&kf!=='done'?'last '+ago(g.last):'',installed(g)?'':'not installed',g.auto?'type guessed from tags':''].filter(Boolean).join(' · ')}</span></div>
   <div class="ctl">${kf==='done'?`<button class="sm" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:`<select aria-label="Slot type for ${esc(g.name)}" data-kind="${g.id}">${Object.keys(KINDS).map(k=>`<option value="${k}"${k===g.kind?' selected':''}>${KINDS[k].n}</option>`).join('')}</select>
   <button class="sm pri" type="button" data-act="promote" data-id="${g.id}">Play next</button><button class="sm ghost icon" type="button" data-act="remove" data-id="${g.id}" aria-label="Remove ${esc(g.name)}" title="Remove">${IC.x}</button>`}</div></div>`).join('')+more:none;
  }
 }
 function renderStats(){
  const y=new Date().getFullYear(),fin=games.filter(g=>g.status==='done'&&g.ended&&new Date(g.ended).getFullYear()===y).length;
- $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/4</b>playing</span><span><b>${lib().length}</b>in library</span><span><b>${fin}</b>finished in ${y}</span>`:'';
+ let ay=0;for(const s of meta.values())ay+=s.ach?.year|0;
+ $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/4</b>playing</span><span><b>${lib().length}</b>in library</span><span><b>${fin}</b>finished in ${y}</span>${ay?`<span title="Steam achievements you unlocked this year"><b>${ay}</b>achievements in ${y}</span>`:''}`:'';
 }
 function render(){
  setChips();renderHero();renderStats();
@@ -907,9 +989,10 @@ function openDetail(id){
  <div class="db">${art(g,'library_600x900.jpg',m.cover,'dc')||'<span></span>'}<div>
   <h2>${esc(g.name)}</h2>
   <div class="rev">${m.count?revLine(g)+'<span>Steam reviews</span>':m.mc?revLine(g)+'<span>Metacritic</span>':`<span>${g.steam?'No review data yet':g.info?'No review scores found':'Not a Steam game'}</span>`}</div>
-  ${chips(g,8)}
+  ${tagsOf(g).length?`<div class="chipset">${tagsOf(g).slice(0,10).map(x=>`<button type="button" class="chip tagb" data-tagf="${esc(x)}" title="Show games tagged ${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
   ${m.desc||g.desc?`<p class="d">${esc(m.desc||g.desc)}</p>`:''}
   <div class="facts">${m.year?`<span>Released ${m.year}</span>`:''}<span>${g.minutes?hrs(g.minutes):g.last?'Barely played':'Never played'}</span>${g.last?`<span>Last played ${ago(g.last)}</span>`:''}<span>${installed(g)?'Installed':'Not installed'}</span>${isCouch(g)?'<span>Couch co-op (split or shared screen)</span>':(m.couch|0)===1?'<span>Local multiplayer (may be versus only)</span>':''}${m.rpt?'<span>Remote Play Together</span>':''}${g.note?`<span>Note: ${esc(g.note)}</span>`:''}</div>
+  ${achOf(g)?achSec(g,achOf(g)):''}
   ${!g.steam&&host?`<div class="cust"><div>${g.info?`Info from ${esc(SRC[g.info.src]||'the web')}${okUrl(g.info.url)?` · <a href="${esc(g.info.url)}" target="_blank" rel="noopener">${g.info.src==='wiki'?'Read the article':'Store page'}</a>`:''}`:infoQ.includes(g.id)||infoNow===g.id?'<span class="mute">Looking up info…</span>':'<span class="mute">No game info found yet.</span>'}</div>
    <div class="row"><button type="button" class="sm" data-act="infopick" data-id="${g.id}">${g.info?'Wrong game? Change match…':'Find game info…'}</button>${g.info?`<button type="button" class="sm ghost" data-act="inforefresh" data-id="${g.id}">Refresh</button>`:''}</div>
    <div>${g.launch?`Starts with <b>${esc(fileName(g.launch))}</b>`:'<span class="mute">Nothing set to start this game yet.</span>'}</div><div class="row"><button type="button" class="sm" data-act="pickrun" data-id="${g.id}">${g.launch?'Change what starts it…':'Choose program or shortcut…'}</button><button type="button" class="sm" data-act="pickcover" data-id="${g.id}">${g.cover?'Change cover…':'Add a cover image…'}</button></div><div class="mute" style="font-size:13px">Tip: copy a picture (for example from a website) and press Ctrl+V while this is open to use it as the cover.</div></div>`:''}
@@ -918,7 +1001,61 @@ function openDetail(id){
  </div></div>`;
  $('detX').onclick=()=>d.close();
  if(!d.open)d.showModal();
+ if(achOf(g)){achUi={all:false,f:'all',reveal:new Set()};if(ACH.has(g.steam))renderAch(g);host?.postMessage({type:'ach',appid:g.steam})}
 }
+
+/* ---------- achievements (game details, and "going for" on slot cards) ---------- */
+// Read from Steam's files on this PC. How rare each one is comes from Steam's public stats (only the app number is sent).
+const ACH=new Map();let achUi={all:false,f:'all',reveal:new Set()};
+function achSec(g,a){const p=achPct(a);return`<section class="achs" id="achs" data-app="${g.steam}"><div class="ah"><b>${IC.trophy}Achievements</b><span>${a.got} of ${a.total} · ${p}%${a.got===a.total?' · all done!':''}</span></div><div class="abar${a.got===a.total?' full':''}"><i style="width:${p}%"></i></div><div id="achBody"><p class="mute">Loading achievements…</p></div></section>`}
+function achRow(g,x){
+ const goal=(g.goals||[]).some(y=>y.id===x.id),hid=x.hidden&&!x.got&&!achUi.reveal.has(x.id);
+ const prog=!x.got&&x.max>0?`<span class="ap"><i style="width:${Math.min(100,Math.round(x.cur*100/x.max))}%"></i></span><span class="apn">${Math.round(x.cur)}/${Math.round(x.max)}</span>`:'';
+ return`<div class="arow${x.got?' got':''}${goal?' goal':''}">${x.icon?`<img src="${esc(x.icon)}" alt="" loading="lazy">`:'<span class="noi">'+IC.trophy+'</span>'}
+ <div class="at"><b>${hid?'Hidden achievement':esc(x.name)}</b><span>${hid?`Its details stay hidden until you unlock it. <button type="button" class="linkb" data-reveal="${esc(x.id)}">Show anyway</button>`:esc(x.desc)}</span>${prog?`<span class="apw">${prog}</span>`:''}</div>
+ <div class="am">${x.got?`<span>${x.at?'Unlocked '+ago(x.at):'Unlocked'}</span>`:x.pct!=null?`<span title="Share of Steam players who have it">${x.pct<1?'<1':Math.round(x.pct)}% have it</span>`:''}${x.got?'':`<button type="button" class="sm ghost icon star" data-goal="${esc(x.id)}" aria-pressed="${goal}" aria-label="${goal?'Stop going for':'Go for'} ${esc(x.name)}" title="${goal?'Going for this one (shown on the slot card). Click to stop.':'Go for this one: it shows on the slot card'}">${IC.star}</button>`}</div></div>`;
+}
+function renderAch(g){
+ const box=$('achBody');if(!box||$('det').dataset.id!==g.id)return;
+ const L=ACH.get(g.steam);if(!L)return;
+ if(!L.length){box.innerHTML='<p class="mute">Steam has no achievement details for this game on this PC yet. Play it once and they show up.</p>';return}
+ const got=L.filter(x=>x.got),left=L.filter(x=>!x.got),gids=new Set((g.goals||[]).map(x=>x.id));
+ const known=left.some(x=>x.pct!=null);
+ const easy=[...left].filter(x=>!gids.has(x.id)).sort((a,b)=>(b.pct??-1)-(a.pct??-1)).slice(0,4);
+ const recent=[...got].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3);
+ let h='';
+ if(!achUi.all){
+  const mine=left.filter(x=>gids.has(x.id));
+  if(mine.length)h+=`<h5>Going for</h5>${mine.map(x=>achRow(g,x)).join('')}`;
+  if(!left.length)h+=`<p class="perfect">${IC.trophy}Every achievement unlocked. Nice!</p>`;
+  else if(easy.length)h+=`<h5>${known?'Easiest ones left':'Still to get'}</h5><p class="mute hint">Star one to go for it: it shows on the game's slot card.</p>${easy.map(x=>achRow(g,x)).join('')}`;
+  if(recent.length)h+=`<h5>Recently unlocked</h5>${recent.map(x=>achRow(g,x)).join('')}`;
+ }else{
+  const f=achUi.f,list=(f==='got'?got:f==='left'?left:L).slice().sort((a,b)=>f==='got'||(a.got&&b.got)?(b.at||0)-(a.at||0):(b.got-a.got)||((b.pct??-1)-(a.pct??-1)));
+  h+=`<div class="seg aseg" role="group" aria-label="Show">${[['all','All',L.length],['got','Unlocked',got.length],['left','Locked',left.length]].map(([v,t,n])=>`<button type="button" data-af="${v}" aria-pressed="${f===v}">${t} <span class="n">${n}</span></button>`).join('')}</div>${list.map(x=>achRow(g,x)).join('')}`;
+ }
+ h+=`<div class="row"><button type="button" class="sm" data-aall="1">${achUi.all?'Show less':`Show all ${L.length}`}</button></div>`;
+ box.innerHTML=h;
+}
+function onAch(m){
+ ACH.set(m.appid,m.list||[]);
+ // A starred achievement you've now unlocked comes off the list, with a cheer.
+ for(const g of games.filter(x=>x.steam===m.appid&&x.goals?.length)){
+  const done=g.goals.filter(y=>(m.list||[]).some(x=>x.id===y.id&&x.got));
+  if(done.length){put({...g,goals:g.goals.filter(y=>!done.includes(y))});commit();toast(`Unlocked ${done.map(x=>x.name).join(' and ')} in ${g.name}!`)}
+ }
+ const d=$('det');if(d.open){const g=byId(d.dataset.id);if(g&&g.steam===m.appid)renderAch(g)}
+}
+$('det').addEventListener('click',e=>{
+ const g=byId($('det').dataset.id);if(!g)return;
+ const s=e.target.closest('[data-goal]'),r=e.target.closest('[data-reveal]'),f=e.target.closest('[data-af]'),all=e.target.closest('[data-aall]');
+ if(s){const x=(ACH.get(g.steam)||[]).find(y=>y.id===s.dataset.goal);if(!x)return;const on=(g.goals||[]).some(y=>y.id===x.id);
+  const goals=on?g.goals.filter(y=>y.id!==x.id):[...(g.goals||[]),{id:x.id,name:x.name}];
+  change([[cp(g),{...g,goals}]],on?`Stopped going for ${x.name}.`:`Going for ${x.name}.${g.status==='slot'?` It shows on ${g.name}'s slot card.`:''}`);renderAch(byId(g.id))}
+ else if(r){achUi.reveal.add(r.dataset.reveal);renderAch(g)}
+ else if(f){achUi.f=f.dataset.af;renderAch(g)}
+ else if(all){achUi.all=!achUi.all;achUi.f='all';renderAch(g)}
+});
 $('det').addEventListener('click',e=>{if(e.target.id==='det')$('det').close()});
 
 /* ---------- dialog helper ---------- */
@@ -978,7 +1115,59 @@ document.addEventListener('input',e=>{const id=e.target.dataset?.note;if(!id)ret
 document.addEventListener('focusout',e=>{if(e.target.dataset?.note)setTimeout(()=>{renderHero()},0)});
 
 for(const k of ['who','time','energy'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.ctx[k]=b.dataset.v;saveSettings();setChips();renderHero();if(settings.fit)renderLists()});
-$('q').addEventListener('input',()=>{SHOW=120;renderLists()});
+/* ---------- tag filters: type part of a tag, click it, and it becomes a filter chip (games need every chip) ---------- */
+const tagF=()=>settings.tagF||(settings.tagF=[]);
+const hasTag=(g,t)=>tagsOf(g).some(x=>x.toLowerCase()===t.toLowerCase());
+const tagOk=g=>tagF().every(t=>hasTag(g,t));
+let sugSel=0;
+function renderTagChips(){
+ $('qTags').innerHTML=tagF().map((t,i)=>`<span class="qtag">${esc(t)}<button type="button" data-untag="${i}" aria-label="Remove the ${esc(t)} filter" title="Remove">${IC.x}</button></span>`).join('');
+ $('q').placeholder=tagF().length?'Add a tag or search…':'Search name or tag';
+}
+// Tags that match what you typed, with how many games you'd get if you add them.
+function tagSuggest(q){
+ q=q.trim().toLowerCase();if(q.length<2)return[];
+ const pool=basePool().filter(srcOk).filter(instOk).filter(tagOk),cnt=new Map(),chosen=new Set(tagF().map(t=>t.toLowerCase()));
+ for(const g of pool)for(const t of new Set(tagsOf(g)))if(!chosen.has(t.toLowerCase())&&t.toLowerCase().includes(q))cnt.set(t,(cnt.get(t)||0)+1);
+ return[...cnt].sort((a,b)=>(b[0].toLowerCase().startsWith(q)-a[0].toLowerCase().startsWith(q))||b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,7);
+}
+function renderSug(){
+ const s=tagSuggest($('q').value),box=$('qSug');
+ if(!s.length){box.hidden=true;$('q').setAttribute('aria-expanded','false');return}
+ sugSel=Math.min(sugSel,s.length-1);
+ box.innerHTML=`<div class="sh">${tagF().length?'Narrow down with':'Filter by tag'}</div>`+s.map(([t,n],i)=>`<button type="button" role="option" data-addtag="${esc(t)}" aria-selected="${i===sugSel}" tabindex="-1"><span class="chip">${esc(t)}</span><span class="n">${n} game${n===1?'':'s'}</span></button>`).join('');
+ box.hidden=false;$('q').setAttribute('aria-expanded','true');placeSug();
+}
+// Pin the list right under the search box (it floats above the page, so it follows scrolling by hand).
+function placeSug(){
+ const box=$('qSug');if(box.hidden)return;
+ const r=$('qBox').getBoundingClientRect();
+ if(r.bottom<0||r.top>innerHeight){box.hidden=true;return}
+ box.style.left=Math.max(8,r.left)+'px';box.style.top=(r.bottom+6)+'px';box.style.width=Math.max(260,r.width)+'px';
+}
+addEventListener('scroll',placeSug,{passive:true});addEventListener('resize',placeSug);
+function addTag(t,noRem){
+ if(!t||tagF().some(x=>x.toLowerCase()===t.toLowerCase()))return;
+ if(!noRem)remember();tagF().push(t);$('q').value='';sugSel=0;$('qSug').hidden=true;
+ SHOW=120;saveSettings();renderTagChips();renderLists();$('q').focus();
+}
+function dropTag(i){remember();tagF().splice(i,1);SHOW=120;saveSettings();renderTagChips();renderLists()}
+$('q').addEventListener('input',()=>{sugSel=0;renderSug();SHOW=120;renderLists()});
+$('q').addEventListener('keydown',e=>{
+ const open=!$('qSug').hidden,opts=[...$('qSug').querySelectorAll('[data-addtag]')];
+ if(e.key==='ArrowDown'&&open){e.preventDefault();sugSel=(sugSel+1)%opts.length;renderSug()}
+ else if(e.key==='ArrowUp'&&open){e.preventDefault();sugSel=(sugSel-1+opts.length)%opts.length;renderSug()}
+ else if((e.key==='Enter'||e.key==='Tab')&&open&&opts[sugSel]&&$('q').value.trim()){e.preventDefault();addTag(opts[sugSel].dataset.addtag)}
+ else if(e.key==='Escape'&&open){e.preventDefault();$('qSug').hidden=true}
+ else if(e.key==='Backspace'&&!$('q').value&&tagF().length)dropTag(tagF().length-1);
+});
+$('q').addEventListener('focus',renderSug);
+$('q').addEventListener('blur',()=>setTimeout(()=>{if(!$('qBox').contains(document.activeElement))$('qSug').hidden=true},120));
+$('qSug').addEventListener('mousedown',e=>e.preventDefault()); // keep focus in the search box
+$('qSug').addEventListener('click',e=>{const b=e.target.closest('[data-addtag]');if(b)addTag(b.dataset.addtag)});
+$('qBox').addEventListener('click',e=>{const u=e.target.closest('[data-untag]');if(u){dropTag(+u.dataset.untag);return}if(e.target===$('qBox')||e.target.closest('#qTags'))$('q').focus()});
+// Tags in a game's details add the same filter.
+$('det').addEventListener('click',e=>{const b=e.target.closest('[data-tagf]');if(!b)return;const t=b.dataset.tagf;remember();$('det').close();if(kf==='done')kf='';addTag(t,true);document.querySelector('.lib-top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('sortBy').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();renderLists()});
 $('vGrid').onclick=()=>{settings.view='grid';saveSettings();renderLists()};
 $('vList').onclick=()=>{settings.view='list';saveSettings();renderLists()};
@@ -1223,6 +1412,8 @@ const FEATS=[
  ['check','Finish, shelve, drop','Every change can be undone from the message at the bottom. Finished games are counted in the top bar.'],
  ['paint','Themes','Night, Glass, Aero, Y2K Desktop, Phantom and Arcade, or your own background with colours taken from the image.'],
  ['info','Info for non-Steam games','Emulated and other non-Steam games get a description, cover, genres and Metacritic score on their own, from the Steam store if the game is sold there, otherwise from Wikipedia. Wrong game? Open it and change the match.'],
+ ['lib','Tag filters','Type part of a tag in the library search, like "rogue" or "co-op", and pick it from the list: it becomes a chip. Add more chips to narrow it down (games need every tag). Tags in a game\'s details work too. Backspace or the × removes one.'],
+ ['star','Achievements','Your Steam achievement progress, read from Steam on this PC: how many you have, the easiest ones left, and what you unlocked lately. Star one to go for it and it shows on the slot card until you get it. Sort the library by Achievements done to see your completions.'],
  ['steam','Updates','When a new version is out, a card at the bottom right says so. One click downloads it from GitHub, checks it, and restarts the app. Your games and settings stay. Settings > About has the switch and a Check now button.'],
  ['lock','Stays on your PC','Your list lives on this computer. Only Steam app numbers are sent to Steam\'s store, and the names of your non-Steam games to Steam\'s store search and Wikipedia, to look up names, art and reviews. The update check only asks GitHub for the latest version number.']];
 const FAQ=[
@@ -1236,6 +1427,7 @@ const FAQ=[
  ['Does it change anything in Steam?','No. It only reads Steam\'s files. Play and Install just ask Steam to do it, the same as clicking a steam:// link.'],
  ['Can it read my library from my Steam profile instead?','Steam only shows profile game lists to signed-in visitors, so the app reads Steam\'s files on this PC instead. That also works offline and includes your collections.'],
  ['Where is my data and is it backed up?','In %LOCALAPPDATA%\\PlayNext: games.json is your list (with games.json.bak as the previous save), settings.json your theme and choices, backgrounds holds uploaded images. Copy that folder to back it up.'],
+ ['Where do the achievements come from? Some games show none.','From Steam\'s own files on this PC, so they need no sign-in or key. Steam keeps them for games you played on this computer. A game you only played elsewhere shows achievements after you start it here once. How many players have each one comes from Steam\'s public stats (only the game\'s number is sent).'],
  ['How does a custom background pick its colours?','It shrinks the image, groups similar colours, and uses the most common one as the base and up to three vivid, clearly different colours as accents. Text colour is chosen for contrast automatically.']];
 function renderGuide(){
  const g=$('tabGuide');if(g.dataset.done)return;g.dataset.done='1';
@@ -1323,9 +1515,9 @@ let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFr
 const H={back:[],fwd:[],busy:false};
 function view(){
  const d=['det','addDlg','themes'].find(i=>$(i).open)||null;
- return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?(!$('tabGuide').hidden?'guide':!$('tabAbout').hidden?'about':'look'):null};
+ return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,tags:tagF().join('\n'),y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?(!$('tabGuide').hidden?'guide':!$('tabAbout').hidden?'about':'look'):null};
 }
-const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
+const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.tags===b.tags&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
 function remember(){
  if(H.busy)return;const v=view(),last=H.back[H.back.length-1];
  if(!last||!sameView(last,v)){H.back.push(v);if(H.back.length>60)H.back.shift()}
@@ -1334,7 +1526,8 @@ function remember(){
 function restore(v){
  H.busy=true;
  for(const i of ['det','addDlg','themes'])if($(i).open)$(i).close();
- if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit){settings.inst=v.inst;settings.src=v.src;settings.fit=v.fit;saveSettings()}SHOW=120;renderLists()}
+ const vt=v.tags??'',ct=tagF().join('\n');
+ if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit||vt!==ct){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit||vt!==ct){settings.inst=v.inst;settings.src=v.src;settings.fit=v.fit;settings.tagF=vt?vt.split('\n'):[];saveSettings()}SHOW=120;renderLists()}
  scrollTo({top:v.y,behavior:'instant'});
  if(v.dlg==='det'&&byId(v.id))openDetail(v.id);
  else if(v.dlg==='addDlg')$('addDlg').showModal();
@@ -1426,6 +1619,8 @@ function onSteam(m){
  }
  render();
  if(best&&best.d>=5){const g=byId(best.id);if(g)welcome(g,best.d)}
+ // Check whether achievements you're going for got unlocked (local files only).
+ for(const g of games)if(g.goals?.length&&achOf(g))host?.postMessage({type:'ach',appid:g.steam,noNet:true});
  showOwned(m);
  $('steamInfo').textContent=`Found ${m.games.length} games, ${m.games.filter(x=>x.minutes>0).length} of them played${m.collections.length?`, and ${m.collections.length} collections`:''}.`+(m.pending?` Fetching details for ${m.pending} games…`:m.mcPending?` Checking critic scores for ${m.mcPending} games in the background…`:'');
  if(!m.silent||!$('steamPick').hidden)showSources();
@@ -1461,6 +1656,7 @@ if(host){
  host.addEventListener('message',e=>{
   const m=e.data;
   if(m.type==='loaded'){if(m.app)APP=m.app;boot(m.games,m.settings);rescan();queueInfo();setTimeout(autoCheck,3000)}
+  else if(m.type==='ach')onAch(m);
   else if(m.type==='upd')onUpd(m);
   else if(m.type==='updProg')onUpdProg(m.pct);
   else if(m.type==='updDone')onUpdDone();

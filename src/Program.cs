@@ -22,6 +22,18 @@ static class Program
             File.WriteAllText(Path.Combine(MainForm.Root, "scan.json"), JsonSerializer.Serialize(SteamScan.Run(), new JsonSerializerOptions { WriteIndented = true }));
             return;
         }
+        if (args.Contains("--ach"))
+        {
+            // Diagnostic: write the achievement summary of every game Steam has stats for to ach.json, and exit.
+            Directory.CreateDirectory(MainForm.Root);
+            var ids = Directory.GetFiles(Path.Combine(SteamScan.SteamPath(), "appcache", "stats"), "UserGameStatsSchema_*.bin").Select(f => Path.GetFileNameWithoutExtension(f)[20..]);
+            var sw = Stopwatch.StartNew();
+            var sums = Achievements.Summaries(ids);
+            var ms1 = sw.ElapsedMilliseconds; sw.Restart();
+            Achievements.Summaries(ids);
+            File.WriteAllText(Path.Combine(MainForm.Root, "ach.json"), JsonSerializer.Serialize(new { firstMs = ms1, cachedMs = sw.ElapsedMilliseconds, sums }, new JsonSerializerOptions { WriteIndented = true }));
+            return;
+        }
         // After an update: wait for the old version to close, then tidy up its leftover exe.
         Updater.AfterStart(args);
         using var mx = new Mutex(true, "PlayNext.SingleInstance", out bool first);
@@ -236,6 +248,16 @@ class MainForm : Form
                     try { if (File.Exists(SettingsFile)) settings = JsonNode.Parse(File.ReadAllText(SettingsFile)); } catch { }
                     Reply(new { type = "loaded", games, settings, dataFile = DataFile, app = new { version = Updater.Text(Updater.Current), canUpdate = Updater.CanUpdate } });
                     break;
+                case "ach":
+                {
+                    // One game's full achievement list. Only the app number goes to Steam, for how rare each one is.
+                    var app = (string)m["appid"];
+                    if (string.IsNullOrEmpty(app) || !app.All(char.IsDigit)) break;
+                    var global = (bool?)m["noNet"] == true ? null : await Achievements.Global(app, Path.Combine(Root, "achglobal"));
+                    var list = await Task.Run(() => Achievements.Detail(app, global));
+                    Reply(new { type = "ach", appid = app, list });
+                    break;
+                }
                 case "updCheck":
                 {
                     // Asks GitHub for the latest release's version number. Nothing else is sent.

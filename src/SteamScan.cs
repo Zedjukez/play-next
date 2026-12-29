@@ -22,6 +22,7 @@ class SteamGame
     public int? Mc { get; set; }
     public int Couch { get; set; }
     public bool Rpt { get; set; }
+    public Achievements.Summary Ach { get; set; }   // null = no achievements
 }
 
 class SteamCollection
@@ -168,6 +169,13 @@ static class SteamScan
                     Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false
                 });
             }
+            // 5. Achievement progress, from Steam's stats files
+            try
+            {
+                var ach = Achievements.Summaries(res.Games.Select(g => g.Appid));
+                foreach (var g in res.Games) g.Ach = ach.GetValueOrDefault(g.Appid);
+            }
+            catch { }
             foreach (var c in res.Collections) c.Apps = c.Apps.Where(a => res.Games.Any(g => g.Appid == a)).ToList();
             res.Collections.RemoveAll(c => c.Apps.Count == 0);
             res.Games.Sort((a, b) => b.Last.CompareTo(a.Last));
@@ -206,7 +214,7 @@ static class SteamScan
         return null;
     }
 
-    static string FindUserDir(string steam)
+    public static string FindUserDir(string steam)
     {
         var ud = Path.Combine(steam, "userdata");
         if (!Directory.Exists(ud)) return null;
