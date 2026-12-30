@@ -2,7 +2,7 @@
 
 **Decide what to play next.** A small Windows app for a big game backlog.
 
-Instead of scrolling through hundreds of games, you keep four "now playing" slots, one per mood:
+Instead of scrolling through hundreds of games, you keep up to four "now playing" slots, one per category you choose. The classics are:
 
 - **Long-haul**: the story game or JRPG you're making real progress in
 - **Variety**: something in between, like a shorter adventure, puzzle or cozy game
@@ -13,7 +13,7 @@ Your four games are the front page. Tell it who's playing and how much time and 
 
 ## Features
 
-- **Your own categories**: add up to four next to the built-in slots (like Horror or Cozy) with a name, colour, the Steam tags it looks for and when it should be picked. Built-in ones can be renamed or removed
+- **Choose your categories**: new users start empty and pick up to four from a catalog: the classics (Long-haul, Variety, Burst, Duo), moods (Comfort pick, Cozy, Wind down, Brain off, Adrenaline, Party) and genres (Puzzle, Story, Strategy, Explore, Horror). Swap one for another any time, or make your own with a name, colour, the Steam tags it looks for and when it should be picked
 - **Fill an open slot**: click an empty slot for its 5 best picks right now, with covers, review scores, playtime and achievements. Don't like them? Spin, or choose from the library, which opens on top filtered to that slot
 - **Home and Library**: Home is just your slots, tonight's pick and how you're feeling; the library has its own tab, so choosing never takes over
 - **Who's playing**: Solo, or Co-op with 2, 3 or 4 players. With 3 or more it looks for party games

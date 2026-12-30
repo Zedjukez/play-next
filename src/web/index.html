@@ -376,14 +376,16 @@ html.tabLib #hero{display:none}
 .pline .eyebrow{margin:0}
 .pline .pn{font:700 21px/1.2 var(--hfont),"Segoe UI",sans-serif;cursor:pointer;text-shadow:0 1px 14px rgba(0,0,0,.45)}
 .pline .pn:hover{color:var(--acc)}
-.pline .why{margin:0;color:color-mix(in srgb,var(--ink) 82%,transparent);font-size:15px;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.pline .why{margin:0;padding:4px 13px;border-radius:999px;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .pline .acts{display:flex;gap:8px;flex-wrap:wrap}
 #hero:not(.empty) .ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;margin-bottom:18px}
 #hero:not(.empty) .ask>div{display:flex;align-items:center;gap:9px}
 #hero:not(.empty) .ask>div[hidden]{display:none}
 #hero:not(.empty) .ask .lbl{margin:0;white-space:nowrap}
 #hero:not(.empty) .ask .seg button{padding:5px 12px;min-height:32px;font-size:13.5px}
-#hero:not(.empty) .ask .ctxc{margin:0 0 0 auto}
+#hero:not(.empty) .ask .ctxc{margin:0 0 0 auto;gap:14px}
+.anoth{border-radius:999px;min-height:32px;padding:5px 16px;font-size:13.5px}
+.anoth[hidden]{display:none}
 #hero:not(.empty) .ask .whor .seg{flex:none}
 html[data-skin=y2k] #hero:not(.empty) .ask{padding:16px}
 html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
@@ -423,15 +425,13 @@ html.tabLib #libSec{padding-top:64px}
 .firstl.rich{grid-template-columns:repeat(5,minmax(0,1fr));max-height:none;gap:14px}
 @media (max-width:760px){.firstl.rich{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:860px){.card.fp.rich .cvw{aspect-ratio:3/4}.card.fp.rich .cvw img{object-position:top}}
-.card.fp.rich{gap:5px}
+.card.fp.rich{gap:5px;width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
 .card.fp.rich .cvw{position:relative;display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--panel2)}
 .card.fp.rich .cvw img,.card.fp.rich .cvw .ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;z-index:0}
 .card.fp.rich .cvw img{z-index:1}
 .card.fp.rich .cvw .vb{position:absolute;left:8px;top:8px;z-index:2}
 .card.fp.rich .cvw .ni{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;display:inline-flex;gap:4px;align-items:center}
 .card.fp.rich .cvw .ni svg{width:12px;height:12px;fill:currentColor}
-.card.fp.rich b{font-size:14.5px}
-.card.fp.rich .fw{color:var(--acc);font-size:12.5px;font-weight:600}
 .card.fp.rich .fx{font-size:12px;color:var(--mute);line-height:1.45}
 .card.fp.rich:hover .cvw,.card.fp.rich:focus-visible .cvw{box-shadow:0 0 0 2px var(--acc)}
 .card.fp.rich:hover img,.card.fp.rich:focus-visible img{box-shadow:none}
@@ -453,11 +453,16 @@ html.tabLib #libSec{padding-top:64px}
 .ctxc .linkb{font-size:13px;color:var(--mute)!important}
 .qhelp{display:inline-grid;place-items:center;width:20px;height:20px;min-height:0;padding:0;margin-inline-start:8px;border-radius:50%;font-size:12px;font-weight:800;line-height:1;vertical-align:1px;background:color-mix(in srgb,var(--ink) 12%,transparent);border:0;color:inherit;cursor:pointer}
 .qhelp:hover{background:var(--acc);color:var(--accInk)}
-.fnote{margin:0 0 12px;padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;background:color-mix(in srgb,#f5b942 12%,transparent);border:1px solid color-mix(in srgb,#f5b942 40%,transparent)}
+.fnote{margin:0 0 8px;padding:6px 12px;border-radius:10px;font-size:12.5px;line-height:1.4;background:color-mix(in srgb,#f5b942 12%,transparent);border:1px solid color-mix(in srgb,#f5b942 40%,transparent)}
 .fnote::before{content:"💡 "}
 .fpmore{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
 .fpmore span{color:var(--mute);font-size:13.5px}
-.ftip{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--acc);font-size:13.5px}
+.ftip{margin:0 0 8px;padding:0 2px;font-size:12.5px;color:var(--mute)}
+.ftip .linkb{font-size:12.5px}
+#first.rich h3{margin-bottom:14px}
+.card.fp.rich b{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.fp.rich .fx{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.fp.rich .cvw .ni{padding:4px}
 .card.fp small{font-size:11.5px;color:var(--mute)}
 .card.fp:hover img,.card.fp:focus-visible img{box-shadow:0 0 0 2px var(--acc)}
 #tour{max-width:min(540px,92vw);width:540px}
@@ -525,6 +530,15 @@ html.dragging .slot.dk-on{outline-style:solid;outline-color:var(--kc)}
 .catl{display:grid;gap:8px;margin:12px 0}
 .catr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .catr .dot{width:12px;height:12px;border-radius:50%}
+.catg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0 10px}
+.catp{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;justify-items:start;text-align:left;padding:10px 12px;min-height:0;border-radius:12px;font-weight:400;white-space:normal}
+.catp .dot{width:10px;height:10px;border-radius:50%}
+.catp b{font-size:14px}
+.catp span{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.35}
+.catp em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--acc);font-weight:700}
+.catp:disabled{opacity:.55;cursor:default}
+.catp:not(:disabled):hover{border-color:var(--acc)}
+#cats{max-width:min(760px,94vw);width:760px}
 .catr p{grid-column:2;margin:0;font-size:13px;color:var(--mute)}
 .catr .row{grid-row:1/3;grid-column:3;gap:6px}
 .catr .bi{font-size:11.5px;color:var(--mute);align-self:center;margin-inline-end:4px}
@@ -1068,7 +1082,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
     <div class="seg" id="time"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hour</button><button type="button" data-v="120">2+ hours</button></div></div>
    <div class="solo"><div class="lbl">Energy</div>
     <div class="seg" id="energy"><button type="button" data-v="low">Wiped out</button><button type="button" data-v="ok">Okay</button><button type="button" data-v="high">Locked in</button></div></div>
-   <div class="ctxc"><button type="button" class="linkb" id="ctxClear">Clear</button></div>
+   <div class="ctxc"><button type="button" class="anoth" id="ctxAnother" hidden title="Show another game from your slots">Another one</button><button type="button" class="linkb" id="ctxClear">Clear</button></div>
   </div>
   <div id="slots"></div>
   <div id="fitStrip" hidden></div>
@@ -1114,7 +1128,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <div class="row"><button type="button" class="ghost" id="infoNone">Remove info</button><button type="button" class="ghost" id="infoClose" style="margin-inline-start:auto">Close</button></div>
 </dialog>
 <dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><div class="reel" id="spReel" aria-hidden="true"><div class="reel-strip" id="spStrip"></div><i class="reel-mark"></i></div><div class="sn" id="spName" aria-live="polite"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button><button type="button" class="ghost sm icon" id="spSnd" aria-pressed="true"></button><select id="spSndV" aria-label="Spin sound"><option value="classic">Classic</option><option value="wood">Wooden</option><option value="arcade">Arcade</option><option value="chime">Chimes</option></select></div></dialog>
-<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><div id="firstList" class="firstl"></div><div id="firstMore" class="fpmore" hidden><span>Don't like these suggestions?</span><button type="button" class="pri" data-fpspin><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Let it spin</button><button type="button" data-fplib>Choose from the library</button></div><p id="firstNote" class="fnote" hidden>Five on purpose, to save you from choice fatigue. Pick one, give it an evening, and then decide if it's your thing. It's easy to spend more time hunting for the perfect game than playing one!</p><p id="firstTip" class="ftip" hidden></p><div class="row"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
+<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><div id="firstList" class="firstl"></div><div id="firstMore" class="fpmore" hidden><span>Not feeling these?</span><button type="button" class="pri" data-fpspin><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Let it spin</button><button type="button" data-fplib>Choose from the library</button></div><p id="firstNote" class="fnote" hidden>Five on purpose: pick one, give it an evening, then decide.</p><p id="firstTip" class="ftip" hidden></p><div class="row"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
 <dialog id="libPick" aria-label="Choose from the library" data-title="Library"><div class="lpTop"><div><h3 id="lpH">Choose a game</h3><p class="mute">Click a game to put it in the slot. Take one that catches your eye: you can always swap it later.</p></div><button type="button" id="lpClose">Back</button></div><div id="lpBody"></div></dialog>
 <dialog id="tour" aria-label="How Play next works" data-title="How it works"><div id="tourBody"></div><div class="tour-dots" id="tourDots" aria-hidden="true"></div><div class="row"><button type="button" class="ghost" id="tourSkip">Skip</button><button type="button" id="tourBack" style="margin-inline-start:auto">Back</button><button type="button" class="pri" id="tourNext">Next</button></div></dialog>
 <dialog id="themes" aria-label="Settings" data-title="Settings">

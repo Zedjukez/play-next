@@ -95,6 +95,21 @@ let tt;function toast(m,u){undo=u||null;$('tUndo').hidden=!undo;$('tMsg').textCo
 const slot=k=>games.find(g=>g.status==='slot'&&g.kind===k);
 // Games skipped with "Another one" this session; cleared when time, energy or who changes.
 const HSKIP=new Set();
+// A small idea for tonight's session, from the game's main Steam tag and how much time you have (short, an hour, long).
+const IDEAS=[
+ [['JRPG','RPG','Action RPG','CRPG','Turn-Based RPG','Party-Based RPG','MMORPG'],['do one quest or side mission, then save.','clear a dungeon or finish the next chapter.','push the main story toward the next big boss.']],
+ [['Roguelike','Roguelite','Action Roguelike','Roguelike Deckbuilder','Deckbuilding','Card Battler'],["one run. Win or lose, that's the session.","a few runs, and try a build you haven't played yet.",'go for a full win, or unlock something new.']],
+ [['Grand Strategy','4X','Strategy','RTS','Turn-Based Strategy','Turn-Based Tactics','Tactical','Wargame'],['play a few turns and plan your next move.','pick one goal for this session and reach it.','settle in for a long campaign.']],
+ [['City Builder','Colony Sim','Building','Management','Automation','Base Building'],['fix one problem in your build, then save.','build out one new part of your base or city.','plan something big and watch it grow.']],
+ [['Farming Sim','Life Sim','Cozy','Relaxing','Wholesome'],['one in-game day, then call it.','a few in-game days, chasing one small goal.','tick off a big goal at your own pace.']],
+ [['Survival','Open World Survival Craft','Crafting','Sandbox','Open World'],['gather, build one thing, and save.','explore one new place or build something.','head out on a big trip into the unknown.']],
+ [['Puzzle','Logic','Point & Click','Hidden Object'],["solve a puzzle or two and stop while it's fun.",'clear the next set of puzzles.','go for a whole area or chapter.']],
+ [['Story Rich','Narrative','Visual Novel','Adventure','Walking Simulator','Choices Matter','Mystery','Detective'],['play one scene and stop at a save point.','play to the end of the chapter.','get lost in the story for a while.']],
+ [['Metroidvania','Platformer','Precision Platformer','Souls-like','Hack and Slash','Shooter','FPS','Action'],['beat one level, or have a few tries at that boss.','clear an area and find the next upgrade.','push on to the next big area.']],
+ [['Racing','Sports','Fighting','Rhythm','Arcade'],['a few quick races or matches.','chase a personal best.','work through a cup, league or career.']]];
+const TIMEW={15:'15 minutes',30:'Half an hour',60:'An hour',120:'A long session'};
+function idea(g){const t=+settings.ctx.time;if(!TIMEW[t])return null;
+ for(const tag of tagsOf(g).slice(0,10)){const i=IDEAS.find(x=>x[0].includes(tag));if(i)return`${TIMEW[t]}: ${i[1][t<=30?0:t===60?1:2]}`}return null}
 function suggest(){
  const {time,energy,who}=settings.ctx;
  if(who==='duo'&&players()>2)return null;
@@ -113,7 +128,7 @@ function suggest(){
  for(const c of mine.filter(c=>!catNarrow(c)))opts.push([slot(c.id),`Something from ${c.n}.`]);
  opts.push([B,'A run fits any time.'],[V,'Something in between.'],[L,'Your story game is waiting.']);
  for(const c of cats())if(!c.duo)opts.push([slot(c.id),`Your ${c.n} game.`]);
- const ok=opts.filter(o=>o[0]),ids=new Set(ok.map(o=>o[0].id)),hit=ok.find(o=>!HSKIP.has(o[0].id))||(HSKIP.clear(),ok[0]);return hit?{g:hit[0],why:hit[1],alt:ids.size>1}:null;
+ const ok=opts.filter(o=>o[0]),ids=new Set(ok.map(o=>o[0].id)),hit=ok.find(o=>!HSKIP.has(o[0].id))||(HSKIP.clear(),ok[0]);return hit?{g:hit[0],why:idea(hit[0])||hit[1],alt:ids.size>1}:null;
 }
 /* ---------- how well a game fits tonight (time, energy, who) ---------- */
 const CHILL=['Relaxing','Cozy','Casual','Farming Sim','Life Sim','Wholesome','Cute','Family Friendly','Puzzle','Hidden Object','Short','Point & Click','Card Game','Card Battler','Idler','Incremental','Sandbox','Building','Colorful','Creature Collector'];
@@ -187,9 +202,10 @@ addEventListener('resize',fsArrows);
 $('fitStrip').addEventListener('click',e=>{const a=e.target.closest('[data-fsdir]');if(a){const r=$('fsRow');r.scrollBy({left:+a.dataset.fsdir*Math.max(200,r.clientWidth*.8),behavior:smooth()});return}if(e.target.closest('[data-fitall]'))$('fitAll')?.click()});
 function renderPick(){
  const p=$('pick'),h=$('hero');
- h.querySelector('img.hb')?.remove();h.classList.remove('empty');
+ h.querySelector('img.hb')?.remove();h.classList.remove('empty');$('ctxAnother').hidden=true;
  if(!loaded){p.innerHTML='<div class="eyebrow">Loading…</div>';return}
  const slotted=SLOTS.map(slot).filter(Boolean);
+ if(games.length&&!SLOTS.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Make it yours</div><h1>Choose your categories</h1><p class="why">What do you want on the go? A long story game, something cozy, a quick run… Pick up to ${SLOT_MAX}. Each one gets a slot, and you can swap them any time.</p><div class="acts"><button type="button" class="pri" data-addcat>Choose categories</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  if(!games.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Welcome to Play next</div><h1>Let's bring in your games</h1><p class="why">Your library is empty. Play next only picks from games you own, so start by adding them. Scanning Steam takes a few seconds and changes nothing in Steam.</p><div class="acts">${host?'<button type="button" class="pri" data-first="scan">Scan my Steam library</button>':''}<button type="button"${host?'':' class="pri"'} data-first="add">Add games another way</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  if(!slotted.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Start here</div><h1>Pick your first game</h1><p class="why">You have ${lib().length} games in your library. Choose one you'd like to play this week and it gets a slot under Now playing. Fill the other slots when you like; after that, this spot picks for you.</p><div class="acts"><button type="button" class="pri" data-first="pick">Pick your first game</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  const s=suggest(),g=s?s.g:(slot('long')||slotted[0]),m=M(g);
@@ -198,10 +214,12 @@ function renderPick(){
  if(!s&&players()>2){const n=players(),c=lib().filter(isParty).length;p.innerHTML=pline(`${dayPart().eye} · ${n} players`,'Party time',c?`You have ${c} party ${c===1?'game':'games'} for ${n} people. Spin one, or see the row below.`:'No party games found yet. Games with the Party Game or Local Multiplayer tag on Steam show up here.',c?'<button type="button" class="pri sm" data-spinkind="party">Spin for the group</button>':'');return}
  if(!s&&settings.ctx.who==='duo'){const dk=KINDS.social?'social':cats().find(c=>c.duo)?.id,c=dk?spinPool(dk).length:0;p.innerHTML=pline(`${dayPart().eye} · Together`,'What should we play?',c?`You have ${c} ${c===1?'game':'games'} ${dk==='social'?'with couch co-op or in your Duo list':`in ${esc(KINDS[dk].n)}`}. Spin one, or fill the ${esc(KINDS[dk]?.n||'Duo')} slot.`:`Nothing for two yet. Put a couch co-op game in your library under ${esc(KINDS[dk]?.n||'Duo')}.`,(c?`<button type="button" class="pri sm" data-spinkind="${dk}">Spin for us</button>`:'')+'<button type="button" class="sm" data-fill="couch">See couch co-op games</button>');return}
  if(!s){p.innerHTML=pline(dayPart().eye,'What should I play?','Pick how much time and energy you have below, and you get one of your games.');return}
- p.innerHTML=pline(`${dayPart().eye} · ${esc(KINDS[g.kind].n)}`,esc(g.name),esc(s.why),s.alt?`<button type="button" class="ghost sm" data-another="${g.id}" title="Show another game from your slots">Another one</button>`:'',g.id);
+ p.innerHTML=pline(`${dayPart().eye} · ${esc(KINDS[g.kind].n)}`,esc(g.name),esc(s.why),'',g.id);
+ if(s.alt){$('ctxAnother').hidden=false;$('ctxAnother').dataset.another=g.id}
 }
 function renderSlots(){
- $('slots').innerHTML=SLOTS.map(k=>{
+ const add=Array.from({length:Math.max(0,SLOT_MAX-SLOTS.length)},(_,i)=>`<article class="slot open addc" data-addcat style="--kc:var(--acc)" title="Add a category"><div class="art"><button type="button" class="plus" data-addcat aria-label="Add a category"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Add a category</h3><p>${i||SLOTS.length?'Room for one more.':'Long-haul, Cozy, Burst… pick what fits how you play.'}</p><div class="btns"><button type="button" class="sm" data-addcat>Choose a category</button></div></div></article>`).join('');
+ $('slots').innerHTML=add&&!SLOTS.length?add:SLOTS.map(k=>{
   const g=slot(k);
   if(!g){const c=lib(k).length;return`<article class="slot open" data-fill="${k}" data-dk="${k}" style="--kc:var(--${k})" title="Choose a ${esc(KINDS[k].n)} game"><div class="art"><span class="kt k-${k}">${KINDS[k].n}</span><button type="button" class="plus" data-fill="${k}" aria-label="Choose a ${KINDS[k].n} game"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Open slot</h3><p>${KINDS[k].d}</p><div class="btns"><button type="button" class="sm" data-fill="${k}">${c?`Choose from ${c} games`:'No games of this type yet'}</button>${spinPool(k).length?`<button type="button" class="sm" data-spinkind="${k}" title="Spin between your ${KINDS[k].n} games">${IC.dice}Spin</button>`:''}</div></div></article>`}
   const m=M(g);
@@ -213,7 +231,7 @@ function renderSlots(){
   <textarea id="n-${g.id}" data-note="${g.id}" rows="2" aria-label="New diary entry for ${esc(g.name)}" placeholder="${n?'What happened, what\'s next?':'Where I left off…'}"></textarea>${c?`<button type="button" class="linkb dlink" data-diary="${g.id}">${IC.note}Diary · ${c} ${c===1?'entry':'entries'}</button>`:''}`})()}
   <div class="row">${playBtn(g,'pri sm')}<button class="sm" type="button" data-act="log" data-id="${g.id}">${IC.check}I played it</button>
    <details class="menu" style="margin-inline-start:auto"><summary aria-label="More actions">${IC.more}</summary><div class="mm"><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button><button type="button" data-act="shelve" data-id="${g.id}">Shelve for later</button><button type="button" data-act="drop" data-id="${g.id}">Drop it</button><button type="button" data-open="${g.id}">Details</button></div></details></div>
-  </div></article>`}).join('');
+  </div></article>`}).join('')+(SLOTS.length?add:'');
 }
 // Someday games (from Sort backlog) stay out of the way: not in counts, Spin or Fits tonight, only under the Someday filter.
 // lib: what Play next picks from. libAll: what the library shows, which also has your slot games and games you may not own.
@@ -276,7 +294,7 @@ function renderLists(){
 function renderStats(){
  const y=new Date().getFullYear(),fin=games.filter(g=>g.status==='done'&&g.ended&&new Date(g.ended).getFullYear()===y).length;
  let ay=0;for(const s of meta.values())ay+=s.ach?.year|0;
- $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/${SLOTS.length}</b>playing</span>`:'';
+ $('stats').innerHTML=loaded&&SLOTS.length?`<span><b>${SLOTS.filter(slot).length}/${SLOTS.length}</b>playing</span>`:'';
 }
 function render(){
  setChips();renderHero();renderStats();
@@ -468,6 +486,7 @@ async function act(a,id,kindIn){
 }
 function landed(k){if(TAB!=='lib')return;showTab('home');setTimeout(()=>pulse(document.querySelector(`.slot[data-dk="${k}"]`)),80)}
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-addcat]')){remember();catsPick();if(!$('cats').open)$('cats').showModal();return}
  const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b.dataset.id);return}
  const sk=e.target.closest('[data-spinkind]');if(sk){spin(sk.dataset.spinkind);return}
  const f=e.target.closest('[data-fill]');if(f&&f.closest('.slot.open')&&lib(f.dataset.fill).length){firstPick(f.dataset.fill);return}if(f){remember();kf=f.dataset.fill;SHOW=120;renderLists();toLib();return}
@@ -529,7 +548,8 @@ $('ctxMenu').addEventListener('keydown',e=>{
 });
 addEventListener('scroll',()=>closeCtx(),{passive:true});addEventListener('resize',()=>closeCtx());addEventListener('blur',()=>closeCtx());
 $('pick').addEventListener('keydown',e=>{const n=e.target.closest('.pn[data-open]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(n.dataset.open)}});
-$('pick').addEventListener('click',e=>{const a=e.target.closest('[data-another]');if(a){HSKIP.add(a.dataset.another);renderPick();markTonight();$('pick').querySelector('[data-another]')?.focus()}});
+// Another one: the next game from your slots (the button sits in the mood row).
+$('ctxAnother').onclick=()=>{HSKIP.add($('ctxAnother').dataset.another);renderPick();markTonight();if(!$('ctxAnother').hidden)$('ctxAnother').focus()};
 // The menu's empty space shows what you said about right now, or nudges you to say it.
 function renderMood(){const c=settings.ctx,TL={15:'15 min',30:'30 min',60:'1 hour',120:'2+ hours'},EL={low:'Wiped out',ok:'Okay',high:'Locked in'},n=players();
  $('railMood').innerHTML=c.time&&c.energy?`<small>Right now</small><b>${n>2?n+' players':n===2?'Co-op':'Solo'} · ${TL[c.time]} · ${EL[c.energy]}</b><span>Change</span>`:`<small>Right now</small><b>How are you feeling?</b><span>Set your time and energy for a better pick</span>`}
@@ -742,7 +762,23 @@ function onCoverSaved(id){
 
 /* ---------- your own categories (settings.cats): name, colour, tags, when it's picked, solo or duo ---------- */
 const CAT_MAX=4;
-const CAT_COLORS=['#e879f9','#2dd4bf','#f97316','#84cc16','#38bdf8','#f43f5e','#eab308','#8b5cf6'];
+const CAT_COLORS=['#e879f9','#2dd4bf','#f97316','#84cc16','#38bdf8','#f43f5e','#eab308','#8b5cf6','#f472b6','#60a5fa','#ef4444','#a3a3a3'];
+// Now playing holds at most this many categories (built-in and your own together). Pick them from the catalog, swap them any time.
+const SLOT_MAX=4;
+// Ready-made categories: a name, what it's for, a colour, the Steam tags that sort games into it, and when it's picked.
+// own: which games to offer to move in when it's added (default: games with one of its tags).
+const PRESETS=[
+ {g:'Moods',id:'cpcomfort',n:'Comfort pick',d:'A game you already love and keep coming back to.',c:'#f472b6',tags:[],own:g=>(g.minutes|0)>=600,why:"You've played these for 10 hours or more"},
+ {g:'Moods',id:'cpcozy',n:'Cozy',d:'Warm and low-stakes: farming, decorating, pottering about.',c:'#84cc16',tags:['Cozy','Farming Sim','Life Sim','Wholesome','Cute'],energy:['low','ok']},
+ {g:'Moods',id:'cpwind',n:'Wind down',d:'Calm and easy, for the end of a long day.',c:'#60a5fa',tags:['Relaxing','Casual','Idler','Incremental','Walking Simulator'],energy:['low']},
+ {g:'Moods',id:'cpbrainoff',n:'Brain off',d:'Easy, mindless fun when you just want to play.',c:'#f97316',tags:['Survivors-like','Bullet Heaven','Arcade','Clicker'],times:['15','30','60'],energy:['low','ok']},
+ {g:'Moods',id:'cpadrenaline',n:'Adrenaline',d:'Fast and intense, for when you are wide awake.',c:'#ef4444',tags:['Fast-Paced','Shooter','FPS','Fighting','Racing','Hack and Slash','Bullet Hell'],energy:['high']},
+ {g:'Moods',id:'cpparty',n:'Party',d:'For friends on the couch: three players or more.',c:'#e879f9',tags:['Party Game','Party','4 Player Local','Local Multiplayer'],duo:true},
+ {g:'Genres',id:'cppuzzle',n:'Puzzle',d:'Something to chip away at, a few puzzles at a time.',c:'#38bdf8',tags:['Puzzle','Logic','Puzzle Platformer','Point & Click','Hidden Object']},
+ {g:'Genres',id:'cpstory',n:'Story',d:'A narrative game or visual novel to see through.',c:'#8b5cf6',tags:['Story Rich','Narrative','Visual Novel','Choices Matter','Interactive Fiction']},
+ {g:'Genres',id:'cpstrategy',n:'Strategy',d:'A campaign to plan, build and outsmart in.',c:'#eab308',tags:['Strategy','Grand Strategy','4X','Turn-Based Strategy','RTS','City Builder'],times:['60','120'],energy:['ok','high']},
+ {g:'Genres',id:'cpexplore',n:'Explore',d:'An open world or sandbox to wander around in.',c:'#2dd4bf',tags:['Open World','Exploration','Sandbox','Open World Survival Craft']},
+ {g:'Genres',id:'cphorror',n:'Horror',d:'Something spooky for a dark evening.',c:'#f43f5e',tags:['Horror','Psychological Horror','Survival Horror']}];
 const CAT_WARN='The intent of the tool is to reduce the amount of choices to make; be wary of this when making new categories!';
 const TIMES=[['15','15 min'],['30','30 min'],['60','1 hour'],['120','2+ hours']],ENERGY=[['low','Wiped out'],['ok','Okay'],['high','Locked in']];
 const cats=()=>(settings.cats||[]).slice(0,CAT_MAX);
@@ -761,7 +797,6 @@ const plain=v=>String(v??'').replace(/[<>"]/g,'');
 function syncCats(){
  const C=cats(),hid=new Set((settings.hide||[]).filter(k=>BASE_ALL.includes(k))),ren=settings.ren||{};
  BASE.length=0;BASE.push(...BASE_ALL.filter(k=>!hid.has(k)));
- if(!BASE.length&&!C.length)BASE.push('long');// never zero categories
  for(const k of Object.keys(KINDS))if(k!=='unsorted')delete KINDS[k];
  SLOTS.length=0;SLOTS.push(...BASE,...C.map(c=>c.id));
  let css='';
@@ -775,18 +810,39 @@ function syncCats(){
  WK=Object.fromEntries([...SLOTS.map(k=>[k,[KINDS[k].n,`var(--${k})`]]),['other',['Other','var(--unsorted)']]]);
  $('railKinds').innerHTML=SLOTS.map(k=>`<button type="button" class="nav small" data-go="libSec" data-f="${k}" title="${esc(KINDS[k].n)}"><i class="dot k-${k}"></i><span>${esc(KINDS[k].n)}</span></button>`).join('');
  const ak=$('aKind'),av=ak.value;ak.innerHTML=SLOTS.map(k=>`<option value="${k}">${esc(KINDS[k].n)}</option>`).join('');if(KINDS[av])ak.value=av;
- $('slots').style.setProperty('--sc',SLOTS.length<=4?4:SLOTS.length<=6?3:4);
+ $('slots').style.setProperty('--sc',SLOTS.length<=SLOT_MAX?SLOT_MAX:SLOTS.length<=6?3:4);
  if(typeof markNav==='function')markNav();
 }
 let CATF=null;// the category being edited: {id|null, tags:[]}
 function catsList(){
- const C=cats(),full=C.length>=CAT_MAX,H=BASE_ALL.filter(k=>!BASE.includes(k)),one=SLOTS.length<=1;
- $('catsBody').innerHTML=`<h3>Categories</h3><p class="mute">Every category has one slot under Now playing, and its own spot in the menu and filters. Don't need one? Remove it: fewer slots, fewer choices.</p>
- <div class="catl">${BASE.map(k=>`<div class="catr"><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><p>${esc(KINDS[k].d)}</p><div class="row"><span class="bi">Built in</span><button type="button" class="sm" data-cat="edit" data-cid="${k}">Edit</button><button type="button" class="sm ghost" data-cat="hide" data-cid="${k}"${one?' disabled title="You need at least one category"':''}>Remove</button></div></div>`).join('')}
- ${C.map(c=>`<div class="catr"><i class="dot k-${c.id}"></i><b>${esc(c.n)}</b><p>${esc([catWhen(c),c.tags?.length?'tags: '+c.tags.join(', '):'no tags',`${lib(c.id).length} games`].join(' · '))}</p><div class="row"><button type="button" class="sm" data-cat="edit" data-cid="${c.id}">Edit</button><button type="button" class="sm ghost" data-cat="del" data-cid="${c.id}"${one?' disabled title="You need at least one category"':''}>Delete</button></div></div>`).join('')}</div>
- ${H.length?`<p class="catsub">Removed</p><div class="catl">${H.map(k=>`<div class="catr off"><i class="dot k-${k}"></i><b>${esc(settings.ren?.[k]?.n||KDEF[k].n)}</b><p>${esc(KDEF[k].d)}</p><div class="row"><button type="button" class="sm" data-cat="restore" data-cid="${k}">Bring back</button></div></div>`).join('')}</div>`:''}
- ${warnBox()}
- <div class="row"><button type="button" class="pri" data-cat="new"${full?' disabled':''}>New category</button><span class="mute" style="font-size:13px">${full?`That's the maximum of ${CAT_MAX}.`:`${C.length} of ${CAT_MAX} of your own`}</span><button type="button" data-cat="close" style="margin-inline-start:auto">Done</button></div>`;
+ const C=cats(),full=SLOTS.length>=SLOT_MAX;
+ const row=(k,d)=>`<div class="catr"><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><p>${esc(d)}</p><div class="row"><button type="button" class="sm" data-cat="edit" data-cid="${k}">Edit</button><button type="button" class="sm" data-cat="swap" data-cid="${k}">Swap</button><button type="button" class="sm ghost" data-cat="${BASE.includes(k)?'hide':'del'}" data-cid="${k}">Remove</button></div></div>`;
+ $('catsBody').innerHTML=`<h3>Your categories</h3><p class="mute">Each one gets a slot under Now playing. Up to ${SLOT_MAX}, and you can swap them any time.</p>
+ <div class="catl">${BASE.map(k=>row(k,KINDS[k].d)).join('')}${C.map(c=>row(c.id,KINDS[c.id].d)).join('')}${SLOTS.length?'':'<p class="mute">None yet. Add one to get started.</p>'}</div>
+ <div class="row"><button type="button" class="pri" data-cat="add"${full?' disabled':''}>Add a category</button><span class="mute" style="font-size:13px">${SLOTS.length} of ${SLOT_MAX}${SLOTS.length>SLOT_MAX?': remove one to get back to '+SLOT_MAX:''}</span><button type="button" data-cat="close" style="margin-inline-start:auto">Done</button></div>`;
+}
+// The catalog: the built-in four and the ready-made ones. swap: the category it replaces.
+function catsPick(swap){
+ const full=!swap&&SLOTS.length>=SLOT_MAX,own=!swap&&cats().length>=CAT_MAX;
+ const item=(id,n,d,col)=>{const on=SLOTS.includes(id);return`<button type="button" class="catp" data-cpick="${id}"${on||full?' disabled':''}><i class="dot" style="background:${col}"></i><b>${esc(n)}</b><span>${esc(d)}</span>${on?'<em>Added</em>':''}</button>`};
+ const group=g=>`<p class="catsub">${g}</p><div class="catg">${PRESETS.filter(p=>p.g===g).map(p=>item(p.id,p.n,p.d,p.c)).join('')}</div>`;
+ $('catsBody').innerHTML=`<h3>${swap?`Swap ${esc(KINDS[swap].n)} for…`:'Add a category'}</h3><p class="mute">${swap?`${slot(swap)?esc(slot(swap).name)+' leaves its slot and goes back to your library. ':''}Pick what takes its place.`:full?`You have ${SLOT_MAX} already. Remove or swap one first.`:'Pick what you want on the go. Each one gets a slot under Now playing.'}</p>
+ <p class="catsub">Classics</p><div class="catg">${BASE_ALL.map(k=>item(k,settings.ren?.[k]?.n||KDEF[k].n,KDEF[k].d,`var(--${k})`)).join('')}</div>
+ ${group('Moods')}${group('Genres')}
+ <div class="row"><button type="button" data-cat="new"${full||own?' disabled':''}>Make your own</button><button type="button" data-cat="list" style="margin-inline-start:auto">Back</button></div>`;
+ $('catsBody').dataset.swap=swap||'';
+}
+async function addPreset(p){
+ const c={id:p.id,n:p.n,d:p.d,c:p.c,tags:[...p.tags],times:p.times||TIMES.map(x=>x[0]),energy:p.energy||ENERGY.map(x=>x[0]),duo:!!p.duo};
+ settings.cats=[...cats().filter(x=>x.id!==c.id),c];saveSettings();syncCats();render();toast(`Added ${c.n}. It has its own slot under Now playing.`);
+ const lc=c.tags.map(t=>t.toLowerCase());
+ await offerMove(c.id,c.n,p.own||(g=>tagsOf(g).slice(0,8).some(t=>lc.includes(t.toLowerCase()))),p.why||'These have one of its tags');
+}
+// Add a category from the catalog, after removing the one it replaces (if any).
+async function pickCat(id,swap){
+ if(swap&&!(await (BASE_ALL.includes(swap)?hideBase(swap):delCat(swap))))return;
+ if(BASE_ALL.includes(id))await restoreBase(id);else{const p=PRESETS.find(x=>x.id===id);if(p)await addPreset(p)}
+ if($('cats').open)catsList();
 }
 const warnBox=()=>`<div class="warnc" role="note"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></svg><span>${esc(CAT_WARN)}</span></div>`;
 function catsForm(id){
@@ -830,6 +886,7 @@ async function saveCat(){
  }
  const times=[...document.querySelectorAll('[name=cTime]:checked')].map(x=>x.value),energy=[...document.querySelectorAll('[name=cEn]:checked')].map(x=>x.value),duo=$('cDuo').checked;
  if(!duo&&(!times.length||!energy.length))return err('Tick at least one time and one energy level.');
+ if(!CATF.id&&SLOTS.length>=SLOT_MAX)return err(`You have ${SLOT_MAX} categories already. Remove or swap one first.`);
  if($('cTagIn').value.trim())addCTag();
  const old=CATF.id?catOf(CATF.id):null;
  const c={id:CATF.id||'c'+Date.now().toString(36),n,d:$('cDesc').value.trim(),c:document.querySelector('[name=cCol]:checked')?.value||CAT_COLORS[0],tags:CATF.tags,times,energy,duo};
@@ -848,12 +905,11 @@ async function offerMove(k,n,match,why){
 }
 // Removing a built-in kind: its games go where their tags point instead; bringing it back offers to move them back.
 async function hideBase(k){
- if(SLOTS.length<=1)return;
  const n=KINDS[k].n,S=slot(k),L=games.filter(g=>g.kind===k&&g!==S);
- const v=await ask(`Remove ${n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} to the kind their tags point to instead (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p><p class="mute">${k==='social'&&!cats().some(c=>c.duo)?'"The two of us" goes away from the top too. ':''}You can bring it back from Categories any time.</p>`,[{v:'yes',t:`Remove ${n}`}]);
- if(v!=='yes')return;
+ const v=await ask(`Remove ${n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} to the kind their tags point to instead (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p><p class="mute">${k==='social'&&!cats().some(c=>c.duo)?'"The two of us" goes away from the top too. ':''}You can add it back from Categories any time.</p>`,[{v:'yes',t:`Remove ${n}`}]);
+ if(v!=='yes')return false;
  settings.hide=[...new Set([...(settings.hide||[]),k])];saveSettings();
- syncCats();render();catsList();toast(`Removed ${n}. Bring it back under Categories.`);
+ syncCats();render();catsList();toast(`Removed ${n}. Add it back any time under Categories.`);return true;
 }
 async function restoreBase(k){
  settings.hide=(settings.hide||[]).filter(x=>x!==k);saveSettings();
@@ -861,17 +917,18 @@ async function restoreBase(k){
  await offerMove(k,n,g=>g.was===k||guess(tagsOf(g),M(g))===k,`These were in ${n} before, or their tags point to it`);
 }
 async function delCat(id){
- const c=catOf(id);if(!c)return;const S=slot(id),L=games.filter(g=>g.kind===id&&g!==S);
- const v=await ask(`Delete ${c.n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} back to the kind their tags point to (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p>`,[{v:'yes',t:'Delete category'}]);
- if(v!=='yes')return;
+ const c=catOf(id);if(!c)return false;const S=slot(id),L=games.filter(g=>g.kind===id&&g!==S);
+ const v=await ask(`Remove ${c.n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} back to the kind their tags point to (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p>`,[{v:'yes',t:`Remove ${esc(c.n)}`}]);
+ if(v!=='yes')return false;
  settings.cats=cats().filter(x=>x.id!==id);saveSettings();
  syncCats();// moves its games back (no undo for the category itself)
- render();catsList();toast(`Deleted ${c.n}.`);
+ render();catsList();toast(`Removed ${c.n}.`);return true;
 }
 $('catBtn').onclick=()=>{remember();catsList();$('cats').showModal()};
 $('cats').addEventListener('click',e=>{
  const b=e.target.closest('[data-cat]');
- if(b){const a=b.dataset.cat;if(a==='new')catsForm(null);else if(a==='edit')catsForm(b.dataset.cid);else if(a==='del')delCat(b.dataset.cid);else if(a==='hide')hideBase(b.dataset.cid);else if(a==='restore')restoreBase(b.dataset.cid);else if(a==='list')catsList();else if(a==='close')$('cats').close();return}
+ if(b){const a=b.dataset.cat;if(a==='new')catsForm(null);else if(a==='add')catsPick();else if(a==='swap')catsPick(b.dataset.cid);else if(a==='edit')catsForm(b.dataset.cid);else if(a==='del')delCat(b.dataset.cid);else if(a==='hide')hideBase(b.dataset.cid);else if(a==='restore')restoreBase(b.dataset.cid);else if(a==='list')catsList();else if(a==='close')$('cats').close();return}
+ const p=e.target.closest('[data-cpick]');if(p){pickCat(p.dataset.cpick,$('catsBody').dataset.swap||null);return}
  const x=e.target.closest('[data-ctagx]');if(x){CATF.tags.splice(+x.dataset.ctagx,1);drawCTags();return}
  if(e.target.id==='cTagAdd')addCTag();
 });
@@ -894,17 +951,17 @@ function firstPick(k){
  const ranked=FP?pool.slice().sort((a,b)=>(fits.get(b.id)?.s||0)-(fits.get(a.id)?.s||0)||score(b)-score(a)):[];
  const L=FP?ranked.slice(0,5):pool.slice().sort((a,b)=>(b.last||0)-(a.last||0)||score(b)-score(a)).slice(0,12);
  const why=g=>{if(!FP)return esc(KINDS[g.kind]?.n||'Unsorted')+(g.last?' · '+ago(g.last):'');const f=fits.get(g.id),m=M(g);return esc(f?fitWhy(f)||'Fits right now':m.label?`${m.label} · ${m.pct}% of ${Number(m.count).toLocaleString()}`:'No reviews yet')};
- const rich=g=>{const m=M(g),a=achOf(g);return`<button type="button" class="card fp rich" data-fp="${g.id}"><span class="cvw"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',m.cover,'')}<span class="vb">${badge(g)}</span>${installed(g)?'':`<span class="ni">${IC.dl}Not installed</span>`}</span><b>${esc(g.name)}</b><span class="fw">${why(g)}</span><span class="fx">${esc([tagsOf(g)[0],g.minutes?hrs(g.minutes):g.last?'':'Never played',g.last?'last played '+ago(g.last):'',a?`${a.got}/${a.total} achievements`:''].filter(Boolean).join(' · '))}</span></button>`};
+ const rich=g=>{const m=M(g);return`<button type="button" class="card fp rich" data-fp="${g.id}"><span class="cvw"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',m.cover,'')}<span class="vb">${badge(g)}</span>${installed(g)?'':`<span class="ni" title="Not installed">${IC.dl}</span>`}</span><b>${esc(g.name)}</b><span class="fx">${esc([tagsOf(g)[0],g.minutes?hrs(g.minutes):'New to you'].filter(Boolean).join(' · '))}</span></button>`};
  const cur=FP&&slot(FP);$('first').classList.toggle('rich',!!FP);
  $('firstH').textContent=FP?(cur?`Swap your ${n} game`:`Pick a ${n} game`):'Pick your first game';$('first').setAttribute('aria-label',$('firstH').textContent);
  $('firstSub').textContent=FP?(L.some(g=>fits.has(g.id))?`Your best ${L.length} for right now: games that fit your time and energy first, then the best rated.`:`Your ${L.length} best-rated ${n} games.`)+(cur?` You're playing ${cur.name} there now: pick one and say what happened to it.`:' Click one to put it in the slot.'):"One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.";
  $('firstList').classList.toggle('rich',!!FP);
- $('firstMore').hidden=$('firstNote').hidden=!FP;$('firstLib').hidden=!!FP;
+ $('firstSub').hidden=!!FP;$('firstMore').hidden=$('firstNote').hidden=!FP;$('firstLib').hidden=!!FP;
  $('firstList').innerHTML=FP?(L.map(rich).join('')||'<p class="mute">No games here yet.</p>'):L.map(g=>`<button type="button" class="card fp" data-fp="${g.id}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<b>${esc(g.name)}</b><small>${why(g)}</small></button>`).join('')||'<p class="mute">No games in your library yet.</p>';
  // Point at the backlog pile that would sharpen these picks: this kind, or else the unsorted games.
  const pile=FP&&(triLeft(FP)?FP:triLeft('unsorted')?'unsorted':null),c=pile?triLeft(pile):0;
  $('firstTip').hidden=!pile;
- if(pile)$('firstTip').innerHTML=`<b>Want better picks?</b> ${pile===FP?`${c} ${esc(n)} ${c===1?"game hasn't":"games haven't"} been sorted yet.`:`${c} ${c===1?"game doesn't":"games don't"} have a type yet.`} A quick yes or no on each makes these suggestions sharper. <button type="button" class="linkb" data-fptri="${pile}">Sort ${pile===FP?esc(n)+' games':'them'}</button>`;
+ if(pile)$('firstTip').innerHTML=`${c} ${pile===FP?esc(n)+' ':''}${c===1?"game isn't":"games aren't"} sorted yet. <button type="button" class="linkb" data-fptri="${pile}">Sort them</button> for better picks.`;
  $('firstLib').textContent=FP?`Browse all ${pool.length} ${n} games`:'Browse the whole library instead';
  remember();$('first').showModal();
 }
@@ -920,7 +977,7 @@ $('libPick').addEventListener('click',e=>{const o=LP&&e.target.closest('[data-op
 $('lpClose').onclick=()=>$('libPick').close();
 $('firstLib').onclick=()=>{$('first').close();remember();kf=FP||'';SHOW=120;renderLists();toLib()};
 const TOUR=[
- ['Your games get sorted into kinds',()=>`<p>Play next reads each game's Steam tags and puts it in a kind:</p><ul class="tour-k">${SLOTS.map(k=>`<li><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><span>${esc(KINDS[k].d)}</span></li>`).join('')}</ul><p class="mute">Games it can't place stay Unsorted. You can change any game's kind in its details, or add your own category under Now playing.</p>`],
+ ['Your games get sorted into kinds',()=>`${SLOTS.length?`<p>Play next reads each game's Steam tags and puts it in a kind:</p><ul class="tour-k">${SLOTS.map(k=>`<li><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><span>${esc(KINDS[k].d)}</span></li>`).join('')}</ul>`:`<p>You choose up to ${SLOT_MAX} categories, like these, and Play next sorts your games into them by their Steam tags:</p><ul class="tour-k">${[...BASE_ALL.slice(0,3).map(k=>[KDEF[k].n,KDEF[k].d,`var(--${k})`]),...PRESETS.filter(p=>['cpcozy','cppuzzle'].includes(p.id)).map(p=>[p.n,p.d,p.c])].map(([n,d,c])=>`<li><i class="dot" style="background:${c}"></i><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ul>`}<p class="mute">Games it can't place stay Unsorted. You can change any game's kind in its details, or add your own category under Now playing.</p>`],
  ['One game per slot',()=>`<p>Each kind has one slot under <b>Now playing</b>. That's the whole idea: a few games you're actually playing, instead of a backlog of hundreds.</p><p>A game gets a slot when you click <b>Put in a slot</b> on it or drag it onto a slot. If the slot is taken, you finish, shelve or drop the game in it first.</p><p class="mute">Sort backlog helps you clear out games you'll never get to.</p>`],
  ['Say how you feel, get one game',()=>`<p>At the top, say who's playing, how much time you have and how much energy. Play next picks one of your slot games and says why.</p><p>The row under it shows other games from your library that fit right now. After you play, write a line in the game's diary, so next time starts with a recap.</p>`]];
 let tourI=0;
@@ -1796,6 +1853,8 @@ function showTrial(){
 function boot(saved,set){
  games=Array.isArray(saved)?saved:[];
  if(set&&typeof set==='object')settings={...settings,...set,ctx:{...settings.ctx,...(set.ctx||{})},bgs:Array.isArray(set.bgs)?set.bgs:[]};
+ // New user: start without categories and choose up to four. Anyone who already has settings keeps theirs.
+ if(!games.length&&!(set&&typeof set==='object'&&'hide' in set))settings.hide=[...BASE_ALL];
  cleanCats(settings);
  if(settings.skin==='classic')settings.skin='arcade';
  if(settings.skin==='midnight')settings.skin='night';
