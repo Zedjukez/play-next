@@ -803,6 +803,18 @@ html.pad #padHint.on{display:flex}
 /* sort backlog */
 #tri{max-width:min(620px,94vw);width:620px}
 .tri-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tri-hd .linkb{margin-inline-start:-4px;font-size:13px}
+#tprog{width:min(640px,94vw);max-width:min(640px,94vw)}
+#tprog .anat{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#tprog .anat div{padding:10px 12px}
+.tpbar{height:12px;border-radius:6px;margin:10px 0 4px}
+.tppiles{display:grid;gap:7px;margin:4px 0 14px}
+.tpp{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.tpp span{display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tpp .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tpp .abar{margin:0}.tpp small{color:var(--mute);font-size:12.5px;min-width:58px;text-align:right}
+.tpf{margin-bottom:8px}
+.tplist{max-height:min(280px,32vh);overflow:auto;padding-inline-end:6px}
+.tplist li .mute{color:var(--mute)}
+.anatri{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}.anatri .abar{flex:1;min-width:160px;margin:0}
 #tri .small{font-size:13px}
 .tc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:color-mix(in srgb,var(--ink) 4%,transparent);margin:10px 0 14px}
 .tc .ti0{aspect-ratio:460/215;background:linear-gradient(135deg,var(--panel2),var(--line));position:relative}
@@ -1243,15 +1255,25 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
 <dialog id="ana" aria-label="Analysis" data-title="Analysis"><h3>Analysis</h3>
  <h4 class="gh">Your week</h4><p class="mute" id="weekSub">Where your playtime went over the last 7 days, read from Steam.</p><div id="week"></div>
  <h4 class="gh">All time</h4><div id="anaAll"></div>
+ <h4 class="gh">Backlog</h4><div id="anaTri"></div>
  <div class="row" style="justify-content:flex-end"><button type="button" id="anaClose">Done</button></div>
 </dialog>
 <dialog id="tri" aria-label="Sort your backlog" data-title="Sort your backlog">
- <div class="tri-hd"><h3>Sort your backlog</h3><span class="mute" id="triN"></span></div>
+ <div class="tri-hd"><h3>Sort your backlog</h3><span class="mute" id="triN"></span><button type="button" class="linkb" id="triProg">See progress</button></div>
  <div class="seg tri-piles" id="triPiles" role="group" aria-label="Which pile to sort"></div>
  <p class="mute small" id="triHelp">One game you haven't really played at a time, one pile at a time. Decide quickly, it's all undoable.</p>
  <div id="triCard"></div>
  <div class="tri-foot"><div class="tri-btns" id="triBtns"><button type="button" data-tri="drop"><b>Not for me</b><small>1 or ←</small></button><button type="button" data-tri="later"><b>Someday</b><small>2 or ↓</small></button><button type="button" class="pri" data-tri="keep"><b>Want to play</b><small>3 or →</small></button><button type="button" data-tri="done" title="You already beat it: it goes under Finished"><b>Finished it</b><small>4</small></button></div>
  <div class="row"><button type="button" class="ghost" id="triBack" disabled>Undo last</button><button type="button" class="ghost" id="triSkip" style="margin-inline-start:auto" title="Decide on this one later">Skip for now <small>S</small></button><button type="button" id="triClose">Done</button></div></div>
+</dialog>
+<dialog id="tprog" aria-label="Backlog progress" data-title="Backlog progress">
+ <div class="tri-hd"><h3>Backlog progress</h3><span class="mute" id="tpN"></span></div>
+ <div class="abar tpbar"><i id="tpBar"></i></div>
+ <div class="anat" id="tpTiles"></div>
+ <div id="tpPiles" class="tppiles"></div>
+ <div class="seg tpf" id="tpF" role="group" aria-label="Which games to list"><button type="button" data-tpf="left" aria-pressed="true">Still to sort</button><button type="button" data-tpf="sorted" aria-pressed="false">Sorted</button></div>
+ <ol class="anatop tplist" id="tpList"></ol>
+ <div class="row"><button type="button" class="ghost" id="tpReset">Start over…</button><button type="button" class="pri" id="tpSort" style="margin-inline-start:auto">Keep sorting</button><button type="button" id="tpClose">Done</button></div>
 </dialog>
 <dialog id="welcome" aria-label="Diary entry for this session" data-title="Welcome back"><h3 id="wTitle"></h3><p class="mute" id="wSub"></p><div id="wLast" hidden></div><label for="wNote">What happened, and what's next?</label><textarea id="wNote" rows="3" placeholder="e.g. Beat the second boss. Next: talk to the blacksmith in town" style="margin-top:6px"></textarea><div class="row"><button type="button" class="pri" id="wSave">Save to diary</button><button type="button" class="ghost" id="wSkip">Skip</button></div></dialog>
 <dialog id="addDlg" aria-label="Add games" data-title="Add games">

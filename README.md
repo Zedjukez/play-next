@@ -32,7 +32,7 @@ Your four games are the front page. Tell it who's playing and how much time and 
 - **Diary**: write a line after you play and it goes in the game's diary, with the date and how long you played. Come back after a break and you get a "Previously on" recap
 - **Progress**: set how long a game takes to beat (or fetch it from HowLongToBeat with one click), or add milestones like chapters, and the slot card shows how far along you are and what's next
 - **Analysis**: your week (where your playtime went over the last seven days, by slot type and by game) and all-time numbers: hours played, games never played, finished, 100% achievements and your most played
-- **Sort backlog**: go through games you never really played, one at a time and one pile at a time (Long-haul, Variety, Burst...): want to play, someday, not for me, or already finished. Works with the keyboard, and every choice can be undone
+- **Sort backlog**: go through games you never really played, one at a time and one pile at a time (Long-haul, Variety, Burst...): want to play, someday, not for me, or already finished. Works with the keyboard, and every choice can be undone. **See progress** shows how much is sorted, per pile and game by game, and lets you start over
 - **Controller**: move around and pick with a gamepad
 - **Backups**: a daily copy of your list, plus export and import for moving to a new PC
 - **Spin**: a reel of covers with a choice of sounds. Press Spin again while it spins and it builds up, up to a locked-in fifth spin with a big reveal

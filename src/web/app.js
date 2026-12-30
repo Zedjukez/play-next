@@ -599,9 +599,10 @@ function renderAna(){
  const T=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
  $('anaAll').innerHTML=`<div class="anat">${T(Math.round(mins/60).toLocaleString()+'h','played in total')}${T(played+' / '+games.length,'games you have played')}${T(never,'never played, waiting in your library')}${T(fin,`finished (${finY} in ${y})`)}${T(perfect,'games with every achievement')}${T(ay,`achievements unlocked in ${y}`)}</div>`+(top.length?`<h4 class="gh">Most played ever</h4><ol class="anatop">${top.map(g=>`<li><button type="button" class="linkb" data-open="${g.id}">${esc(g.name)}</button><span>${hrs(g.minutes)}</span></li>`).join('')}</ol>`:'');
 }
-$('anaBtn').onclick=()=>{remember();renderWeek();renderAna();$('ana').showModal()};
+$('anaBtn').onclick=()=>{remember();renderWeek();renderAna();renderAnaTri();$('ana').showModal()};
+function renderAnaTri(){const {S,t,pct}=triSum();$('anaTri').innerHTML=t?`<div class="anatri"><span><b>${S.length} of ${t}</b> unplayed games sorted</span><div class="abar${pct===100?' full':''}"><i style="width:${pct}%"></i></div><button type="button" class="sm" id="anaTriGo">See backlog progress</button></div>`:'<p class="mute">Nothing to sort yet.</p>'}
 $('anaClose').onclick=()=>$('ana').close();
-$('ana').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('ana').close()});
+$('ana').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('ana').close();if(e.target.id==='anaTriGo')openTprog()});
 $('nPl').onchange=e=>{settings.ctx.n=+e.target.value;HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
 $('ctxClear').onclick=()=>{settings.ctx={time:null,energy:null,who:'solo',n:2};HSKIP.clear();delete settings.pin;saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
 // How many players: 2 is co-op (your Duo slot), 3 or 4 is a party.
@@ -1225,6 +1226,39 @@ $('tri').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.altKey|
 // A key press lights up its button for a moment, so you see what you chose.
 let triBusy=false;function triKey(b,fn){if(triBusy)return;triBusy=true;const id=$('tri').dataset.id;b?.classList.add('kp');setTimeout(()=>{b?.classList.remove('kp');triBusy=false;if($('tri').dataset.id===id)fn()},matchMedia('(prefers-reduced-motion: reduce)').matches?60:170)}
 
+/* ---------- backlog progress: what Sort backlog has done, what's left, and starting over ---------- */
+// Sorted = any game with g.tri. What it says now follows its status first: finished and dropped games may have moved on since.
+const triSay=g=>g.status==='done'?'Finished':g.status==='dropped'?'Not for me':g.tri==='later'?'Someday':'Want to play';
+const triSum=()=>{const S=games.filter(g=>g.tri),L=games.filter(triWaits);return{S,L,t:S.length+L.length,pct:S.length+L.length?Math.round(S.length*100/(S.length+L.length)):100}};
+let TPF='left';
+function renderTprog(){
+ const {S,L,t,pct}=triSum(),c=w=>S.filter(g=>triSay(g)===w).length;
+ $('tpN').textContent=t?`${S.length} of ${t} sorted · ${pct}%`:'Nothing to sort yet';
+ $('tpBar').style.width=pct+'%';$('tpBar').parentElement.classList.toggle('full',!!t&&!L.length);
+ const T=(v,x)=>`<div><b>${v}</b><span>${x}</span></div>`;
+ $('tpTiles').innerHTML=T(L.length,'still to sort')+T(c('Want to play'),'want to play')+T(c('Someday'),'someday')+T(c('Not for me'),'not for me')+T(c('Finished'),'already finished');
+ const K=[...new Set([...S,...L].map(g=>g.kind))].sort((a,b)=>(a==='unsorted')-(b==='unsorted')||(KINDS[a]?.n||'').localeCompare(KINDS[b]?.n||''));
+ $('tpPiles').innerHTML=K.map(k=>{const d=S.filter(g=>g.kind===k).length,n=d+L.filter(g=>g.kind===k).length;return`<div class="tpp"><span><i class="dot k-${k}"></i>${esc(KINDS[k]?.n||'Unsorted')}</span><div class="abar${d===n?' full':''}"><i style="width:${Math.round(d*100/n)}%"></i></div><small>${d} / ${n}</small></div>`}).join('');
+ $('tpF').querySelectorAll('[data-tpf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tpf===TPF));
+ const list=TPF==='left'?[...L].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name)):[...S].sort((a,b)=>triSay(a).localeCompare(triSay(b))||a.name.localeCompare(b.name));
+ $('tpList').innerHTML=list.length?list.map(g=>`<li><button type="button" class="linkb" data-open="${g.id}">${esc(g.name)}</button><span>${TPF==='left'?esc(KINDS[g.kind]?.n||'Unsorted')+' · '+(g.minutes?hrs(g.minutes):'never played'):triSay(g)}</span></li>`).join(''):`<li class="mute">${TPF==='left'?'Nothing left to sort. Nice.':'Nothing sorted yet.'}</li>`;
+ $('tpSort').hidden=!L.length;$('tpReset').disabled=!S.some(g=>g.status!=='done');
+}
+function openTprog(){remember();$('tri').open&&$('tri').close();$('ana').open&&$('ana').close();TPF=triSum().L.length?'left':'sorted';renderTprog();$('tprog').showModal()}
+// Start over: Want to play and Someday go back on the pile. Not for me only if you say so (it also leaves Dropped). Finished stays finished.
+async function triReset(){
+ const soft=games.filter(g=>g.tri&&g.status!=='done'&&g.status!=='dropped'),hard=games.filter(g=>g.tri&&g.status==='dropped');
+ if(!soft.length&&!hard.length)return;
+ const v=await ask('Start sorting over?',`${soft.length?`<p>Your ${soft.length} Want to play and Someday games go back on the to-sort pile.</p>`:''}${hard.length?`<p>${soft.length?'You can also bring back':'Bring back'} the ${hard.length} you called <b>Not for me</b>? They leave Dropped and go back in your library.</p>`:''}<p class="mute">Games you marked Finished stay finished. You can undo this from the message at the bottom.</p>`,
+  [...(soft.length?[{v:'soft',t:'Start over'}]:[]),...(hard.length?[{v:'all',t:soft.length?'Start over, also Not for me':'Bring them back'}]:[])]);
+ if(!v)return;
+ const L=[...soft,...(v==='all'?hard:[])].map(g=>[cp(g),{...g,tri:null,...(g.status==='dropped'?{status:'backlog',ended:null}:{})}]);
+ change(L,`Sorting starts over for ${L.length} ${L.length===1?'game':'games'}.`);TPF='left';renderTprog();
+}
+$('triProg').onclick=openTprog;$('tpClose').onclick=()=>$('tprog').close();$('tpReset').onclick=triReset;
+$('tpSort').onclick=()=>{$('tprog').close();openTri()};
+$('tprog').addEventListener('click',e=>{const f=e.target.closest('[data-tpf]');if(f){TPF=f.dataset.tpf;renderTprog();return}if(e.target.closest('[data-open]'))$('tprog').close()});
+
 /* ---------- progress: how long a game is, and milestones (chapters) you tick off ---------- */
 // g.hours: hours to beat (you fill it in). g.steps: [{id, text, done: unix ms or null}].
 // The length progress is measured against: completionist if you're going for 100%, else the main story.
@@ -1503,7 +1537,7 @@ const FEATS=[
  ['steam','Welcome back and Previously on','Played a slot game for 5+ minutes? When you come back to the app it asks what happened. Haven\'t played it in a few days? the pick at the top shows the last few diary entries first.'],
  ['check','Progress','Set how many hours a game takes, or split it into milestones (chapters, areas, bosses). The slot card shows a progress bar and what\'s next, with a Done button.'],
  ['lib','Analysis','Your week, in Analysis in the menu: where your playtime went over the last 7 days, split by slot type, day by day, with your most played games. It also tells you if your long-haul game got no time.'],
- ['dice','Sort backlog','Goes through games you haven\'t really played, one at a time and one pile at a time (Long-haul first, then the next): Want to play, Someday or Not for me. Someday games stay out of Spin, Fits now and the counts.'],
+ ['dice','Sort backlog','Goes through games you haven\'t really played, one at a time and one pile at a time (Long-haul first, then the next): Want to play, Someday or Not for me. Someday games stay out of Spin, Fits now and the counts. See progress shows how much is sorted and what\'s left, and lets you start over.'],
  ['play','Controller','Use a gamepad on the couch: the d-pad or stick moves between buttons, A presses, B goes back, LB and RB jump between sections, Y spins.'],
  ['steam','Steam import','Reads your games, playtime, last played date and collections from Steam on this PC, and sorts them into slots by their Steam tags.'],
  ['steam','Always up to date','Rescans Steam when the app opens and whenever you switch back to it, so playtime and new games show up on their own.'],
