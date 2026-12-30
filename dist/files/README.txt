@@ -1,7 +1,7 @@
 PLAY NEXT
 Decide what to play next. A small Windows app for your game backlog: four "now playing"
 slots, a pick based on your time and energy, couch co-op picks for two, a diary for each game,
-progress and milestones, a weekly playtime overview, Steam import with ratings and achievements,
+progress and milestones, playtime analysis, Steam import with ratings and achievements,
 tag filters, your own categories, a backlog sorter, a right-click menu on every game, controller
 support, and Epic Games and other non-Steam games (emulators, other launchers) too.
 
@@ -30,7 +30,7 @@ sends only the game's name to HowLongToBeat, and only when you click Fetch. A St
 (for the optional library or Steam Family import) is used for those requests only and never saved.
 
 UPDATES
-When a new version is out, a card at the bottom right says so. Click Update: Play next downloads
+When a new version is out, a window pops up to say so. Click Update: Play next downloads
 it from its GitHub releases, checks it, and restarts. Your games and settings stay.
 The check only asks GitHub for the latest version number, every few hours at most.
 Turn it off, or check right away, in Settings > About. About also shows your version.

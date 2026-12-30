@@ -55,7 +55,7 @@ const SRC={steam:'the Steam store',wiki:'Wikipedia'};
 const score=g=>{const m=M(g);return m.count?(m.pct||0)*(m.count/(m.count+100))+(m.mc?m.mc*0.15:0):m.mc?m.mc*0.9:-1};
 const installed=g=>!g.steam||M(g).installed!==false;
 // Steam only knows it from your playtime history (free weekend, refund, once shared with you), unless you said you own it.
-const unsure=g=>!!(g.steam&&M(g).unsure&&!g.mine);
+const unsure=g=>!!(g.notmine||g.steam&&M(g).unsure&&!g.mine);
 
 const COOP=['Local Co-Op','Co-op','Local Multiplayer','Split Screen','Co-op Campaign','Online Co-Op','Party Game','Multiplayer'];
 const BURST=['Roguelike','Roguelite','Action Roguelike','Roguelike Deckbuilder','Auto Battler','Arcade','Bullet Hell','Bullet Heaven','Score Attack','Survivors-like','Card Battler'];
@@ -97,6 +97,7 @@ const slot=k=>games.find(g=>g.status==='slot'&&g.kind===k);
 const HSKIP=new Set();
 function suggest(){
  const {time,energy,who}=settings.ctx;
+ if(who==='duo'&&players()>2)return null;
  if(who==='duo'){const D=slot('social');if(D)return{g:D,why:D.note?'Couch time. Pick up where you two left off.':'Couch time. Your game for the two of you.'};const c=cats().find(c=>c.duo&&slot(c.id));return c?{g:slot(c.id),why:`Couch time. Your ${c.n} game for the two of you.`}:null}
  if(!time||!energy)return null;
  const L=slot('long'),V=slot('mid'),B=slot('burst'),t=+time,opts=[];
@@ -124,11 +125,11 @@ const fitReady=()=>{const c=settings.ctx;return c.who==='duo'||(c.time&&c.energy
 // 0-100, plus a few words on why. null = doesn't fit at all (e.g. not a game for two in duo mode).
 function fit(g){
  const {time,energy,who}=settings.ctx,t=+time||0,T=tagsOf(g),has=l=>T.some(x=>l.includes(x)),top=l=>T.slice(0,6).some(x=>l.includes(x));
- const duo=who==='duo';
- if(duo&&!(isCouch(g)||g.kind==='social'||catOf(g.kind)?.duo))return null;
+ const duo=who==='duo',party=players()>2;
+ if(party?!isParty(g):duo&&!(isCouch(g)||g.kind==='social'||catOf(g.kind)?.duo))return null;
  let s=50;const why=[];
  const shortish=g.kind==='burst'||top(SHORTS),longish=g.kind==='long'||top(LONGS),chill=top(CHILL),hard=top(HARD),story=top(STORY);
- if(duo){s+=15;why.push('couch co-op')}
+ if(duo){s+=15;why.push(party?'party game':'couch co-op')}
  if(t){
   if(t<=30){if(shortish){s+=25;why.push('quick to play')}if(longish){s-=30}if(g.kind==='mid')s+=t===30?5:-5}
   else if(t===60){if(g.kind==='mid'){s+=15;why.push('fits an hour')}if(shortish)s+=10;if(longish)s+=energy==='high'?12:4}
@@ -154,20 +155,28 @@ const playBtn=(g,cls='')=>!host?'':!g.steam?(g.launch?`<button class="${cls}" ty
 /* ---------- render ---------- */
 // "The two of us" only makes sense while there's a category for two: Duo, or one of your own marked for two.
 const duoOK=()=>!!KINDS.social||cats().some(c=>c.duo);
-function setChips(){if(!duoOK()&&settings.ctx.who==='duo')settings.ctx.who='solo';$('whoRow').hidden=!duoOK();const duo=settings.ctx.who==='duo';for(const d of document.querySelectorAll('.ask .solo'))d.hidden=duo;for(const k of ['who','time','energy'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(settings.ctx[k]||(k==='who'?'solo':''))))}
-function renderHero(){renderPick();renderFit()}
+function setChips(){if(!duoOK()&&settings.ctx.who==='duo')settings.ctx.who='solo';$('whoRow').hidden=!duoOK();const duo=settings.ctx.who==='duo';$('nPl').hidden=!duo;$('nPl').value=String(settings.ctx.n||2);renderMood();for(const k of ['who','time','energy'])for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(settings.ctx[k]||(k==='who'?'solo':''))))}
+function renderHero(){renderPick();renderFit();markTonight()}
+// The game the pick above shows gets a "Tonight's pick" badge on its slot card.
+function markTonight(){const id=$('pick').querySelector('[data-id]')?.dataset.id,tn=dayPart().eye+"'s pick";
+ for(const s of document.querySelectorAll('#slots .slot')){const on=!!id&&s.querySelector('[data-open]')?.dataset.open===id;s.classList.toggle('tonight',on);if(on)s.dataset.tn=tn}}
 // The strip under tonight's pick: the best-fitting library games for the time, energy and who you picked.
 // "This morning", "Tonight"…: the words for right now, from this PC's clock.
 function dayPart(){const h=new Date().getHours();return h>=5&&h<12?{eye:'This morning',phrase:'this morning'}:h>=12&&h<17?{eye:'This afternoon',phrase:'this afternoon'}:h>=17&&h<23?{eye:'Tonight',phrase:'tonight'}:{eye:'Late night',phrase:'right now'}}
 // Redraw the words when the part of the day changes while the app stays open.
 let partNow=dayPart().eye;setInterval(()=>{const e=dayPart().eye;if(e!==partNow){partNow=e;if(loaded)renderHero()}},60000);
 const FIT_ROW=30;
+// Recommendations while every slot is full, only after you ask (this session).
+let FITANY=false;
+document.addEventListener('click',e=>{if(e.target.closest('[data-fitany]')){FITANY=true;renderFit();return}
+ if(e.target.closest('[data-replace]')){const s=suggest();firstPick(s?.g?.kind&&SLOTS.includes(s.g.kind)?s.g.kind:SLOTS[0])}});
 function renderFit(){
  const el=$('fitStrip');
  if(!loaded||!fitReady()||!lib().length){el.hidden=true;return}
+ if(SLOTS.every(slot)&&!FITANY&&players()<3){el.hidden=false;renderFit.key='';el.innerHTML=`<div class="fs-full"><b>All your slots are full!</b> Play one of the games you set out to play. Changed your mind? <button type="button" class="linkb" data-replace>Swap a game</button><span class="mute"> · </span><button type="button" class="linkb" data-fitany>Show me recommended games anyway</button></div>`;return}
  const all=fitList(),duo=settings.ctx.who==='duo',key=all.slice(0,FIT_ROW).map(o=>o.g.id).join(),x=key===renderFit.key?$('fsRow')?.scrollLeft||0:0;renderFit.key=key;
  el.hidden=false;
- el.innerHTML=`<div class="fs-hd"><b>${duo?'Also good for the two of you':`From your library · also good ${dayPart().phrase}`}</b>${all.length?`<button type="button" class="sm" id="fitAll">See all ${all.length} that fit</button>`:''}</div>`+
+ el.innerHTML=`<div class="fs-hd"><b>${duo?(players()>2?'Also good for the group':'Also good for the two of you'):`From your library · also good ${dayPart().phrase}`}</b>${all.length?`<button type="button" class="sm" id="fitAll">See all ${all.length} that fit</button>`:''}</div>`+
   (all.length?`<div class="fs-wrap"><button type="button" class="fs-arr l" data-fsdir="-1" aria-label="Scroll left" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button><div class="fs-row" id="fsRow">${all.slice(0,FIT_ROW).map(({g,f})=>`<button type="button" class="fcard" data-open="${g.id}" draggable="true" data-drag="${g.id}" title="${esc(g.name)}"><span class="fi"><span class="ph">${esc(g.name)}</span>${art(g,'header.jpg',M(g).img||g.img,'')}</span><span class="fn">${esc(g.name)}</span><span class="fw">${esc(fitWhy(f))}</span></button>`).join('')}${all.length>FIT_ROW?`<button type="button" class="fmore" data-fitall="1">See all ${all.length}</button>`:''}</div><button type="button" class="fs-arr r" data-fsdir="1" aria-label="Scroll right" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button></div>`
   :`<div class="none">Nothing in your library fits this well. Try a bit more time or energy.</div>`);
  const r=$('fsRow');if(r){r.scrollLeft=x;r.addEventListener('scroll',fsArrows,{passive:true});r.addEventListener('scrollend',fsArrows);requestAnimationFrame(fsArrows)}
@@ -186,13 +195,10 @@ function renderPick(){
  const s=suggest(),g=s?s.g:(slot('long')||slotted[0]),m=M(g);
  const bg=art(g,'library_hero.jpg',m.hero||g.hero,'hb');
  if(bg)h.insertAdjacentHTML('afterbegin',bg);
- if(!s&&settings.ctx.who==='duo'){const dk=KINDS.social?'social':cats().find(c=>c.duo)?.id,c=dk?spinPool(dk).length:0;p.innerHTML=`<div class="eyebrow">${dayPart().eye} · Together</div><h1>What should we play?</h1><p class="why">${c?`You have ${c} ${c===1?'game':'games'} ${dk==='social'?'with couch co-op or in your Duo list':`in ${esc(KINDS[dk].n)}`}. Spin one, or pick a game for the ${esc(KINDS[dk]?.n||'Duo')} slot so you always have one to come back to.`:`Nothing for two yet. Put a couch co-op game in your library under ${esc(KINDS[dk]?.n||'Duo')}.`}</p><div class="acts">${c?`<button type="button" class="pri" data-spinkind="${dk}">Spin for us</button>`:''}<button type="button" data-fill="couch">See couch co-op games</button></div>`;return}
- if(!s){p.innerHTML=`<div class="eyebrow">${dayPart().eye}</div><h1>What should I play?</h1><p class="why">Pick how much time and energy you have, and you get one game. No scrolling through your library.</p>`;return}
- p.innerHTML=`<div class="eyebrow">${dayPart().eye} · ${esc(KINDS[g.kind].n)}</div><h1>${esc(g.name)}</h1>
- <p class="why">${esc(s.why)}</p>
- ${revLine(g)?`<div class="rev">${revLine(g)}</div>`:''}
- ${prevOn(g)}
- <div class="acts">${playBtn(g,'pri')}<button type="button" data-act="log" data-id="${g.id}">${IC.check}I played it</button><button type="button" data-open="${g.id}">Details</button>${s.alt?`<button type="button" class="ghost" data-another="${g.id}" title="Show another game from your slots">Another one</button>`:''}</div>`;
+ if(!s&&players()>2){const n=players(),c=lib().filter(isParty).length;p.innerHTML=pline(`${dayPart().eye} · ${n} players`,'Party time',c?`You have ${c} party ${c===1?'game':'games'} for ${n} people. Spin one, or see the row below.`:'No party games found yet. Games with the Party Game or Local Multiplayer tag on Steam show up here.',c?'<button type="button" class="pri sm" data-spinkind="party">Spin for the group</button>':'');return}
+ if(!s&&settings.ctx.who==='duo'){const dk=KINDS.social?'social':cats().find(c=>c.duo)?.id,c=dk?spinPool(dk).length:0;p.innerHTML=pline(`${dayPart().eye} · Together`,'What should we play?',c?`You have ${c} ${c===1?'game':'games'} ${dk==='social'?'with couch co-op or in your Duo list':`in ${esc(KINDS[dk].n)}`}. Spin one, or fill the ${esc(KINDS[dk]?.n||'Duo')} slot.`:`Nothing for two yet. Put a couch co-op game in your library under ${esc(KINDS[dk]?.n||'Duo')}.`,(c?`<button type="button" class="pri sm" data-spinkind="${dk}">Spin for us</button>`:'')+'<button type="button" class="sm" data-fill="couch">See couch co-op games</button>');return}
+ if(!s){p.innerHTML=pline(dayPart().eye,'What should I play?','Pick how much time and energy you have below, and you get one of your games.');return}
+ p.innerHTML=pline(`${dayPart().eye} · ${esc(KINDS[g.kind].n)}`,esc(g.name),esc(s.why),s.alt?`<button type="button" class="ghost sm" data-another="${g.id}" title="Show another game from your slots">Another one</button>`:'',g.id);
 }
 function renderSlots(){
  $('slots').innerHTML=SLOTS.map(k=>{
@@ -215,7 +221,7 @@ const lib=k=>games.filter(g=>g.status==='backlog'&&g.tri!=='later'&&!unsure(g)&&
 const libAll=k=>games.filter(g=>(g.status==='backlog'&&g.tri!=='later'||g.status==='slot')&&(!k||g.kind===k));
 const laterList=()=>games.filter(g=>g.status==='backlog'&&g.tri==='later');
 // What a slot's Spin picks from. Duo also includes any couch co-op game in the library.
-const spinPool=k=>k==='social'?lib().filter(g=>g.kind==='social'||isCouch(g)):lib(k);
+const spinPool=k=>k==='party'?lib().filter(isParty):k==='social'?lib().filter(g=>g.kind==='social'||isCouch(g)):lib(k);
 const doneList=(s='done')=>games.filter(g=>g.status===s);
 // Finished and Dropped are the two lists of games you're done with.
 const endedV=()=>kf==='done'||kf==='dropped';
@@ -270,11 +276,11 @@ function renderLists(){
 function renderStats(){
  const y=new Date().getFullYear(),fin=games.filter(g=>g.status==='done'&&g.ended&&new Date(g.ended).getFullYear()===y).length;
  let ay=0;for(const s of meta.values())ay+=s.ach?.year|0;
- $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/${SLOTS.length}</b>playing</span><span><b>${lib().length}</b>in library</span><span><b>${fin}</b>finished in ${y}</span>${ay?`<span title="Steam achievements you unlocked this year"><b>${ay}</b>achievements in ${y}</span>`:''}`:'';
+ $('stats').innerHTML=loaded?`<span><b>${SLOTS.filter(slot).length}/${SLOTS.length}</b>playing</span>`:'';
 }
 function render(){
  setChips();renderHero();renderStats();
- if(!document.activeElement?.dataset?.note&&!document.querySelector('.menu[open]'))renderSlots();
+ if(!document.activeElement?.dataset?.note&&!document.querySelector('.menu[open]')){renderSlots();markTonight()}
  renderWeek();renderLists();ransom();newGames();
  const n=loaded?triLeft():0;$('triCnt').textContent=n?String(n):'';$('triBtn').title=n?`Sort your backlog: ${n} games waiting`:'Sort your backlog';
 }
@@ -295,7 +301,7 @@ function openDetail(id,tab){
   <h2>${esc(g.name)}</h2>
   <div class="rev">${m.count?revLine(g)+'<span>Steam reviews</span>':m.mc?revLine(g)+'<span>Metacritic</span>':`<span>${g.steam?'No review data yet':g.info?'No review scores found':'Not a Steam game'}</span>`}</div>
   ${tagsOf(g).length?`<div class="chipset">${tagsOf(g).slice(0,10).map(x=>`<button type="button" class="chip tagb" data-tagf="${esc(x)}" title="Show games tagged ${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
-  ${unsure(g)?`<p class="ownq"><b>Not sure you own this.</b> It isn't in your full-library import, so it's probably from a free weekend or a refund, and Steam can't install it. Play next won't suggest it. Bought it since? Import your library again, or click <button type="button" class="linkb" data-act="mine" data-id="${g.id}">I own it</button></p>`:''}
+  ${unsure(g)?`<p class="ownq">${g.notmine?'<b>Not yours on Steam.</b> You said Steam has no license for it on your account, so Play next won\'t suggest it. Wrong? Click':`<b>Not sure you own this.</b> It isn't in your full-library import, so it's probably from a free weekend or a refund, and Steam can't install it. Play next won't suggest it. Bought it since? Import your library again, or click`} <button type="button" class="linkb" data-act="mine" data-id="${g.id}">I own it</button></p>`:''}
   <div class="row dact">${playBtn(g,g.status==='slot'?'pri':'')}${g.status==='backlog'?`<button class="pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button>`:''}${g.status==='done'||g.status==='dropped'?`<button class="pri" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:''}${g.steam&&host?`<button type="button" data-act="store" data-id="${g.id}">Steam store page</button>`:''}${g.tri==='later'&&g.status==='backlog'?`<button type="button" data-act="unlater" data-id="${g.id}">Back from Someday</button>`:''}<button class="ghost" type="button" data-act="rename" data-id="${g.id}">Rename</button>${g.status==='backlog'?`<button class="ghost" type="button" data-act="remove" data-id="${g.id}">Remove</button>`:''}</div>
  </div>
  <div class="dtabs seg" role="tablist" aria-label="Game details">${T.map(([k,t])=>`<button type="button" role="tab" id="dt-${k}" data-dtab="${k}" aria-selected="${k===cur}" aria-pressed="${k===cur}" aria-controls="dp-${k}">${esc(t)}</button>`).join('')}</div>
@@ -399,6 +405,14 @@ function ask(title,body,buttons){return new Promise(res=>{
 /* ---------- actions ---------- */
 const byId=id=>games.find(g=>g.id===id);
 const cp=g=>g?{...g}:null;
+// You clicked Install and came back without it installing: Steam may have said "No licenses" (not on your account).
+let INSTWAIT=null;
+async function instCheck(){
+ const w=INSTWAIT,g=w&&byId(w.id);if(!g||Date.now()-w.at<4000)return;INSTWAIT=null;
+ if(Date.now()-w.at>15*60e3||installed(g)||document.querySelector('dialog[open]'))return;
+ const v=await ask(`Did Steam install ${g.name}?`,'<p>If Steam said <b>"No licenses"</b>, this game isn\'t on your account, for example from a free weekend or a refund. Play next then stops suggesting it.</p>',[{v:'no',t:'It said No licenses'},{v:'ok',t:'It\'s still installing'}]);
+ if(v==='no')act('notmine',g.id);
+}
 // Details is open on this game: show the change there too.
 const reDet=id=>{if($('det').open&&$('det').dataset.id===id)openDetail(id)};
 async function act(a,id,kindIn){
@@ -413,7 +427,7 @@ async function act(a,id,kindIn){
   // Save first, so the app starts exactly the program saved with this game.
   else{clearTimeout(saveT);host?.postMessage({type:'save',games});host?.postMessage({type:'run',id:g.id})}
   change([[cp(g),{...g,last:now}]],`Launching ${g.name}. Have fun.`);return}
- if(a==='install'){host?.postMessage({type:'install',appid:g.steam});toast(`Opening Steam to install ${g.name}.`);return}
+ if(a==='install'){INSTWAIT={id:g.id,at:Date.now()};host?.postMessage({type:'install',appid:g.steam});toast(`Opening Steam to install ${g.name}.`);return}
  if(a==='store'){host?.postMessage({type:'store',appid:g.steam});return}
  if(a==='log'){change([[cp(g),{...g,last:now}]],`Logged a session of ${g.name}.`);if(g.status==='slot'){const t=$('n-'+g.id);t&&t.focus()}}
  if(a==='finish'){
@@ -429,7 +443,8 @@ async function act(a,id,kindIn){
  if(a==='shelve')change([[cp(g),{...g,status:'backlog',shelved:true}]],`${g.name} went back to the library, with your note.`);
  if(a==='unlater'){change([[cp(g),{...g,tri:'keep'}]],`${g.name} is back in the library.`);if($('det').open)openDetail(g.id);return}
  if(a==='revive'){$('det').open&&$('det').close();change([[cp(g),{...g,status:'backlog',ended:null,tri:g.tri==='drop'?'keep':g.tri}]],`${g.name} is back in the library.`)}
- if(a==='mine'){change([[cp(g),{...g,mine:true}]],`${g.name} counts as yours again.`);reDet(g.id);return}
+ if(a==='notmine'){const fr=g.status==='slot';change([[cp(g),{...g,notmine:true,mine:false,...(fr?{status:'backlog'}:{})}]],`${g.name} is marked as not yours${fr?' and left its slot':''}. Play next won\'t suggest it.`);reDet(g.id);return}
+ if(a==='mine'){change([[cp(g),{...g,mine:true,notmine:false}]],`${g.name} counts as yours again.`);reDet(g.id);return}
  if(a==='rename'){
   const p=ask(`Rename ${g.name}`,`<label for="renIn">Name in Play next</label><input id="renIn" maxlength="120" autocomplete="off" value="${esc(g.name)}" style="margin-top:6px">`,[{v:'save',t:'Save'}]);
   $('renIn').select();const v=await p,n=plain($('renIn').value.trim());
@@ -444,17 +459,18 @@ async function act(a,id,kindIn){
    kind=await ask(`Play ${g.name} next`,`<p>Which slot should it go in?${rec?` Going by its type and tags, <b>${esc(KINDS[rec].n)}</b> fits it best.`:''}</p><ul class="slotocc">${order.map(k=>{const c=slot(k);return`<li><i class="dot k-${k}"></i><span class="sn"><b>${esc(KINDS[k].n)}</b><small>${esc(KINDS[k].d||'')}</small></span><span class="mute">${c?'now: '+esc(c.name):'empty'}</span></li>`}).join('')}</ul>`,order.map(k=>({v:k,t:KINDS[k].n+(k===rec?' (recommended)':'')})));
    if(!kind)return}
   const before=cp(g),next={...g,kind,auto:false,status:'slot',shelved:false,tri:g.tri==='later'?'keep':g.tri},cur=slot(kind);
-  if(!cur)return change([[before,next]],`${g.name} is now your ${KINDS[kind].n.toLowerCase()} game.`);
+  if(!cur){change([[before,next]],`${g.name} is now your ${KINDS[kind].n.toLowerCase()} game.`);return landed(kind)}
   const v=await ask(`Your ${KINDS[kind].n.toLowerCase()} slot is taken`,`<p>You're still playing <b>${esc(cur.name)}</b>. What happened to it?</p><p class="mute">One game per slot keeps the list short.</p>`,[{v:'shelve',t:'Shelve it'},{v:'done',t:'I finished it'},{v:'dropped',t:'Drop it'}]);
   if(!v)return;
   const out=v==='shelve'?{...cur,status:'backlog',shelved:true}:{...cur,status:v,ended:now};
-  change([[cp(cur),out],[before,next]],`${g.name} is in. ${cur.name} ${v==='shelve'?'is shelved':v==='done'?'is finished':'is dropped'}.`);
+  change([[cp(cur),out],[before,next]],`${g.name} is in. ${cur.name} ${v==='shelve'?'is shelved':v==='done'?'is finished':'is dropped'}.`);landed(kind);
  }
 }
+function landed(k){if(TAB!=='lib')return;showTab('home');setTimeout(()=>pulse(document.querySelector(`.slot[data-dk="${k}"]`)),80)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b.dataset.id);return}
  const sk=e.target.closest('[data-spinkind]');if(sk){spin(sk.dataset.spinkind);return}
- const f=e.target.closest('[data-fill]');if(f&&f.closest('.slot.open')&&lib(f.dataset.fill).length){firstPick(f.dataset.fill);return}if(f){remember();kf=f.dataset.fill;SHOW=120;renderLists();document.querySelector('.lib-top').scrollIntoView({behavior:smooth()});return}
+ const f=e.target.closest('[data-fill]');if(f&&f.closest('.slot.open')&&lib(f.dataset.fill).length){firstPick(f.dataset.fill);return}if(f){remember();kf=f.dataset.fill;SHOW=120;renderLists();toLib();return}
  const p=e.target.closest('[data-kf]');if(p){remember();kf=p.dataset.kf;SHOW=120;renderLists();return}
  const st=e.target.closest('[data-store]');if(st){host?.postMessage({type:'store',appid:st.dataset.store});return}
  const dl=e.target.closest('[data-diary]');if(dl){openDetail(dl.dataset.diary,'diary');return}
@@ -467,11 +483,16 @@ const noteT={};
 document.addEventListener('input',e=>{const id=e.target.dataset?.note;if(!id)return;clearTimeout(noteT[id]);const v=e.target.value;noteT[id]=setTimeout(()=>{delete noteT[id];slotNote(id,v)},500)});
 // Leaving the box finishes the entry: the card then shows it as the last entry, with an empty box for the next one.
 document.addEventListener('focusout',e=>{const id=e.target.dataset?.note;if(!id)return;if(noteT[id]){clearTimeout(noteT[id]);delete noteT[id];slotNote(id,e.target.value)}const had=noteDraft[id];delete noteDraft[id];
- const redraw=()=>setTimeout(()=>{renderHero();if(!document.activeElement?.dataset?.note&&!document.querySelector('.menu[open]'))renderSlots();if(had&&!$('toast').classList.contains('on'))toast('Saved to the diary.')},0);
+ const redraw=()=>setTimeout(()=>{renderHero();if(!document.activeElement?.dataset?.note&&!document.querySelector('.menu[open]')){renderSlots();markTonight()}if(had&&!$('toast').classList.contains('on'))toast('Saved to the diary.')},0);
  // Clicking a button moves focus out of the box first: redraw only after that click went through.
  if(ptrDown)addEventListener('pointerup',redraw,{once:true});else redraw()});
 let ptrDown=false;addEventListener('pointerdown',()=>ptrDown=true,true);addEventListener('pointerup',()=>ptrDown=false,true);
 
+// Click outside a dialog (on the dimmed page) to close it, the same as Esc: a dialog can still refuse (cancel).
+let downOn=null;document.addEventListener('mousedown',e=>{downOn=e.target},true);
+document.addEventListener('click',e=>{const d=e.target;if(d.tagName!=='DIALOG'||!d.open||downOn!==d)return;const r=d.getBoundingClientRect();
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ const c=new Event('cancel',{cancelable:true});d.dispatchEvent(c);if(!c.defaultPrevented)d.close()});
 /* ---------- right-click a game: the things you can do with it ---------- */
 let ctxFrom=null;
 function ctxItems(g){
@@ -479,7 +500,7 @@ function ctxItems(g){
  const play=playBtn(g,'').replace('<button ','<button role="menuitem" '),det=`<button type="button" role="menuitem" data-open="${g.id}">Details</button>`,store=g.steam&&host?b('store','Steam store page'):'';
  if(st==='slot')return play+b('log','I played it')+det+b('rename','Rename')+hr+b('finish','Mark finished')+b('shelve','Shelve for later')+b('drop','Drop it')+(store&&hr+store);
  if(st==='done'||st==='dropped')return b('revive','Back to library')+det+b('rename','Rename')+(store&&hr+store);
- return play+b('promote','Put in a slot')+det+b('rename','Rename')+(unsure(g)?b('mine','I own it'):'')+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
+ return play+b('promote','Put in a slot')+det+b('rename','Rename')+(unsure(g)?b('mine','I own it'):g.steam?b('notmine','Not mine on Steam'):'')+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
 }
 function openCtx(g,x,y,from){
  const m=$('ctxMenu');ctxFrom=from;
@@ -507,7 +528,36 @@ $('ctxMenu').addEventListener('keydown',e=>{
  else if(e.key==='Home'||e.key==='End'){e.preventDefault();B[e.key==='Home'?0:B.length-1]?.focus()}
 });
 addEventListener('scroll',()=>closeCtx(),{passive:true});addEventListener('resize',()=>closeCtx());addEventListener('blur',()=>closeCtx());
-$('pick').addEventListener('click',e=>{const a=e.target.closest('[data-another]');if(a){HSKIP.add(a.dataset.another);renderPick();$('pick').querySelector('[data-another]')?.focus()}});
+$('pick').addEventListener('keydown',e=>{const n=e.target.closest('.pn[data-open]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(n.dataset.open)}});
+$('pick').addEventListener('click',e=>{const a=e.target.closest('[data-another]');if(a){HSKIP.add(a.dataset.another);renderPick();markTonight();$('pick').querySelector('[data-another]')?.focus()}});
+// The menu's empty space shows what you said about right now, or nudges you to say it.
+function renderMood(){const c=settings.ctx,TL={15:'15 min',30:'30 min',60:'1 hour',120:'2+ hours'},EL={low:'Wiped out',ok:'Okay',high:'Locked in'},n=players();
+ $('railMood').innerHTML=c.time&&c.energy?`<small>Right now</small><b>${n>2?n+' players':n===2?'Co-op':'Solo'} · ${TL[c.time]} · ${EL[c.energy]}</b><span>Change</span>`:`<small>Right now</small><b>How are you feeling?</b><span>Set your time and energy for a better pick</span>`}
+$('railMood').onclick=()=>{remember();showTab('home');scrollTo({top:0,behavior:smooth()});setTimeout(()=>pulse($('time'),true),350)};
+// Analysis: your week, plus all-time numbers about your library.
+function renderAna(){
+ const y=new Date().getFullYear(),mins=games.reduce((s,g)=>s+(g.minutes|0),0),played=games.filter(g=>g.minutes>0).length;
+ const never=games.filter(g=>g.status==='backlog'&&!(g.minutes>0)).length,fin=games.filter(g=>g.status==='done').length,finY=games.filter(g=>g.status==='done'&&g.ended&&new Date(g.ended).getFullYear()===y).length;
+ const perfect=games.filter(g=>{const a=achOf(g);return a&&a.total&&a.got===a.total}).length;let ay=0;for(const s of meta.values())ay+=s.ach?.year|0;
+ const top=games.filter(g=>g.minutes>0).sort((a,b)=>b.minutes-a.minutes).slice(0,5);
+ const T=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+ $('anaAll').innerHTML=`<div class="anat">${T(Math.round(mins/60).toLocaleString()+'h','played in total')}${T(played+' / '+games.length,'games you have played')}${T(never,'never played, waiting in your library')}${T(fin,`finished (${finY} in ${y})`)}${T(perfect,'games with every achievement')}${T(ay,`achievements unlocked in ${y}`)}</div>`+(top.length?`<h4 class="gh">Most played ever</h4><ol class="anatop">${top.map(g=>`<li><button type="button" class="linkb" data-open="${g.id}">${esc(g.name)}</button><span>${hrs(g.minutes)}</span></li>`).join('')}</ol>`:'');
+}
+$('anaBtn').onclick=()=>{remember();renderWeek();renderAna();$('ana').showModal()};
+$('anaClose').onclick=()=>$('ana').close();
+$('ana').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('ana').close()});
+$('nPl').onchange=e=>{settings.ctx.n=+e.target.value;HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
+$('ctxClear').onclick=()=>{settings.ctx={time:null,energy:null,who:'solo',n:2};HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
+// How many players: 2 is co-op (your Duo slot), 3 or 4 is a party.
+const players=()=>settings.ctx.who==='duo'?(+settings.ctx.n||2):1;
+const PARTY=['Party Game','Party','4 Player Local','Local Multiplayer'];
+const isParty=g=>tagsOf(g).some(t=>PARTY.includes(t));
+// The little "?" next to the pick: how it chooses.
+// The pick, as one line above your slots: what it is, why, and what you can do.
+const pline=(eye,name,why,acts,id)=>`<div class="pline"><span class="eyebrow">${eye}</span><b class="pn"${id?` data-open="${id}" data-id="${id}" role="button" tabindex="0" title="Details"`:''}>${name}</b><p class="why">${why}</p>${acts?`<div class="acts">${acts}</div>`:''}${QH}</div>`;
+const QH='<button type="button" class="qhelp" data-pickhelp aria-label="How the pick works" title="How the pick works">?</button>';
+document.addEventListener('click',e=>{if(!e.target.closest('[data-pickhelp]'))return;
+ ask('How the pick works','<p>Say who\'s playing, how much time you have and how much energy. Solo, Play next picks one of the games in your slots: a short session leans to Burst, an hour to Variety, a long focused one to Long-haul, and your own categories when their time and energy match.</p><p>Co-op picks your Duo game. With 3 or 4 players it looks for party games instead.</p><p>The row below ranks your whole library the same way: what fits your time and energy, what\'s installed, and what\'s well rated. <b>Another one</b> shows the next slot game.</p>',[{v:'ok',t:'Got it'}])});
 for(const k of ['who','time','energy'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.ctx[k]=b.dataset.v;HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()});
 /* ---------- tag filters: type part of a tag, click it, and it becomes a filter chip (games need every chip) ---------- */
 const tagF=()=>settings.tagF||(settings.tagF=[]);
@@ -561,17 +611,17 @@ $('qSug').addEventListener('mousedown',e=>e.preventDefault()); // keep focus in 
 $('qSug').addEventListener('click',e=>{const b=e.target.closest('[data-addtag]');if(b)addTag(b.dataset.addtag)});
 $('qBox').addEventListener('click',e=>{const u=e.target.closest('[data-untag]');if(u){dropTag(+u.dataset.untag);return}if(e.target===$('qBox')||e.target.closest('#qTags'))$('q').focus()});
 // Tags in a game's details add the same filter.
-$('det').addEventListener('click',e=>{const b=e.target.closest('[data-tagf]');if(!b)return;const t=b.dataset.tagf;remember();$('det').close();if(endedV())kf='';addTag(t,true);document.querySelector('.lib-top').scrollIntoView({behavior:smooth()})});
+$('det').addEventListener('click',e=>{const b=e.target.closest('[data-tagf]');if(!b)return;const t=b.dataset.tagf;remember();$('det').close();if(endedV())kf='';addTag(t,true);toLib()});
 $('sortBy').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();renderLists()});
 $('vGrid').onclick=()=>{settings.view='grid';saveSettings();renderLists()};
 $('vList').onclick=()=>{settings.view='list';saveSettings();renderLists()};
 // Fits now has nothing to go on yet: jump to the time and energy questions.
-document.addEventListener('click',e=>{if(!e.target.closest('[data-fitset]'))return;remember();scrollTo({top:0,behavior:smooth()});setTimeout(()=>pulse($('time'),true),350)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-fitset]'))return;remember();showTab('home');scrollTo({top:0,behavior:smooth()});setTimeout(()=>pulse($('time'),true),350)});
 $('fitT').onclick=()=>{
  remember();settings.fit=!settings.fit;SHOW=120;saveSettings();renderLists();
  if(settings.fit&&!fitReady())toast('Pick your time and energy at the top, and the library shows what fits.');
 };
-$('fitStrip').addEventListener('click',e=>{if(e.target.id!=='fitAll')return;remember();settings.fit=true;if(endedV())kf='';SHOW=120;saveSettings();renderLists();document.querySelector('.lib-top').scrollIntoView({behavior:smooth()})});
+$('fitStrip').addEventListener('click',e=>{if(e.target.id!=='fitAll')return;remember();settings.fit=true;if(endedV())kf='';SHOW=120;saveSettings();renderLists();toLib()});
 $('srcT').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;remember();settings.src=b.dataset.src;SHOW=120;saveSettings();renderLists()};
 $('instT').onclick=e=>{const b=e.target.closest('[data-inst]');if(!b)return;remember();settings.inst=b.dataset.inst;SHOW=120;saveSettings();renderLists()};
 $('addBtn').onclick=()=>{remember();$('addDlg').showModal()};$('libAdd').onclick=()=>$('addBtn').click();$('libTri').onclick=()=>$('triBtn').click();$('addClose').onclick=()=>$('addDlg').close();
@@ -841,11 +891,16 @@ function firstPick(k){
  const n=FP&&KINDS[FP].n,pool=lib(FP||undefined);
  // Slot: what fits your time and energy now first, then the best rated; first run: recently played first.
  const fits=FP&&fitReady()?new Map(pool.map(g=>[g.id,fit(g)]).filter(([,f])=>f&&f.s>=FIT_MIN)):new Map();
- const L=FP?pool.slice().sort((a,b)=>(fits.get(b.id)?.s||0)-(fits.get(a.id)?.s||0)||score(b)-score(a)).slice(0,5):pool.slice().sort((a,b)=>(b.last||0)-(a.last||0)||score(b)-score(a)).slice(0,12);
- const why=g=>{if(!FP)return esc(KINDS[g.kind]?.n||'Unsorted')+(g.last?' · '+ago(g.last):'');const f=fits.get(g.id),m=M(g);return esc(f?fitWhy(f)||'Fits right now':m.count?m.pct+'% liked':g.minutes?hrs(g.minutes)+' played':'Never played')};
- $('firstH').textContent=FP?`Pick a ${n} game`:'Pick your first game';$('first').setAttribute('aria-label',$('firstH').textContent);
- $('firstSub').textContent=FP?(L.some(g=>fits.has(g.id))?`Your best ${L.length} for right now: games that fit your time and energy first, then the best rated.`:`Your ${L.length} best-rated ${n} games.`)+' Click one to put it in the slot.':"One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.";
- $('firstList').innerHTML=L.map(g=>`<button type="button" class="card fp" data-fp="${g.id}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<b>${esc(g.name)}</b><small>${why(g)}</small></button>`).join('')||'<p class="mute">No games in your library yet.</p>';
+ const ranked=FP?pool.slice().sort((a,b)=>(fits.get(b.id)?.s||0)-(fits.get(a.id)?.s||0)||score(b)-score(a)):[];
+ const L=FP?ranked.slice(0,5):pool.slice().sort((a,b)=>(b.last||0)-(a.last||0)||score(b)-score(a)).slice(0,12);
+ const why=g=>{if(!FP)return esc(KINDS[g.kind]?.n||'Unsorted')+(g.last?' · '+ago(g.last):'');const f=fits.get(g.id),m=M(g);return esc(f?fitWhy(f)||'Fits right now':m.label?`${m.label} · ${m.pct}% of ${Number(m.count).toLocaleString()}`:'No reviews yet')};
+ const rich=g=>{const m=M(g),a=achOf(g);return`<button type="button" class="card fp rich" data-fp="${g.id}"><span class="cvw"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',m.cover,'')}<span class="vb">${badge(g)}</span>${installed(g)?'':`<span class="ni">${IC.dl}Not installed</span>`}</span><b>${esc(g.name)}</b><span class="fw">${why(g)}</span><span class="fx">${esc([tagsOf(g)[0],g.minutes?hrs(g.minutes):g.last?'':'Never played',g.last?'last played '+ago(g.last):'',a?`${a.got}/${a.total} achievements`:''].filter(Boolean).join(' · '))}</span></button>`};
+ const cur=FP&&slot(FP);$('first').classList.toggle('rich',!!FP);
+ $('firstH').textContent=FP?(cur?`Swap your ${n} game`:`Pick a ${n} game`):'Pick your first game';$('first').setAttribute('aria-label',$('firstH').textContent);
+ $('firstSub').textContent=FP?(L.some(g=>fits.has(g.id))?`Your best ${L.length} for right now: games that fit your time and energy first, then the best rated.`:`Your ${L.length} best-rated ${n} games.`)+(cur?` You're playing ${cur.name} there now: pick one and say what happened to it.`:' Click one to put it in the slot.'):"One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.";
+ $('firstList').classList.toggle('rich',!!FP);
+ $('firstMore').hidden=$('firstNote').hidden=!FP;$('firstLib').hidden=!!FP;
+ $('firstList').innerHTML=FP?(L.map(rich).join('')||'<p class="mute">No games here yet.</p>'):L.map(g=>`<button type="button" class="card fp" data-fp="${g.id}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<b>${esc(g.name)}</b><small>${why(g)}</small></button>`).join('')||'<p class="mute">No games in your library yet.</p>';
  // Point at the backlog pile that would sharpen these picks: this kind, or else the unsorted games.
  const pile=FP&&(triLeft(FP)?FP:triLeft('unsorted')?'unsorted':null),c=pile?triLeft(pile):0;
  $('firstTip').hidden=!pile;
@@ -853,9 +908,17 @@ function firstPick(k){
  $('firstLib').textContent=FP?`Browse all ${pool.length} ${n} games`:'Browse the whole library instead';
  remember();$('first').showModal();
 }
-$('first').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(b){$('first').close();act('promote',b.dataset.fp,FP||undefined);return}const t=e.target.closest('[data-fptri]');if(t){$('first').close();openTri(t.dataset.fptri)}});
+$('first').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(b){$('first').close();act('promote',b.dataset.fp,FP||undefined);return}const t=e.target.closest('[data-fptri]');if(t){$('first').close();openTri(t.dataset.fptri);return}
+ if(e.target.closest('[data-fplib]')){libPick(FP);return}
+ if(e.target.closest('[data-fpspin]')){const k=FP;$('first').close();spin(k)}});
 $('firstClose').onclick=()=>$('first').close();
-$('firstLib').onclick=()=>{$('first').close();remember();kf=FP||'';SHOW=120;renderLists();document.querySelector('.lib-top').scrollIntoView({behavior:smooth()})};
+// "Choose from the library": the Library opens on top of the picker, filtered to the slot. Clicking a game puts it in.
+let LP=null;const LPM=document.createComment('library');$('libSec').before(LPM);
+function libPick(k){LP=k;$('lpH').textContent=`Choose a ${KINDS[k].n} game`;$('lpBody').append($('libSec'));kf=k;SHOW=120;renderLists();$('libPick').showModal();$('lpBody').scrollTop=0}
+$('libPick').addEventListener('close',()=>{LP=null;LPM.after($('libSec'));renderLists()});
+$('libPick').addEventListener('click',e=>{const o=LP&&e.target.closest('[data-open]');if(!o||!$('libSec').contains(o))return;e.stopPropagation();e.preventDefault();const k=LP;$('libPick').close();$('first').close();act('promote',o.dataset.open,k)},true);
+$('lpClose').onclick=()=>$('libPick').close();
+$('firstLib').onclick=()=>{$('first').close();remember();kf=FP||'';SHOW=120;renderLists();toLib()};
 const TOUR=[
  ['Your games get sorted into kinds',()=>`<p>Play next reads each game's Steam tags and puts it in a kind:</p><ul class="tour-k">${SLOTS.map(k=>`<li><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><span>${esc(KINDS[k].d)}</span></li>`).join('')}</ul><p class="mute">Games it can't place stay Unsorted. You can change any game's kind in its details, or add your own category under Now playing.</p>`],
  ['One game per slot',()=>`<p>Each kind has one slot under <b>Now playing</b>. That's the whole idea: a few games you're actually playing, instead of a backlog of hundreds.</p><p>A game gets a slot when you click <b>Put in a slot</b> on it or drag it onto a slot. If the slot is taken, you finish, shelve or drop the game in it first.</p><p class="mute">Sort backlog helps you clear out games you'll never get to.</p>`],
@@ -887,17 +950,23 @@ document.addEventListener('drop',e=>{if(!DRAG)return;const t=e.target.closest?.(
 
 /* ---------- spin: a reel of covers that slides past the marker and slows down on the pick ---------- */
 let spinPick=null,spinRaf=0;
-let spinKind=null;
+let spinKind=null,SPLV=0,SPON=false;
+// Spin again while it still spins: one level up (max 5). At 5 you can't stop it until it lands.
+function spLevel(){const d=$('spin'),lock=SPON&&SPLV>=5;d.style.setProperty('--lv',SPLV);d.classList.toggle('spinning',SPON);d.classList.toggle('shake',SPON&&SPLV>0);
+ for(let i=1;i<=5;i++)d.classList.toggle('lv'+i,SPON&&SPLV===i);$('spAgain').disabled=lock;$('spClose').disabled=lock;
+ $('spAgain').textContent=lock?'No way back now…':SPON&&SPLV>=4?'Spin again (last one!)':SPON&&SPLV?`Spin again ×${SPLV+1}`:'Spin again'}
+$('spin').addEventListener('cancel',e=>{if(SPON&&SPLV>=5)e.preventDefault()});
 const reelCard=(g,i)=>`<div class="rc" data-i="${i}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'').replace('loading="lazy"','loading="eager" decoding="async"')}</div>`;
-function spin(kind){
- spinKind=typeof kind==='string'&&KINDS[kind]?kind:null;
- $('spT').textContent=spinKind?(spinKind==='social'?'Spin: something for the two of you':`Spin: ${KINDS[spinKind].n}`):"Can't decide?";
+function spin(kind,again){
+ SPLV=again&&SPON?Math.min(5,SPLV+1):0;$('spin').classList.remove('burst');
+ spinKind=kind==='party'||typeof kind==='string'&&KINDS[kind]?kind:null;
+ $('spT').textContent=spinKind?(spinKind==='party'?'Spin: a party game':spinKind==='social'?'Spin: something for the two of you':`Spin: ${KINDS[spinKind].n}`):"Can't decide?";
  $('spSlot').hidden=true;
  const pool=spinKind?spinPool(spinKind):filtered().filter(g=>g.status==='backlog'&&!unsure(g)&&(g.kind!=='unsorted'||kf==='unsorted'));
  const d=$('spin');if(!d.open)d.showModal();
  cancelAnimationFrame(spinRaf);spinPick=null;
  const strip=$('spStrip');strip.style.transform='';
- if(!pool.length){strip.innerHTML='';$('spReel').querySelector('.reel-empty')?.remove();$('spReel').insertAdjacentHTML('beforeend','<div class="reel-empty">Nothing to spin here. Pick another filter or category.</div>');$('spName').textContent='';$('spV').innerHTML='';$('spOpen').disabled=true;return}
+ if(!pool.length){strip.innerHTML='';$('spReel').querySelector('.reel-empty')?.remove();$('spReel').insertAdjacentHTML('beforeend','<div class="reel-empty">Nothing to spin here. Pick another filter or category.</div>');$('spName').textContent='';$('spV').innerHTML='';$('spOpen').disabled=true;SPON=false;spLevel();return}
  $('spReel').querySelector('.reel-empty')?.remove();
  $('spName').textContent='';$('spV').innerHTML='';$('spOpen').disabled=true;
  sndBtn();
@@ -910,7 +979,8 @@ function spin(kind){
  const cards=[...strip.children],w=cards[0].offsetWidth,gap=parseFloat(getComputedStyle(strip).columnGap)||16,W=w+gap,mid=$('spReel').clientWidth/2;
  const xOf=i=>mid-(i*W+w/2);// strip offset that puts card i under the marker
  // Start a couple of cards in, end on the pick, slightly off-centre at first and then settle, like a real reel.
- const x0=xOf(2),jit=(Math.random()-.5)*w*.6,x1=xOf(at)+jit,x2=xOf(at),T1=reduce?0:4300,T2=reduce?0:420;
+ const x0=xOf(2),jit=(Math.random()-.5)*w*.6,x1=xOf(at)+jit,x2=xOf(at),T1=reduce?0:SPLV>=5?6200:4300,T2=reduce?0:SPLV>=5?700:420;
+ SPON=true;spLevel();
  const look=x=>{for(const c of cards){const dx=Math.abs(c.offsetLeft+w/2+x-mid),k=Math.max(0,1-dx/(W*1.6));c.style.transform=`scale(${(.78+.3*k).toFixed(3)})`;c.style.opacity=(.4+.6*k).toFixed(3)}};
  let last=-1,t0=performance.now();
  const frame=now=>{
@@ -922,23 +992,28 @@ function spin(kind){
   const idx=Math.round((mid-x-w/2)/W);if(idx!==last){if(last>=0&&t<T1)tick(Math.min(idx,30));last=idx}
   if(t<T1+T2){spinRaf=requestAnimationFrame(frame);return}
   // Landed.
-  spinPick=final;cards[at].classList.add('win');ding();
+  const big=SPLV>=5;SPON=false;spLevel();
+  spinPick=final;cards[at].classList.add('win');ding(big);
+  if(big){$('spin').classList.add('burst');setTimeout(()=>$('spin').classList.remove('burst'),1500)}
   $('spName').textContent=final.name;
   $('spV').innerHTML=`${badge(final)} <span class="mute">${esc(KINDS[final.kind]?.n||'Unsorted')}${tagsOf(final).length?' · '+esc(tagsOf(final).slice(0,3).join(', ')):''}</span>`;
-  $('spOpen').disabled=false;if(spinKind){$('spSlot').hidden=false;$('spSlot').textContent=`Put it in the ${KINDS[spinKind].n} slot`}
+  $('spOpen').disabled=false;if(spinKind&&KINDS[spinKind]){$('spSlot').hidden=false;$('spSlot').textContent=`Put it in the ${KINDS[spinKind].n} slot`}
  };
  spinRaf=requestAnimationFrame(frame);
 }
-$('spin').addEventListener('close',()=>cancelAnimationFrame(spinRaf));
+$('spin').addEventListener('close',()=>{cancelAnimationFrame(spinRaf);SPON=false;SPLV=0;spLevel()});
 // Spin sounds: made on the fly with Web Audio (no sound files). Off with the speaker button in Spin.
 let AC=null;
 function blip(f,d,type,vol){if(settings.sound===false)return;try{AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch{}}
-const tick=i=>blip(560+i*9+Math.random()*25,.03,'square',.028);
-const ding=()=>[784,1175,1568].forEach((f,i)=>setTimeout(()=>blip(f,.4,'sine',.08),i*85));
+const SV={classic:{t:'square',f:560,v:.028,dt:'sine',d:[784,1175,1568],dv:.08,dd:.4},wood:{t:'triangle',f:240,v:.09,dt:'triangle',d:[523,659,784],dv:.12,dd:.35},arcade:{t:'square',f:900,v:.02,dt:'square',d:[1047,1319,1568,2093],dv:.035,dd:.18},chime:{t:'sine',f:1250,v:.035,dt:'sine',d:[1568,2093,2637],dv:.07,dd:1}};
+const sv=()=>SV[settings.spinSnd]||SV.classic,pitch=()=>2**(SPLV*.45);// each spin-again press: about half an octave up, so 5 presses stay listenable
+const tick=i=>{const s=sv();blip(Math.min(4200,(s.f+i*9+Math.random()*25)*pitch()),.03,s.t,s.v)};
+const ding=big=>{const s=sv();s.d.forEach((f,i)=>setTimeout(()=>blip(f,big?s.dd*1.8:s.dd,s.dt,s.dv),i*85));if(big){blip(98,.9,'sine',.25);setTimeout(()=>s.d.forEach(f=>blip(f*2,1.2,s.dt,s.dv*.6)),300)}};
+$('spSndV').onchange=e=>{settings.spinSnd=e.target.value;saveSettings();ding()};
 const SND={on:'<svg class="i" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',off:'<svg class="i" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm18.4.4L20 8l-2.5 2.5L15 8l-1.4 1.4 2.5 2.6-2.5 2.5L15 16l2.5-2.5L20 16l1.4-1.4-2.5-2.5z"/></svg>'};
-function sndBtn(){const on=settings.sound!==false,b=$('spSnd');b.innerHTML=on?SND.on:SND.off;b.setAttribute('aria-pressed',String(on));b.title=on?'Sound on':'Sound off';b.setAttribute('aria-label',on?'Turn spin sound off':'Turn spin sound on')}
+function sndBtn(){const on=settings.sound!==false,b=$('spSnd');$('spSndV').value=SV[settings.spinSnd]?settings.spinSnd:'classic';$('spSndV').hidden=!on;b.innerHTML=on?SND.on:SND.off;b.setAttribute('aria-pressed',String(on));b.title=on?'Sound on':'Sound off';b.setAttribute('aria-label',on?'Turn spin sound off':'Turn spin sound on')}
 $('spSnd').onclick=()=>{settings.sound=settings.sound===false;saveSettings();sndBtn();if(settings.sound)blip(880,.12,'sine',.07)};
-$('spinBtn').onclick=()=>spin();$('spAgain').onclick=()=>spin(spinKind);$('spSlot').onclick=()=>{if(spinPick&&spinKind)act('promote',spinPick.id,spinKind)};$('spClose').onclick=()=>$('spin').close();
+$('spinBtn').onclick=()=>spin();$('spAgain').onclick=()=>spin(spinKind,true);$('spSlot').onclick=()=>{if(spinPick&&spinKind)act('promote',spinPick.id,spinKind)};$('spClose').onclick=()=>$('spin').close();
 $('spOpen').onclick=()=>{$('spin').close();if(spinPick)openDetail(spinPick.id)};
 
 /* ---------- sort backlog: one barely-played game at a time ---------- */
@@ -983,7 +1058,7 @@ $('triBtns').addEventListener('click',e=>{const b=e.target.closest('[data-tri]')
 $('triSkip').onclick=()=>{const id=$('tri').dataset.id;if(id)TRI.skip.add(id);TRI.front=null;renderTri()};
 $('triBack').onclick=()=>{const b=TRI.undo.pop();if(!b)return;if(TRI.pile)TRI.pile=b.kind;const g=byId(b.id);if(g)change([[cp(g),b]],`Back to deciding on ${b.name}.`);TRI.skip.delete(b.id);TRI.front=b.id;renderTri()};
 $('triClose').onclick=()=>$('tri').close();
-$('tri').addEventListener('click',e=>{const p=e.target.closest('[data-pile]');if(p){TRI.pile=p.dataset.pile||null;TRI.front=null;renderTri();$('triBtns').querySelector('.pri')?.focus();return}if(e.target.id==='triLater'){$('tri').close();remember();kf='later';SHOW=120;renderLists();document.querySelector('.lib-top').scrollIntoView()}});
+$('tri').addEventListener('click',e=>{const p=e.target.closest('[data-pile]');if(p){TRI.pile=p.dataset.pile||null;TRI.front=null;renderTri();$('triBtns').querySelector('.pri')?.focus();return}if(e.target.id==='triLater'){$('tri').close();remember();kf='later';SHOW=120;renderLists();toLib()}});
 $('tri').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.altKey||e.ctrlKey||$('triBtns').hidden)return;const v={'1':'drop',ArrowLeft:'drop','2':'later',ArrowDown:'later','3':'keep',ArrowRight:'keep','4':'done',f:'done',F:'done'}[e.key];if(v){e.preventDefault();if(!e.repeat)triKey($('tri').querySelector(`[data-tri="${v}"]`),()=>triPick(v))}else if(e.key==='s'||e.key==='S'){e.preventDefault();if(!e.repeat)triKey($('triSkip'),()=>$('triSkip').click())}});
 // A key press lights up its button for a moment, so you see what you chose.
 let triBusy=false;function triKey(b,fn){if(triBusy)return;triBusy=true;const id=$('tri').dataset.id;b?.classList.add('kp');setTimeout(()=>{b?.classList.remove('kp');triBusy=false;if($('tri').dataset.id===id)fn()},matchMedia('(prefers-reduced-motion: reduce)').matches?60:170)}
@@ -1074,9 +1149,8 @@ function weekOf(off,K){
  return w;
 }
 function renderWeek(){
- const sec=$('weekSec'),el=$('week');
- if(!host||!PLAY||!loaded){sec.hidden=true;return}
- sec.hidden=false;
+ const el=$('week');
+ if(!host||!PLAY||!loaded){el.innerHTML='<p class="mute">Your week fills in as you play: the Play next app reads your playtime from Steam each day.</p>';return}
  const K=appKinds(),young=Date.now()-PLAY.since<7*864e5;
  let w=weekOf(0,K),prev=young?null:weekOf(1,K),two=false;
  // The first week, Steam's own "last two weeks" numbers stand in until there's a week of days.
@@ -1266,7 +1340,7 @@ const FEATS=[
  ['note','Diary','Every game has a diary. Write a line when you stop (on the slot card, in its details, or when the app asks), and it\'s saved with the date. Your achievement unlocks and milestones land in the same timeline, so coming back after a break starts with a recap.'],
  ['steam','Welcome back and Previously on','Played a slot game for 5+ minutes? When you come back to the app it asks what happened. Haven\'t played it in a few days? the pick at the top shows the last few diary entries first.'],
  ['check','Progress','Set how many hours a game takes, or split it into milestones (chapters, areas, bosses). The slot card shows a progress bar and what\'s next, with a Done button.'],
- ['lib','Your week','Where your playtime went over the last 7 days, split by slot type, day by day, with your most played games. It also tells you if your long-haul game got no time.'],
+ ['lib','Analysis','Your week, in Analysis in the menu: where your playtime went over the last 7 days, split by slot type, day by day, with your most played games. It also tells you if your long-haul game got no time.'],
  ['dice','Sort backlog','Goes through games you haven\'t really played, one at a time and one pile at a time (Long-haul first, then the next): Want to play, Someday or Not for me. Someday games stay out of Spin, Fits now and the counts.'],
  ['play','Controller','Use a gamepad on the couch: the d-pad or stick moves between buttons, A presses, B goes back, LB and RB jump between sections, Y spins.'],
  ['steam','Steam import','Reads your games, playtime, last played date and collections from Steam on this PC, and sorts them into slots by their Steam tags.'],
@@ -1283,7 +1357,7 @@ const FEATS=[
  ['info','Info for non-Steam games','Emulated and other non-Steam games get a description, cover, genres and Metacritic score on their own, from the Steam store if the game is sold there, otherwise from Wikipedia. Wrong game? Open it and change the match.'],
  ['lib','Tag filters','Type part of a tag in the library search, like "rogue" or "co-op", and pick it from the list: it becomes a chip. Add more chips to narrow it down (games need every tag). Tags in a game\'s details work too. Backspace or the × removes one.'],
  ['star','Achievements','Your Steam achievement progress, read from Steam on this PC: how many you have, the easiest ones left, and what you unlocked lately. Star one to go for it and it shows on the slot card until you get it. Sort the library by Achievements done to see your completions.'],
- ['steam','Updates','When a new version is out, a card at the bottom right says so. One click downloads it from GitHub, checks it, and restarts the app. Your games and settings stay. Settings > About has the switch and a Check now button.'],
+ ['steam','Updates','When a new version is out, a window pops up to say so. One click downloads it from GitHub, checks it, and restarts the app. Your games and settings stay. Settings > About has the switch and a Check now button.'],
  ['lock','Backups','A copy of your list is kept once a day (the last 20). Settings > Your data restores one, or exports everything to a file for a new PC.'],
  ['lock','Stays on your PC','Your list lives on this computer. Only Steam app numbers are sent to Steam\'s store, and the names of your non-Steam games to Steam\'s store search and Wikipedia, to look up names, art and reviews. The update check only asks GitHub for the latest version number.']];
 const FAQ=[
@@ -1318,7 +1392,7 @@ function renderGuide(){
 }
 function setTab(t){t=t||'look';for(const b of $('sTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tab===t));$('tabLook').hidden=t!=='look';$('tabGuide').hidden=t!=='guide';$('tabAbout').hidden=t!=='about';$('tabData').hidden=t!=='data';if(t==='guide')renderGuide();if(t==='about')renderAbout();if(t==='data'){$('dataMsg').textContent='';host?.postMessage({type:'dataInfo'})}}
 
-/* ---------- updates (Settings > About, and the card at the bottom right) ---------- */
+/* ---------- updates (Settings > About, and the update pop-up) ---------- */
 // Only the downloadable app updates itself (APP.canUpdate). The check asks GitHub for the
 // latest version number, at most every 3 hours, and only if "Check for updates" is on.
 let APP={version:'',canUpdate:false},UPD=null;
@@ -1349,9 +1423,9 @@ function showUpd(u){
  $('uSub').textContent=u.can?`You have ${APP.version}. Updating takes a minute, and your games and settings stay.`:'Download it from GitHub to update.';
  $('uNotes').href=u.page||'https://github.com/Zedjukez/play-next/releases/latest';
  $('uGo').textContent=u.can?'Update':'Open GitHub';$('uGo').disabled=false;$('uLater').hidden=false;
- c.querySelector('.ubar').hidden=true;c.hidden=false;
+ c.querySelector('.ubar').hidden=true;if(!c.open)c.showModal();$('uGo').focus();
 }
-$('uLater').onclick=()=>{if(UPD){settings.updLater={v:UPD.v,until:Date.now()+20*3600e3};saveSettings()}$('upd').hidden=true};
+$('uLater').onclick=()=>{if(UPD){settings.updLater={v:UPD.v,until:Date.now()+20*3600e3};saveSettings()}$('upd').close()};
 $('uGo').onclick=()=>{
  if(!UPD)return;
  if(!UPD.can){window.open(UPD.page||'https://github.com/Zedjukez/play-next/releases/latest');return}
@@ -1360,6 +1434,7 @@ $('uGo').onclick=()=>{
  $('uSub').textContent='Downloading the new version from GitHub…';
  host.postMessage({type:'updApply'});
 };
+$('upd').addEventListener('cancel',e=>{if($('uLater').hidden)e.preventDefault();else if(UPD){settings.updLater={v:UPD.v,until:Date.now()+20*3600e3};saveSettings()}});
 function onUpdProg(p){$('uBar').style.width=p+'%';$('uGo').textContent=p+'%'}
 function onUpdDone(){$('uBar').style.width='100%';$('uGo').textContent='Restarting…';$('uSub').textContent='Checked and installed. Play next restarts in a moment.'}
 function onUpdErr(m){
@@ -1448,6 +1523,11 @@ function onBackedUp(m){
  toast(`Done: ${games.length} games from ${I.from}. Your old list is in Backups.`);
 }
 
+/* ---------- Home and Library tabs ---------- */
+// Home shows the pick and your slots; the library is its own tab, so the front page stays about what you're playing.
+let TAB='home';
+function showTab(t){if(t===TAB)return;TAB=t;document.documentElement.classList.toggle('tabLib',t==='lib');scrollTo({top:0,behavior:'instant'});markNav()}
+function toLib(){showTab('lib');scrollTo({top:0,behavior:'instant'})}
 /* ---------- side menu ---------- */
 function setNav(open){document.documentElement.classList.toggle('navOpen',open);$('burger').setAttribute('aria-expanded',String(open));$('burger').setAttribute('aria-label',open?'Collapse menu':'Expand menu')}
 $('burger').onclick=()=>{settings.nav=!document.documentElement.classList.contains('navOpen');setNav(settings.nav);saveSettings()};
@@ -1456,12 +1536,12 @@ $('rail').addEventListener('click',e=>{
  const b=e.target.closest('[data-go]');if(!b)return;
  remember();
  if(b.dataset.f!==undefined&&b.dataset.f!==kf){kf=b.dataset.f;SHOW=120;renderLists()}
- if(b.dataset.go==='hero')scrollTo({top:0,behavior:smooth()});else $(b.dataset.go).scrollIntoView({behavior:smooth()});
+ if(b.dataset.go==='libSec')toLib();else{showTab('home');scrollTo({top:0,behavior:smooth()})}
  if(matchMedia('(max-width:900px)').matches&&document.documentElement.classList.contains('navOpen'))setNav(false);
 });
 // Highlight where you are, and make the title bar solid once you scroll past the top.
 function markNav(){
- const y=120,cur=['libSec','weekSec','nowSec'].find(id=>$(id).getBoundingClientRect().top<=y)||'hero';
+ const cur=TAB==='lib'?'libSec':'hero';
  for(const b of document.querySelectorAll('#rail [data-go]'))b.setAttribute('aria-current',String(b.dataset.go===cur&&(cur!=='libSec'||b.dataset.f===kf)));
  $('bar').classList.toggle('solid',scrollY>30);
 }
@@ -1473,9 +1553,9 @@ let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFr
 const H={back:[],fwd:[],busy:false};
 function view(){
  const d=['det','addDlg','themes'].find(i=>$(i).open)||null;
- return{kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,tags:tagF().join('\n'),y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?(!$('tabGuide').hidden?'guide':!$('tabAbout').hidden?'about':!$('tabData').hidden?'data':'look'):null};
+ return{pg:TAB,kf,inst:settings.inst||'',src:settings.src||'',fit:!!settings.fit,tags:tagF().join('\n'),y:scrollY,dlg:d,id:d==='det'?$('det').dataset.id:null,tab:d==='themes'?(!$('tabGuide').hidden?'guide':!$('tabAbout').hidden?'about':!$('tabData').hidden?'data':'look'):null};
 }
-const sameView=(a,b)=>a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.tags===b.tags&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
+const sameView=(a,b)=>a.pg===b.pg&&a.kf===b.kf&&a.inst===b.inst&&a.src===b.src&&a.fit===b.fit&&a.tags===b.tags&&a.dlg===b.dlg&&a.id===b.id&&a.tab===b.tab&&Math.abs(a.y-b.y)<80;
 function remember(){
  if(H.busy)return;const v=view(),last=H.back[H.back.length-1];
  if(!last||!sameView(last,v)){H.back.push(v);if(H.back.length>60)H.back.shift()}
@@ -1486,7 +1566,7 @@ function restore(v){
  for(const i of ['det','addDlg','themes'])if($(i).open)$(i).close();
  const vt=v.tags??'',ct=tagF().join('\n');
  if(v.kf!==kf||v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit||vt!==ct){kf=v.kf;if(v.inst!==(settings.inst||'')||v.src!==(settings.src||'')||v.fit!==!!settings.fit||vt!==ct){settings.inst=v.inst;settings.src=v.src;settings.fit=v.fit;settings.tagF=vt?vt.split('\n'):[];saveSettings()}SHOW=120;renderLists()}
- scrollTo({top:v.y,behavior:'instant'});
+ showTab(v.pg||'home');scrollTo({top:v.y,behavior:'instant'});
  if(v.dlg==='det'&&byId(v.id))openDetail(v.id);
  else if(v.dlg==='addDlg')$('addDlg').showModal();
  else if(v.dlg==='themes'){renderThemes();setTab(v.tab);$('themes').showModal()}
@@ -1495,7 +1575,7 @@ function restore(v){
 function goHist(dir){
  // Back first closes a small pop-up (spin result, a question, the welcome-back note).
  if($('tri').open&&$('det').open){$('det').close();return}
- const pop=['dlg','welcome','spin','infoDlg','tri'].find(i=>$(i).open);
+ const pop=['dlg','welcome','spin','infoDlg','tri','libPick','first'].find(i=>$(i).open);
  if(pop){if(dir<0)$(pop).close();return}
  const from=dir<0?H.back:H.fwd,to=dir<0?H.fwd:H.back,cur=view();
  let v;while((v=from.pop())&&sameView(v,cur)){}
@@ -1534,7 +1614,7 @@ function padMove(dir){
  else if(scope===document.body&&(dir==='u'||dir==='d'))scrollBy({top:dir==='d'?innerHeight*.6:-innerHeight*.6,behavior:'smooth'});
 }
 function padSection(step){
- const S=['hero','nowSec','weekSec','libSec'].map($).filter(s=>s&&!s.hidden);let i=S.findIndex(s=>s.getBoundingClientRect().bottom>140);if(i<0)i=S.length-1;
+ const S=['hero','libSec'].map($).filter(s=>s&&!s.hidden&&s.getClientRects().length);let i=S.findIndex(s=>s.getBoundingClientRect().bottom>140);if(i<0)i=S.length-1;
  const t=S[Math.max(0,Math.min(S.length-1,i+step))];if(!t)return;
  t===$('hero')?scrollTo({top:0,behavior:'smooth'}):t.scrollIntoView({behavior:'smooth'});
  const f=padTargets(t)[0];if(f)f.focus({preventScroll:true});
@@ -1546,7 +1626,7 @@ function padPress(id){
  if(id==='b'){const c=document.activeElement;if(c&&(c.tagName==='TEXTAREA'||c.tagName==='INPUT')){c.blur();return}const top=padScope();if(top!==document.body)top.close();else goHist(-1);return}
  if(id==='lb'||id==='rb'){if(padScope()===document.body)padSection(id==='rb'?1:-1);return}
  if(id==='y'){if(padScope()===document.body)spin();return}
- if(id==='start'){if(padScope()===document.body){scrollTo({top:0,behavior:'smooth'});padFocus($('pick').querySelector('.pri')||padTargets($('hero'))[0])}return}
+ if(id==='start'){if(padScope()===document.body){showTab('home');scrollTo({top:0,behavior:'smooth'});padFocus($('pick').querySelector('.pri')||padTargets($('hero'))[0])}return}
  padMove(id);
 }
 function padLoop(){
@@ -1632,7 +1712,7 @@ $('newBar').addEventListener('click',e=>{
  else if(e.target.closest('#newNo')){knowNew();$('newBar').hidden=true}
 });
 function onSteam(m){
- $('scanBtn').disabled=false;$('scanBtn').textContent='Scan again';
+ $('scanBtn').disabled=false;$('scanBtn').textContent='Scan again';setTimeout(instCheck,600);
  if(!m.ok){if(!m.silent)banner(m.error||'Could not read your Steam library.');return}
  scan=m;meta=new Map(m.games.map(x=>[x.appid,x]));if(m.play)PLAY=m.play;drawFam();
  // After a scan, adding is the next step: make that the main button.

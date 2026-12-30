@@ -144,7 +144,14 @@ html.navOpen .rlbl{opacity:.75}
 .hltbh>span{flex:1;min-width:0}
 .trialbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:25;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,var(--ink) 12%);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13.5px;max-width:calc(100vw - 24px)}
 .trialbar b{color:var(--acc)}
-.rgrow{flex:1;min-height:12px}
+.rgrow{flex:1;min-height:12px;display:flex;flex-direction:column;justify-content:center;container-type:size}
+/* the mood card only shows when the menu has room for it */
+@container (max-height:96px){.rmood{display:none!important}}
+.rmood{display:grid;gap:2px;text-align:left;justify-items:start;margin:0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px dashed color-mix(in srgb,var(--acc) 45%,transparent);min-height:0;font-weight:400;white-space:normal}
+.rmood small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:700}
+.rmood b{font-size:13.5px;line-height:1.3}
+.rmood span{font-size:12px;color:var(--acc)}
+html:not(.navOpen) .rmood{display:none}
 @media(max-width:900px){html.navOpen body{padding-left:72px}html.navOpen #rail{box-shadow:20px 0 40px rgba(0,0,0,.4)}}
 #bar{position:fixed;top:0;left:var(--railW);right:0;z-index:7;height:44px;display:flex;align-items:stretch;background:linear-gradient(rgba(0,0,0,.35),transparent);border-bottom:1px solid transparent;color:#fff}
 #bar.solid{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom-color:var(--line);color:var(--ink)}
@@ -268,6 +275,9 @@ html[data-skin=aero] .mm,html[data-skin=glass] .mm,html[data-skin=custom] .mm{ba
 .mm button:hover{background:var(--panel)}
 .ctxm{position:fixed;bottom:auto;right:auto;z-index:50;display:grid;min-width:190px}
 .ctxm[hidden]{display:none}
+/* Done and Close: the way out of a window, easy to spot */
+#tClose,#triClose,#addClose,#spClose,#firstClose,#anaClose{background:color-mix(in srgb,#ef4444 14%,transparent)!important;border:1px solid color-mix(in srgb,#ef4444 60%,transparent)!important;color:var(--ink)!important}
+#tClose:hover,#triClose:hover,#addClose:hover,#spClose:hover,#firstClose:hover,#anaClose:hover{background:color-mix(in srgb,#ef4444 30%,transparent)!important}
 .card.playing .cv{box-shadow:0 0 0 2px var(--acc)}
 .card.playing .sub2{color:var(--acc);font-weight:600}
 .ownq{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--burst,#f87171);font-size:13.5px}
@@ -352,6 +362,50 @@ html[data-skin=aero] #qSug button[aria-selected=true],html[data-skin=aero] #qSug
 .more{padding:18px 0;display:flex;gap:12px;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
 .emptyl{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
 footer{padding:30px 0 50px;color:var(--mute);font-size:12px}
+/* Two tabs: Home (the pick and your slots) and Library */
+html.tabLib #hero{display:none}
+/* Now playing is on top; tonight's pick sits right under it */
+/* Home: tonight's pick's art behind Now playing, then one line for the pick, the mood row and your slots */
+#hero{display:block;min-height:0}
+#hero .wrap{display:flex;flex-direction:column;align-items:stretch;padding-block:64px 32px;gap:0}
+#hero .hb{height:520px;bottom:auto}
+#hero::before{bottom:auto;height:520px;background:linear-gradient(0deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 45%,transparent) 55%,color-mix(in srgb,var(--bg) 25%,transparent) 100%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 70%,transparent),transparent 70%)}
+#hero .hd{margin-bottom:10px}
+#hero .hd h2,#hero .hd p{text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.pline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:2px 0 14px}
+.pline .eyebrow{margin:0}
+.pline .pn{font:700 21px/1.2 var(--hfont),"Segoe UI",sans-serif;cursor:pointer;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.pline .pn:hover{color:var(--acc)}
+.pline .why{margin:0;color:color-mix(in srgb,var(--ink) 82%,transparent);font-size:15px;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.pline .acts{display:flex;gap:8px;flex-wrap:wrap}
+#hero:not(.empty) .ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;margin-bottom:18px}
+#hero:not(.empty) .ask>div{display:flex;align-items:center;gap:9px}
+#hero:not(.empty) .ask>div[hidden]{display:none}
+#hero:not(.empty) .ask .lbl{margin:0;white-space:nowrap}
+#hero:not(.empty) .ask .seg button{padding:5px 12px;min-height:32px;font-size:13.5px}
+#hero:not(.empty) .ask .ctxc{margin:0 0 0 auto}
+#hero:not(.empty) .ask .whor .seg{flex:none}
+html[data-skin=y2k] #hero:not(.empty) .ask{padding:16px}
+html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
+#slots{margin-bottom:22px}
+/* first run: the big welcome comes first, no mood row */
+#hero.empty #pick{order:-1;padding:12px 0 26px;max-width:760px}
+#hero.empty .ask{display:none}
+.slot.tonight{outline:2px solid var(--acc);outline-offset:2px}
+.slot.tonight::after{content:attr(data-tn);position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--acc);color:var(--accInk);white-space:nowrap;pointer-events:none}
+html:not(.tabLib) #libSec,html:not(.tabLib) footer{display:none}
+html.tabLib #libSec{padding-top:64px}
+/* Choosing a game for a slot from the library, on top of the picker */
+#libPick{width:min(1240px,96vw);max-width:min(1240px,96vw);height:min(900px,92vh);padding:0}
+#libPick[open]{display:flex;flex-direction:column}
+.lpTop{display:flex;gap:14px;align-items:flex-start;padding:18px 22px 6px}
+.lpTop h3{margin:0 0 2px}
+.lpTop p{margin:0}
+.lpTop button{margin-inline-start:auto;flex:none}
+#lpBody{flex:1;overflow:auto;overscroll-behavior:contain}
+#libPick #libSec{display:block!important;padding:0}
+#libPick #libSec .hd,#libPick #newBar{display:none!important}
+#libPick #libSec .wrap{padding-top:6px}
 
 /* ---------- attention pulse, first-run, drag dock ---------- */
 .pulse{animation:pulse 1.2s ease-out 2}
@@ -365,6 +419,44 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:12px}
 .card.fp .ph{display:grid;place-items:center;padding:8px;font-size:12px;color:var(--mute);text-align:center}
 .card.fp img{position:relative;z-index:1}
 .card.fp b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#first.rich{width:min(1180px,96vw);max-width:min(1180px,96vw)}
+.firstl.rich{grid-template-columns:repeat(5,minmax(0,1fr));max-height:none;gap:14px}
+@media (max-width:760px){.firstl.rich{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:860px){.card.fp.rich .cvw{aspect-ratio:3/4}.card.fp.rich .cvw img{object-position:top}}
+.card.fp.rich{gap:5px}
+.card.fp.rich .cvw{position:relative;display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--panel2)}
+.card.fp.rich .cvw img,.card.fp.rich .cvw .ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;z-index:0}
+.card.fp.rich .cvw img{z-index:1}
+.card.fp.rich .cvw .vb{position:absolute;left:8px;top:8px;z-index:2}
+.card.fp.rich .cvw .ni{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;display:inline-flex;gap:4px;align-items:center}
+.card.fp.rich .cvw .ni svg{width:12px;height:12px;fill:currentColor}
+.card.fp.rich b{font-size:14.5px}
+.card.fp.rich .fw{color:var(--acc);font-size:12.5px;font-weight:600}
+.card.fp.rich .fx{font-size:12px;color:var(--mute);line-height:1.45}
+.card.fp.rich:hover .cvw,.card.fp.rich:focus-visible .cvw{box-shadow:0 0 0 2px var(--acc)}
+.card.fp.rich:hover img,.card.fp.rich:focus-visible img{box-shadow:none}
+#ana{width:min(980px,96vw);max-width:min(980px,96vw)}
+#ana h3{margin-bottom:4px}
+.anat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.anat div{padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.anat b{display:block;font:700 22px/1.2 var(--hfont),"Segoe UI",sans-serif}
+.anat span{font-size:12.5px;color:var(--mute)}
+.anatop{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px}
+.anatop li{display:flex;gap:10px;align-items:center;font-size:14px}
+.anatop li span{margin-inline-start:auto;color:var(--mute);font-size:13px}
+.fs-full{padding:14px 16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);font-size:14.5px;line-height:1.6;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.fs-full b{font-size:15.5px}
+.whor{display:flex;gap:8px;align-items:center}
+.whor .seg{flex:1}
+#nPl{width:auto;min-height:38px}
+.ctxc{display:flex;justify-content:flex-end;margin-top:-2px}
+.ctxc .linkb{font-size:13px;color:var(--mute)!important}
+.qhelp{display:inline-grid;place-items:center;width:20px;height:20px;min-height:0;padding:0;margin-inline-start:8px;border-radius:50%;font-size:12px;font-weight:800;line-height:1;vertical-align:1px;background:color-mix(in srgb,var(--ink) 12%,transparent);border:0;color:inherit;cursor:pointer}
+.qhelp:hover{background:var(--acc);color:var(--accInk)}
+.fnote{margin:0 0 12px;padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;background:color-mix(in srgb,#f5b942 12%,transparent);border:1px solid color-mix(in srgb,#f5b942 40%,transparent)}
+.fnote::before{content:"💡 "}
+.fpmore{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.fpmore span{color:var(--mute);font-size:13.5px}
 .ftip{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--acc);font-size:13.5px}
 .card.fp small{font-size:11.5px;color:var(--mute)}
 .card.fp:hover img,.card.fp:focus-visible img{box-shadow:0 0 0 2px var(--acc)}
@@ -494,6 +586,24 @@ html[data-skin=aero] #det .dh::after,html[data-skin=y2k] #det .dh::after,html[da
 #spin .sn{text-align:center;font-family:var(--hfont),sans-serif;font-size:22px;font-weight:700;min-height:1.3em}
 #spin .sv{text-align:center;min-height:24px;font-size:13px}
 #spin .row{justify-content:center}
+#spSndV{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
+/* Spin again while it spins: it shakes and glows harder each time (up to 5) */
+#spin{--lv:0}
+#spin.spinning{box-shadow:0 0 calc(var(--lv)*14px) calc(var(--lv)*3px) color-mix(in srgb,var(--acc) 70%,transparent)}
+#spin.spinning .reel{box-shadow:inset 0 0 calc(var(--lv)*10px) color-mix(in srgb,var(--acc) 45%,transparent)}
+#spin.spinning.shake .reel{animation:spShake calc(170ms - var(--lv)*18ms) linear infinite}
+#spin.spinning.shake{animation:spShake calc(260ms - var(--lv)*25ms) linear infinite;--sh:calc(var(--lv)*.6px)}
+#spin.spinning.shake .reel{--sh:calc(var(--lv)*1.1px)}
+@keyframes spShake{0%,100%{translate:0 0}25%{translate:calc(var(--sh)*-1) calc(var(--sh)*.6)}50%{translate:var(--sh) calc(var(--sh)*-.6)}75%{translate:calc(var(--sh)*-.5) var(--sh)}}
+#spin.lv5 .reel::before{content:"";position:absolute;left:50%;top:50%;width:1100px;height:1100px;margin:-550px 0 0 -550px;background:repeating-conic-gradient(color-mix(in srgb,#ffcf5a 38%,transparent) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);animation:spRays 4s linear infinite;pointer-events:none;z-index:0}
+#spin.lv5 .reel-strip{position:relative;z-index:1}
+#spin.lv5 .sn{color:#ffcf5a}
+@keyframes spRays{to{rotate:360deg}}
+#spin.burst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,#ffe39a 85%,transparent),transparent 65%);animation:spFlash 1.4s ease-out forwards;pointer-events:none}
+#spin.burst .rc.win{animation:spPop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes spFlash{0%{opacity:1}100%{opacity:0}}
+@keyframes spPop{0%{scale:.6}60%{scale:1.25}100%{scale:1}}
+@media (prefers-reduced-motion: reduce){#spin.spinning.shake,#spin.spinning.shake .reel,#spin.lv5 .reel::before,#spin.burst .rc.win{animation:none}}
 #themes{max-width:min(780px,94vw);width:100%}
 .stop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .stop h3{margin:0}.stop .seg{flex:0 1 auto;flex-wrap:wrap}.stop .seg button{flex:1 0 auto;padding:4px 12px}
@@ -706,8 +816,8 @@ html.pad #padHint.on{display:flex}
 #wLast{font-size:14px;padding:8px 12px;margin:0 0 12px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--ink) 5%,transparent);white-space:pre-wrap;overflow-wrap:anywhere}
 #wLast span{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 /* update card (bottom right) and Settings > About */
-#upd{position:fixed;right:22px;bottom:22px;z-index:19;width:min(360px,calc(100vw - 44px));background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r);padding:14px 14px 12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.45);color:var(--ink);display:flex;flex-direction:column;gap:10px}
-#upd[hidden]{display:none}
+#upd{width:min(440px,92vw);background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:var(--r);padding:14px 14px 12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.45);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+#upd:not([open]){display:none}
 #upd .ut{display:flex;flex-direction:column;gap:2px}
 #upd .ut b{font:700 16px/1.25 var(--hfont),"Segoe UI",sans-serif}
 #upd .ut .mute{font-size:13px}
@@ -829,13 +939,26 @@ html[data-skin=y2k] #toast{background:#ffffe1;color:#000;border:1px solid #000;b
 html[data-skin=y2k] #toast button{color:#0a5fd8}
 html[data-skin=y2k] footer{color:#fff}
 
-/* Glass: dark, frosted panels over soft colour blobs */
+/* Glass: like Apple's glass UI. Bright frosted panels with a light rim on the edges, pill buttons, and vivid colour behind to show through */
 html[data-skin=glass]{--page:
- radial-gradient(40vw 40vw at 10% 15%,rgba(122,162,255,.45),transparent 60%),
- radial-gradient(35vw 35vw at 90% 30%,rgba(255,122,182,.35),transparent 60%),
- radial-gradient(45vw 35vw at 55% 100%,rgba(80,230,200,.25),transparent 60%)}
-html[data-skin=glass] .slot,html[data-skin=glass] .panel,html[data-skin=glass] .row-item,html[data-skin=glass] .ask{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.12)}
-html[data-skin=glass] .pills button[aria-pressed=true]{background:rgba(255,255,255,.9)}
+ radial-gradient(44vw 44vw at 8% 10%,rgba(92,140,255,.8),transparent 62%),
+ radial-gradient(40vw 40vw at 94% 20%,rgba(255,92,170,.65),transparent 62%),
+ radial-gradient(42vw 38vw at 72% 98%,rgba(50,225,190,.55),transparent 62%),
+ radial-gradient(32vw 32vw at 30% 72%,rgba(165,105,255,.5),transparent 62%);
+ --blur:blur(34px) saturate(200%) brightness(1.08);--line:rgba(255,255,255,.2);--rs:999px;--btn:rgba(255,255,255,.12)}
+html[data-skin=glass] .slot,html[data-skin=glass] .panel,html[data-skin=glass] .row-item,html[data-skin=glass] .ask,html[data-skin=glass] .lib-top,html[data-skin=glass] .fs-full,html[data-skin=glass] .rmood{
+ background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 36%,rgba(255,255,255,.04) 64%,rgba(255,255,255,.11) 100%);
+ border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.45);border-left-color:rgba(255,255,255,.3);
+ -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 30px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.35)}
+html[data-skin=glass] dialog{background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 40%,rgba(255,255,255,.1)),rgba(14,18,34,.55);border:1px solid rgba(255,255,255,.22);border-top-color:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 40px 90px rgba(0,0,0,.5)}
+html[data-skin=glass] dialog::backdrop{background:rgba(8,10,24,.35);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+html[data-skin=glass] #rail{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(34px) saturate(200%);backdrop-filter:blur(34px) saturate(200%);border-right:1px solid rgba(255,255,255,.18)}
+html[data-skin=glass] button:not([class*="card"]):not(.linkb):not(.nav):not(.wcb):not(.topt):not(.rmood):not(.pn):not(.seg button){-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-color:rgba(255,255,255,.22);border-top-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.18)}
+html[data-skin=glass] button.pri,html[data-skin=glass] .seg button[aria-pressed=true],html[data-skin=glass] .vt2 button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff),color-mix(in srgb,var(--acc) 78%,transparent));color:#fff;border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 24px color-mix(in srgb,var(--acc) 45%,transparent)}
+html[data-skin=glass] .seg{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+html[data-skin=glass] .pills button[aria-pressed=true]{background:rgba(255,255,255,.88);color:#0b0d18;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(0,0,0,.25)}
+html[data-skin=glass] .eyebrow{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 
 /* Custom background: the image behind everything, frosted panels on top */
 html[data-skin=custom]{--page:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 92%,transparent)),var(--heroImg) center/cover no-repeat fixed}
@@ -909,9 +1032,8 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
 
 <nav id="rail" aria-label="Menu">
  <button type="button" class="nav" id="burger" aria-label="Expand menu" aria-expanded="false" title="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><span class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="pnMask"><rect width="64" height="64" fill="#fff"/><rect x="28" y="9" width="31" height="46" rx="7.5" stroke="#000" stroke-width="7"/></mask><linearGradient id="pnGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#pnMask)"><rect class="mb" x="9.5" y="9" width="31" height="46" rx="7.5" transform="rotate(-18 25 32)"/></g><rect class="mf" x="28" y="9" width="31" height="46" rx="7.5"/><rect class="mg" x="28" y="9" width="31" height="46" rx="7.5"/><path class="mt" d="M35 23l8.5 9-8.5 9M43.5 23l8.5 9-8.5 9"/></svg><span class="wm">Play <b>next</b></span></span></button>
- <button type="button" class="nav" data-go="hero" title="Right now"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4 1.8 4.2L18 12l-4.2 1.8L12 18l-1.8-4.2L6 12l4.2-1.8z"/></svg><span>Right now</span></button>
- <button type="button" class="nav" data-go="nowSec" title="Now playing"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v14h-5z"/></svg><span>Now playing</span></button>
- <button type="button" class="nav" data-go="weekSec" title="Your week"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg><span>Your week</span></button>
+ <button type="button" class="nav" data-go="hero" title="Now playing"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v14h-5z"/></svg><span>Now playing</span></button>
+ <button type="button" class="nav" id="anaBtn" title="Analysis"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg><span>Analysis</span></button>
  <button type="button" class="nav" id="railSpin" title="Spin"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg><span>Spin</span></button>
  <button type="button" class="nav" id="triBtn" title="Sort your backlog"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h10V5zm-5 2h2v10H2zm18 0h2v10h-2z"/></svg><span>Sort backlog</span><span class="rcnt" id="triCnt" title="Games waiting to be sorted"></span></button>
  <button type="button" class="nav accent" id="addBtn" title="Add games"><svg class="i" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span>Add games</span></button>
@@ -921,7 +1043,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <button type="button" class="nav small" data-go="libSec" data-f="couch" title="Couch co-op"><svg class="i" viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 19c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5zm12.6 0c0-1.9-.7-3.6-1.9-4.9.9-.4 2-.6 3.3-.6 3.3 0 6 2.5 6 5.5z"/></svg><span>Couch co-op</span></button>
  <button type="button" class="nav" data-go="libSec" data-f="done" title="Finished"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg><span>Finished</span></button>
  <button type="button" class="nav" data-go="libSec" data-f="dropped" title="Dropped"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 0 1 6.3 12.9L7.1 5.7A8 8 0 0 1 12 4zM5.7 7.1l11.2 11.2A8 8 0 0 1 5.7 7.1z"/></svg><span>Dropped</span></button>
- <div class="rgrow"></div>
+ <div class="rgrow"><button type="button" class="rmood" id="railMood"></button></div>
  <button type="button" class="nav" id="guideBtn" title="Guide &amp; FAQ"><svg class="i" viewBox="0 0 24 24"><path d="M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg><span>Guide &amp; FAQ</span></button>
  <button type="button" class="nav" id="themeBtn" title="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>
 </nav>
@@ -937,32 +1059,23 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
 
 <section id="hero">
  <div class="wrap">
+  <div class="hd hdrow"><div><h2 data-rn>Now playing</h2><p>One game per slot. A new one gets in when this one is finished, shelved or dropped.</p></div><button type="button" class="sm ghost" id="catBtn" title="Add or change your own categories"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v6h-5zm1 8h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg>Categories</button></div>
   <div id="pick" aria-live="polite"></div>
   <div class="ask" data-title="Right now">
    <div id="whoRow"><div class="lbl">Who's playing?</div>
-    <div class="seg" id="who"><button type="button" data-v="solo">Just me</button><button type="button" data-v="duo">The two of us</button></div></div>
-   <div class="solo"><div class="lbl">How much time do you have?</div>
+    <div class="whor"><div class="seg" id="who"><button type="button" data-v="solo">Solo</button><button type="button" data-v="duo">Co-op</button></div><select id="nPl" aria-label="How many players" hidden><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select></div></div>
+   <div class="solo"><div class="lbl">Time</div>
     <div class="seg" id="time"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hour</button><button type="button" data-v="120">2+ hours</button></div></div>
-   <div class="solo"><div class="lbl">How much energy?</div>
+   <div class="solo"><div class="lbl">Energy</div>
     <div class="seg" id="energy"><button type="button" data-v="low">Wiped out</button><button type="button" data-v="ok">Okay</button><button type="button" data-v="high">Locked in</button></div></div>
+   <div class="ctxc"><button type="button" class="linkb" id="ctxClear">Clear</button></div>
   </div>
+  <div id="slots"></div>
   <div id="fitStrip" hidden></div>
  </div>
 </section>
 
-<section class="blk" id="nowSec">
- <div class="wrap">
-  <div class="hd hdrow"><div><h2 data-rn>Now playing</h2><p>One game per slot. A new one gets in when this one is finished, shelved or dropped.</p></div><button type="button" class="sm ghost" id="catBtn" title="Add or change your own categories"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v14H3zm6.5 0h5v14h-5zM16 5h5v6h-5zm1 8h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg>Categories</button></div>
-  <div id="slots"></div>
- </div>
-</section>
 
-<section class="blk" id="weekSec" hidden>
- <div class="wrap">
-  <div class="hd"><h2 data-rn>Your week</h2><p id="weekSub">Where your playtime went over the last 7 days, read from Steam.</p></div>
-  <div id="week"></div>
- </div>
-</section>
 
 <section class="blk" id="libSec">
  <div class="wrap">
@@ -1000,8 +1113,9 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <div id="infoList" role="list"></div>
  <div class="row"><button type="button" class="ghost" id="infoNone">Remove info</button><button type="button" class="ghost" id="infoClose" style="margin-inline-start:auto">Close</button></div>
 </dialog>
-<dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><div class="reel" id="spReel" aria-hidden="true"><div class="reel-strip" id="spStrip"></div><i class="reel-mark"></i></div><div class="sn" id="spName" aria-live="polite"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button><button type="button" class="ghost sm icon" id="spSnd" aria-pressed="true"></button></div></dialog>
-<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><div id="firstList" class="firstl"></div><p id="firstTip" class="ftip" hidden></p><div class="row"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
+<dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><div class="reel" id="spReel" aria-hidden="true"><div class="reel-strip" id="spStrip"></div><i class="reel-mark"></i></div><div class="sn" id="spName" aria-live="polite"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button><button type="button" class="ghost sm icon" id="spSnd" aria-pressed="true"></button><select id="spSndV" aria-label="Spin sound"><option value="classic">Classic</option><option value="wood">Wooden</option><option value="arcade">Arcade</option><option value="chime">Chimes</option></select></div></dialog>
+<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><div id="firstList" class="firstl"></div><div id="firstMore" class="fpmore" hidden><span>Don't like these suggestions?</span><button type="button" class="pri" data-fpspin><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Let it spin</button><button type="button" data-fplib>Choose from the library</button></div><p id="firstNote" class="fnote" hidden>Five on purpose, to save you from choice fatigue. Pick one, give it an evening, and then decide if it's your thing. It's easy to spend more time hunting for the perfect game than playing one!</p><p id="firstTip" class="ftip" hidden></p><div class="row"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
+<dialog id="libPick" aria-label="Choose from the library" data-title="Library"><div class="lpTop"><div><h3 id="lpH">Choose a game</h3><p class="mute">Click a game to put it in the slot. Take one that catches your eye: you can always swap it later.</p></div><button type="button" id="lpClose">Back</button></div><div id="lpBody"></div></dialog>
 <dialog id="tour" aria-label="How Play next works" data-title="How it works"><div id="tourBody"></div><div class="tour-dots" id="tourDots" aria-hidden="true"></div><div class="row"><button type="button" class="ghost" id="tourSkip">Skip</button><button type="button" id="tourBack" style="margin-inline-start:auto">Back</button><button type="button" class="pri" id="tourNext">Next</button></div></dialog>
 <dialog id="themes" aria-label="Settings" data-title="Settings">
  <div class="stop"><h3>Settings</h3><div class="seg" id="sTabs" role="group" aria-label="Section"><button type="button" data-tab="look" aria-pressed="true">Appearance</button><button type="button" data-tab="guide" aria-pressed="false">Guide &amp; FAQ</button><button type="button" data-tab="data" aria-pressed="false">Your data</button><button type="button" data-tab="about" aria-pressed="false">About</button></div></div>
@@ -1032,6 +1146,11 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <div class="row" style="justify-content:flex-end"><button type="button" id="tClose">Done</button></div>
 </dialog>
 <div id="ctxMenu" class="mm ctxm" role="menu" hidden></div>
+<dialog id="ana" aria-label="Analysis" data-title="Analysis"><h3>Analysis</h3>
+ <h4 class="gh">Your week</h4><p class="mute" id="weekSub">Where your playtime went over the last 7 days, read from Steam.</p><div id="week"></div>
+ <h4 class="gh">All time</h4><div id="anaAll"></div>
+ <div class="row" style="justify-content:flex-end"><button type="button" id="anaClose">Done</button></div>
+</dialog>
 <dialog id="tri" aria-label="Sort your backlog" data-title="Sort your backlog">
  <div class="tri-hd"><h3>Sort your backlog</h3><span class="mute" id="triN"></span></div>
  <div class="seg tri-piles" id="triPiles" role="group" aria-label="Which pile to sort"></div>
@@ -1090,7 +1209,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
    <button type="submit">Add to library</button>
   </form>
  </div>
- <div class="row"><button type="button" class="ghost" id="addClose">Done</button></div>
+ <div class="row" style="justify-content:flex-end"><button type="button" id="addClose">Done</button></div>
 </dialog>
 <!-- Tag suggestions for the library search. Lives here, on top of the page, so nothing in the library can cover it. -->
 <div id="qSug" role="listbox" aria-label="Matching tags" hidden></div>
@@ -1099,7 +1218,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
 <div id="dock" aria-hidden="true" hidden><div class="dk-box"><div class="dk-t" id="dockT">Drop it on a slot to play it next</div><p class="dk-s">Let go over a slot to play it next, or over Finished if you already beat it. Press Esc to cancel.</p><div class="dk-row" id="dockRow"></div></div></div>
 <div id="triTip" role="dialog" aria-labelledby="triTipT" hidden><b id="triTipT">Need help narrowing it down?</b><p>Try sorting through your games first: a quick yes or no on the ones you haven't really played, one pile at a time. Fewer, better choices make the pick easier.</p><div class="row"><button type="button" class="sm pri" id="triTipGo">Sort my backlog</button><button type="button" class="sm ghost" id="triTipNo">Not now</button></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Undo</button></div>
-<aside id="upd" hidden aria-live="polite"><div class="ut"><b id="uTitle"></b><span class="mute" id="uSub"></span></div><div class="ub"><a href="#" id="uNotes" target="_blank" rel="noopener">What's new</a><button type="button" class="ghost" id="uLater">Later</button><button type="button" class="pri" id="uGo">Update</button></div><div class="ubar" hidden><i id="uBar"></i></div></aside>
+<dialog id="upd" aria-label="Update available" data-title="Update"><div class="ut"><b id="uTitle"></b><span class="mute" id="uSub"></span></div><div class="ub"><a href="#" id="uNotes" target="_blank" rel="noopener">What's new</a><button type="button" class="ghost" id="uLater">Later</button><button type="button" class="pri" id="uGo">Update</button></div><div class="ubar" hidden><i id="uBar"></i></div></dialog>
 
 <script src="app.js"></script>
 </body>

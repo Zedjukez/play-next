@@ -9,14 +9,16 @@ Instead of scrolling through hundreds of games, you keep four "now playing" slot
 - **Burst**: a quick run (roguelikes, arcade games)
 - **Duo**: a game for the two of you on the couch
 
-Tell it how much time and energy you have and it picks one for right now. Not feeling it? **Another one** shows the next.
+Your four games are the front page. Tell it who's playing and how much time and energy you have, and it marks one as tonight's pick. Not feeling it? **Another one** shows the next.
 
 ## Features
 
 - **Your own categories**: add up to four next to the built-in slots (like Horror or Cozy) with a name, colour, the Steam tags it looks for and when it should be picked. Built-in ones can be renamed or removed
-- **Fill an open slot**: click an empty slot for its 5 best picks right now, a shortcut to sort that pile of your backlog, or browse them all
+- **Fill an open slot**: click an empty slot for its 5 best picks right now, with covers, review scores, playtime and achievements. Don't like them? Spin, or choose from the library, which opens on top filtered to that slot
+- **Home and Library**: Home is just your slots, tonight's pick and how you're feeling; the library has its own tab, so choosing never takes over
+- **Who's playing**: Solo, or Co-op with 2, 3 or 4 players. With 3 or more it looks for party games
 - **Right-click a game** for Play, Put in a slot, Details, Rename, Mark finished, Drop and more. Or drag a game onto a slot. Games in a slot stay visible in the library, marked Playing now
-- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. After the one-time full-library import, games that aren't on it (free weekends, refunds from your play history) are marked "Not sure you own it" and never suggested
+- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. After the one-time full-library import, games that aren't on it (free weekends, refunds from your play history) are marked "Not sure you own it" and never suggested. If Steam says "No licenses" when you install a game, one click marks it as not yours
 - **Ratings**: Steam reviews and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you
 - **Epic Games**: finds games installed with the Epic Games Launcher and starts them through it (games you haven't installed need an Epic sign-in, so they can't be found)
@@ -28,11 +30,12 @@ Tell it how much time and energy you have and it picks one for right now. Not fe
 - **Fits now**: your time, energy and who's playing also rank your whole library, with a scrollable row of the best fits under the pick and a library filter for everything that fits
 - **Diary**: write a line after you play and it goes in the game's diary, with the date and how long you played. Come back after a break and you get a "Previously on" recap
 - **Progress**: set how long a game takes to beat (or fetch it from HowLongToBeat with one click), or add milestones like chapters, and the slot card shows how far along you are and what's next
-- **Your week**: where your playtime went over the last seven days, by slot type and by game, compared with the week before
+- **Analysis**: your week (where your playtime went over the last seven days, by slot type and by game) and all-time numbers: hours played, games never played, finished, 100% achievements and your most played
 - **Sort backlog**: go through games you never really played, one at a time and one pile at a time (Long-haul, Variety, Burst...): want to play, someday, not for me, or already finished. Works with the keyboard, and every choice can be undone
 - **Controller**: move around and pick with a gamepad
 - **Backups**: a daily copy of your list, plus export and import for moving to a new PC
-- **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, Kawaii, or your own background
+- **Spin**: a reel of covers with a choice of sounds. Press Spin again while it spins and it builds up, up to a locked-in fifth spin with a big reveal
+- **Themes**: Night, Glass (frosted, Apple-style glass), Aero, Y2K Desktop, Phantom, Arcade, Kawaii, or your own background
 - **Try it as a new user**: Settings > Your data opens a separate, empty trial window with the first-run screens, without touching your list
 - **Updates**: Settings > About shows your version and when it was built. The app checks every few hours, and when a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
 - Mouse back and forward buttons, undo for every change, and a built-in Guide & FAQ
