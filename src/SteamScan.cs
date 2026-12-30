@@ -25,9 +25,9 @@ class SteamGame
     public Achievements.Summary Ach { get; set; }   // null = no achievements
     public int Min2w { get; set; }      // minutes in the last two weeks, as Steam last noted it (0 = none)
     public string Family { get; set; }  // shared by this family member (from "From your Steam Family"), null = yours
-    // Only seen in Steam's playtime history: not installed, not in a collection, not shared by family, and not in your
-    // full-library import (or there is none). Free weekends, refunds and games someone once shared with you end up there,
-    // and Steam can't install those, so Play next never suggests them.
+    // Not in your full-library import, and not installed, in a collection or shared by family: Steam's playtime history
+    // also lists free weekends and refunds, which Steam can't install, so Play next never suggests them. Only set when
+    // there is an import to check against: nothing on this PC says what you own, so without one every game counts as yours.
     public bool Unsure { get; set; }
 }
 
@@ -193,7 +193,7 @@ static class SteamScan
                     Tags = si?.Tags ?? new(), Img = si?.Img, Hero = si?.Hero, Desc = si?.Desc,
                     Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false,
                     Family = famOf.TryGetValue(id, out var fm) ? fm.who : null,
-                    Unsure = !installed.ContainsKey(id) && !inColl.Contains(id) && !famOf.ContainsKey(id) && mineAll?.Contains(id) != true
+                    Unsure = mineAll != null && !mineAll.Contains(id) && !installed.ContainsKey(id) && !inColl.Contains(id) && !famOf.ContainsKey(id)
                 });
             }
             // 5. Achievement progress, from Steam's stats files

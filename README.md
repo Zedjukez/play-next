@@ -16,7 +16,7 @@ Tell it how much time and energy you have and it picks one for right now. Not fe
 - **Your own categories**: add up to four next to the built-in slots (like Horror or Cozy) with a name, colour, the Steam tags it looks for and when it should be picked. Built-in ones can be renamed or removed
 - **Fill an open slot**: click an empty slot for its 5 best picks right now, a shortcut to sort that pile of your backlog, or browse them all
 - **Right-click a game** for Play, Put in a slot, Details, Rename, Mark finished, Drop and more. Or drag a game onto a slot. Games in a slot stay visible in the library, marked Playing now
-- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. Games Steam only knows from your play history (free weekends, refunds) are marked "Not sure you own it" and never suggested
+- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. After the one-time full-library import, games that aren't on it (free weekends, refunds from your play history) are marked "Not sure you own it" and never suggested
 - **Ratings**: Steam reviews and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you
 - **Epic Games**: finds games installed with the Epic Games Launcher and starts them through it (games you haven't installed need an Epic sign-in, so they can't be found)
