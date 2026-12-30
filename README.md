@@ -9,26 +9,31 @@ Instead of scrolling through hundreds of games, you keep four "now playing" slot
 - **Burst**: a quick run (roguelikes, arcade games)
 - **Duo**: a game for the two of you on the couch
 
-Tell it how much time and energy you have and it picks one for right now.
+Tell it how much time and energy you have and it picks one for right now. Not feeling it? **Another one** shows the next.
 
 ## Features
 
+- **Your own categories**: add up to four next to the built-in slots (like Horror or Cozy) with a name, colour, the Steam tags it looks for and when it should be picked. Built-in ones can be renamed or removed
+- **Fill an open slot**: click an empty slot for its 5 best picks right now, a shortcut to sort that pile of your backlog, or browse them all
+- **Right-click a game** for Play, Put in a slot, Details, Mark finished, Drop and more. Or drag a game onto a slot
 - **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags
 - **Ratings**: Steam reviews and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you
 - **Non-Steam games**: add emulators and other launchers from your desktop shortcuts. Play starts them, and covers, descriptions and review scores are looked up on the Steam store or Wikipedia
-- **Library**: grid or list, filters for slot type, Steam or other games, and installed or not, plus search, sorting and Spin
+- **Library**: grid or list, filters for slot type, Steam or other games, and installed or not, plus search, sorting and Spin. Finished and dropped games each have their own list
+- **Steam Family**: optionally bring in the games a family member shares with you, from their public profile, with your own Steam Web API key (used once, never saved)
 - **Tag filters**: type part of a tag in the search and pick it to make a chip; add more chips to narrow it down
 - **Achievements**: your Steam achievement progress, read from Steam on your PC (no key needed): completion bars on every cover, the easiest ones left, recent unlocks, and a "going for" star that shows on the slot card
 - **Fits now**: your time, energy and who's playing also rank your whole library, with a scrollable row of the best fits under the pick and a library filter for everything that fits
 - **Diary**: write a line after you play and it goes in the game's diary, with the date and how long you played. Come back after a break and you get a "Previously on" recap
-- **Progress**: set how long a game takes to beat, or add milestones like chapters, and the slot card shows how far along you are and what's next
+- **Progress**: set how long a game takes to beat (or fetch it from HowLongToBeat with one click), or add milestones like chapters, and the slot card shows how far along you are and what's next
 - **Your week**: where your playtime went over the last seven days, by slot type and by game, compared with the week before
-- **Sort backlog**: go through games you never really played, one at a time: keep, someday or drop
+- **Sort backlog**: go through games you never really played, one at a time and one pile at a time (Long-haul, Variety, Burst...): want to play, someday, not for me, or already finished. Works with the keyboard, and every choice can be undone
 - **Controller**: move around and pick with a gamepad
 - **Backups**: a daily copy of your list, plus export and import for moving to a new PC
 - **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, Kawaii, or your own background
-- **Updates**: when a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
+- **Try it as a new user**: Settings > Your data opens a separate, empty trial window with the first-run screens, without touching your list
+- **Updates**: Settings > About shows your version and when it was built. When a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
 - Mouse back and forward buttons, undo for every change, and a built-in Guide & FAQ
 
 ## Download
@@ -41,7 +46,9 @@ Needs Windows 10 or 11 (64-bit). It uses the Microsoft Edge WebView2 Runtime, wh
 
 ## Privacy
 
-Your game list, diary and backups stay on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" import uses your own Steam Web API key for one request and never saves it.
+Your game list, diary and backups stay on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" and Steam Family imports use your own Steam Web API key only for those requests and never save it; no Steam sign-in, cookie or login token is ever used. Fetching a time to beat sends only the game's name to HowLongToBeat, and only when you click Fetch.
+
+The interface runs under a strict content security policy: it runs only its own script, can't send data anywhere by itself (it only loads cover images and its fonts from Google Fonts), and links only open Steam, HowLongToBeat, Wikipedia and GitHub in your browser.
 
 ## Build it yourself
 
@@ -51,4 +58,4 @@ Needs the .NET 8 SDK.
 dotnet publish src/PlayNext.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/build
 ```
 
-The app is C# (WinForms) with the interface in `src/web/index.html`, shown through WebView2.
+The app is C# (WinForms) with the interface in `src/web/index.html` and `src/web/app.js`, shown through WebView2.

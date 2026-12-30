@@ -36,6 +36,24 @@ static class Updater
         && Path.GetFileName(exe).Equals("PlayNext.exe", StringComparison.OrdinalIgnoreCase)
         && !File.Exists(Path.Combine(Path.GetDirectoryName(exe), "PlayNext.dll"));
 
+    // When this copy was built: the newest of the app file and its page files (a page-only fix leaves the dll alone). Shown in Settings, About.
+    public static long Built
+    {
+        get
+        {
+            try
+            {
+                var f = typeof(Updater).Assembly.Location is { Length: > 0 } l ? l : Environment.ProcessPath;
+                var t = File.GetLastWriteTimeUtc(f);
+                var web = Path.Combine(AppContext.BaseDirectory, "web");
+                if (Directory.Exists(web))
+                    foreach (var w in Directory.EnumerateFiles(web)) { var x = File.GetLastWriteTimeUtc(w); if (x > t) t = x; }
+                return new DateTimeOffset(t).ToUnixTimeMilliseconds();
+            }
+            catch { return 0; }
+        }
+    }
+
     static Version Norm(Version v) => new(v.Major, Math.Max(v.Minor, 0), Math.Max(v.Build, 0));
     static bool TryVersion(string tag, out Version v)
     {

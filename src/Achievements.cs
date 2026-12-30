@@ -36,7 +36,8 @@ static class Achievements
 
     static readonly object Lock = new();
     static readonly Dictionary<string, (DateTime t, Schema s)> Schemas = new();
-    static readonly Dictionary<string, (DateTime ts, DateTime tu, Summary sum)> Sums = new();
+    // Kept per game until Steam's files change, or the year does (Year counts this year's unlocks).
+    static readonly Dictionary<string, (DateTime ts, DateTime tu, int y, Summary sum)> Sums = new();
 
     static string StatsDir => Path.Combine(SteamScan.SteamPath(), "appcache", "stats");
     static string Account()
@@ -61,7 +62,7 @@ static class Achievements
                 if (!File.Exists(sf)) continue;
                 var uf = acct == null ? null : Path.Combine(dir, $"UserGameStats_{acct}_{app}.bin");
                 DateTime ts = File.GetLastWriteTimeUtc(sf), tu = uf != null && File.Exists(uf) ? File.GetLastWriteTimeUtc(uf) : DateTime.MinValue;
-                lock (Lock) if (Sums.TryGetValue(app, out var c) && c.ts == ts && c.tu == tu) { if (c.sum != null) res[app] = c.sum; continue; }
+                lock (Lock) if (Sums.TryGetValue(app, out var c) && c.ts == ts && c.tu == tu && c.y == year) { if (c.sum != null) res[app] = c.sum; continue; }
                 var schema = LoadSchema(app, sf, ts);
                 Summary sum = null;
                 if (schema.List.Count > 0)
@@ -77,7 +78,7 @@ static class Achievements
                             if (at > 0 && DateTimeOffset.FromUnixTimeMilliseconds(at).LocalDateTime.Year == year) sum.Year++;
                         }
                 }
-                lock (Lock) Sums[app] = (ts, tu, sum);
+                lock (Lock) Sums[app] = (ts, tu, year, sum);
                 if (sum != null) res[app] = sum;
             }
             catch { }

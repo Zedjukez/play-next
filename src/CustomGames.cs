@@ -48,6 +48,9 @@ static class CustomGames
         }
         catch { return "Couldn't read your game list."; }
         if (string.IsNullOrWhiteSpace(path)) return "This game has no program or shortcut to start yet. Open it and choose one.";
+        // Only files on this PC's own drives: never a network share (\\server\...), which an imported list could point at.
+        if (path.StartsWith(@"\\") || path.StartsWith("//") || !System.IO.Path.IsPathFullyQualified(path) || new DriveInfo(System.IO.Path.GetPathRoot(path)).DriveType == DriveType.Network)
+            return "Play next only starts programs on this PC's own drives. Open the game and choose its shortcut again.";
         if (!File.Exists(path)) return $"Couldn't find {System.IO.Path.GetFileName(path)} anymore. Open the game and choose its shortcut again.";
         try
         {

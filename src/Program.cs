@@ -34,16 +34,30 @@ static class Program
             File.WriteAllText(Path.Combine(MainForm.Root, "ach.json"), JsonSerializer.Serialize(new { firstMs = ms1, cachedMs = sw.ElapsedMilliseconds, sums }, new JsonSerializerOptions { WriteIndented = true }));
             return;
         }
+        // "Try it as a new user": a separate, empty Play next in Root\trial, wiped each time it starts.
+        // Your real list, settings and backups are never opened. Steam is still read, so the first-run screens show your own games.
+        MainForm.Trial = args.Contains("--trial");
         // After an update: wait for the old version to close, then tidy up its leftover exe.
-        Updater.AfterStart(args);
-        using var mx = new Mutex(true, "PlayNext.SingleInstance", out bool first);
+        if (!MainForm.Trial) Updater.AfterStart(args);
+        using var mx = new Mutex(true, MainForm.Trial ? "PlayNext.Trial" : "PlayNext.SingleInstance", out bool first);
         if (!first && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PLAYNEXT_TEST")))
         {
             // Already running: bring the existing window to the front instead.
             var me = Process.GetCurrentProcess();
-            foreach (var p in Process.GetProcessesByName(me.ProcessName))
+            if (!MainForm.Trial) foreach (var p in Process.GetProcessesByName(me.ProcessName))
                 if (p.Id != me.Id && p.MainWindowHandle != IntPtr.Zero) { ShowWindow(p.MainWindowHandle, 9); SetForegroundWindow(p.MainWindowHandle); }
             return;
+        }
+        // Wiped only after the check above, so a second trial never deletes the files of one that is open.
+        if (MainForm.Trial)
+        {
+            var real = MainForm.BaseRoot;
+            var trial = Path.Combine(real, "trial");
+            try { if (Directory.Exists(trial)) Directory.Delete(trial, true); } catch { }
+            Directory.CreateDirectory(trial);
+            // Steam store details and tags are a shared cache, not your data: copying them saves re-downloading everything.
+            foreach (var f in new[] { "store.json", "tags.json" })
+                try { if (File.Exists(Path.Combine(real, f))) File.Copy(Path.Combine(real, f), Path.Combine(trial, f), true); } catch { }
         }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
@@ -55,8 +69,11 @@ static class Program
 class MainForm : Form
 {
     // PLAYNEXT_ROOT points test runs at a copy of the data, so they never touch the real list.
-    public static readonly string Root = Environment.GetEnvironmentVariable("PLAYNEXT_ROOT") is { Length: > 0 } r ? r
+    public static readonly string BaseRoot = Environment.GetEnvironmentVariable("PLAYNEXT_ROOT") is { Length: > 0 } r ? r
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PlayNext");
+    // A trial run (--trial) keeps everything in BaseRoot\trial instead.
+    public static bool Trial;
+    public static string Root => Trial ? Path.Combine(BaseRoot, "trial") : BaseRoot;
     static string DataFile => Path.Combine(Root, "games.json");
     static string WindowFile => Path.Combine(Root, "window.json");
     static string SettingsFile => Path.Combine(Root, "settings.json");
@@ -131,7 +148,7 @@ class MainForm : Form
 
     public MainForm()
     {
-        Text = "Play next";
+        Text = Trial ? "Play next (trial)" : "Play next";
         Width = 1200; Height = 860; MinimumSize = new Size(420, 500);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(14, 16, 22);
@@ -156,14 +173,14 @@ class MainForm : Form
                 Close();
             }
         };
-        FormClosing += (_, _) => { if (!TestRun) SaveBounds(); };
+        FormClosing += (_, _) => { if (!TestRun && !Trial) SaveBounds(); };
     }
 
     void RestoreBounds_()
     {
         try
         {
-            if (!File.Exists(WindowFile)) return;
+            if (Trial || !File.Exists(WindowFile)) return;
             var b = JsonNode.Parse(File.ReadAllText(WindowFile));
             var r = new Rectangle((int)b["x"], (int)b["y"], (int)b["w"], (int)b["h"]);
             if (Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r)))
@@ -209,18 +226,32 @@ class MainForm : Form
         c.Settings.IsStatusBarEnabled = false;
         c.Settings.AreDevToolsEnabled = false;
         c.Settings.IsZoomControlEnabled = true;
+        // Nothing typed in the page is remembered by the browser part (API keys included).
+        c.Settings.IsPasswordAutosaveEnabled = false;
+        c.Settings.IsGeneralAutofillEnabled = false;
         // Lets the page mark its title bar with CSS app-region: drag (native move, snap, double-click).
         try { c.Settings.IsNonClientRegionSupportEnabled = true; } catch { }
         c.WebMessageReceived += OnMessage;
-        c.NewWindowRequested += (_, a) => { a.Handled = true; Open(a.Uri); };
+        c.NewWindowRequested += (_, a) => { a.Handled = true; OpenLink(a.Uri); };
+        // No frames: the page never uses them, so none can load.
+        c.FrameNavigationStarting += (_, a) => a.Cancel = true;
         c.NavigationStarting += (_, a) =>
         {
-            if (!a.Uri.StartsWith("https://playnext.test/")) { a.Cancel = true; Open(a.Uri); }
+            if (!a.Uri.StartsWith("https://playnext.test/")) { a.Cancel = true; OpenLink(a.Uri); }
         };
         // Testing aid: a script given in PLAYNEXT_TEST runs once the page has loaded.
         var test = Environment.GetEnvironmentVariable("PLAYNEXT_TEST");
         if (!string.IsNullOrEmpty(test)) c.NavigationCompleted += async (_, _) => { await Task.Delay(4000); await c.ExecuteScriptAsync(test); };
         c.Navigate("https://playnext.test/index.html");
+    }
+
+    // Links clicked in the page open in your browser, but only to the sites the app itself links to.
+    static readonly string[] LinkHosts = { "steampowered.com", "steamcommunity.com", "howlongtobeat.com", "wikipedia.org", "github.com" };
+    static void OpenLink(string uri)
+    {
+        if (Uri.TryCreate(uri, UriKind.Absolute, out var u) && u.Scheme == "https"
+            && LinkHosts.Any(h => u.Host.Equals(h, StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase)))
+            Open(u.AbsoluteUri);
     }
 
     static void Open(string uri)
@@ -233,6 +264,8 @@ class MainForm : Form
 
     async void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        // Only the app's own page may ask for anything.
+        if (!e.Source.StartsWith("https://playnext.test/")) return;
         JsonNode m;
         try { m = JsonNode.Parse(e.WebMessageAsJson); } catch { return; }
         string type = (string)m?["type"];
@@ -247,7 +280,7 @@ class MainForm : Form
                     try { games = JsonNode.Parse(text); } catch { games = new JsonArray(); }
                     JsonNode settings = null;
                     try { if (File.Exists(SettingsFile)) settings = JsonNode.Parse(File.ReadAllText(SettingsFile)); } catch { }
-                    Reply(new { type = "loaded", games, settings, dataFile = DataFile, app = new { version = Updater.Text(Updater.Current), canUpdate = Updater.CanUpdate } });
+                    Reply(new { type = "loaded", games, settings, dataFile = DataFile, trial = Trial, app = new { version = Updater.Text(Updater.Current), canUpdate = Updater.CanUpdate && !Trial, dev = !Updater.CanUpdate, built = Updater.Built } });
                     break;
                 case "ach":
                 {
@@ -398,6 +431,34 @@ class MainForm : Form
                         case "state": Reply(new { type = "win", max = WindowState == FormWindowState.Maximized }); break;
                     }
                     break;
+                case "trial":
+                    // Opens a second, empty Play next for trying the first-run screens.
+                    if (!Trial && Environment.ProcessPath is { } self)
+                        try { Process.Start(new ProcessStartInfo(self, "--trial") { UseShellExecute = false }); } catch { }
+                    break;
+                case "familyImport":
+                {
+                    // The key goes straight to Steam for these requests and is not stored anywhere.
+                    var (fname, fcount, ferr) = await FamilyImport.Run((string)m["key"], (string)m["who"]);
+                    m = null;
+                    Reply(new { type = "family", ok = ferr == null, name = fname, count = fcount, error = ferr });
+                    break;
+                }
+                case "familyRemove":
+                {
+                    var sid = (string)m["steamid"];
+                    if (!string.IsNullOrEmpty(sid) && sid.All(char.IsDigit)) FamilyImport.Remove(sid);
+                    Reply(new { type = "family", ok = true, removed = true });
+                    break;
+                }
+                case "hltb":
+                {
+                    // Only the game's name is sent, to HowLongToBeat, and only when you click Fetch.
+                    var gid = (string)m["id"];
+                    var (hits, herr) = await Hltb.Search((string)m["name"]);
+                    Reply(new { type = "hltb", id = gid, hits, error = herr });
+                    break;
+                }
                 case "ownedImport":
                 {
                     // The key goes straight to Steam for this one request and is not stored anywhere.
@@ -472,14 +533,14 @@ class MainForm : Form
                 case "scan":
                     var r = await Task.Run(SteamScan.Run);
                     var play = r.Ok ? await Task.Run(() => PlayLog.Update(Root, r.Games)) : null;
-                    Reply(new { type = "steam", silent = (bool?)m["silent"] == true, r.Ok, r.Error, r.Games, r.Collections, r.Pending, r.McPending, r.Owned, r.OwnedAt, play });
+                    Reply(new { type = "steam", silent = (bool?)m["silent"] == true, r.Ok, r.Error, r.Games, r.Collections, r.Pending, r.McPending, r.Owned, r.OwnedAt, r.Family, play });
                     if (r.Missing.Count > 0 && !resolving)
                     {
                         resolving = true;
                         _ = Task.Run(() => StoreCache.Resolve(r.Missing, async () =>
                         {
                             var u = await Task.Run(SteamScan.Run);
-                            if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Reply(new { type = "steam", silent = true, update = true, u.Ok, u.Error, u.Games, u.Collections, u.Pending, u.McPending, u.Owned, u.OwnedAt }));
+                            if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Reply(new { type = "steam", silent = true, update = true, u.Ok, u.Error, u.Games, u.Collections, u.Pending, u.McPending, u.Owned, u.OwnedAt, u.Family }));
                         })).ContinueWith(_ => resolving = false);
                     }
                     break;

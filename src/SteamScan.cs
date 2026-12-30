@@ -24,6 +24,7 @@ class SteamGame
     public bool Rpt { get; set; }
     public Achievements.Summary Ach { get; set; }   // null = no achievements
     public int Min2w { get; set; }      // minutes in the last two weeks, as Steam last noted it (0 = none)
+    public string Family { get; set; }  // shared by this family member (from "From your Steam Family"), null = yours
 }
 
 class SteamCollection
@@ -43,6 +44,7 @@ class ScanResult
     public int McPending { get; set; }     // games still waiting for a Metacritic check
     public int Owned { get; set; }         // games in the last full-library import (0 = never imported)
     public long OwnedAt { get; set; }      // when that import ran, unix ms
+    public List<FamilyInfo> Family { get; set; } = new(); // family members whose games were added
 }
 
 static class SteamScan
@@ -58,9 +60,7 @@ static class SteamScan
         var res = new ScanResult();
         try
         {
-            string steam = (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string)?.Replace('/', '\\');
-            if (string.IsNullOrEmpty(steam) || !Directory.Exists(steam))
-                steam = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam");
+            var steam = SteamPath();
             if (!Directory.Exists(steam)) { res.Error = "Couldn't find Steam on this PC."; return res; }
 
             // 1. Installed games from every library folder
@@ -144,8 +144,24 @@ static class SteamScan
                 }
             }
 
+            // 3b. Games family members own, from "From your Steam Family" (family.json). A game counts as shared
+            // when it isn't one of yours: not in your own full-library import, or (without one) not installed or played here.
+            var fam = FamilyImport.Load();
+            var famOf = new Dictionary<string, (string who, string name)>();
+            if (fam != null)
+            {
+                var mine = owned != null ? new HashSet<string>(owned.Games.Select(o => o.Appid)) : null;
+                foreach (var mem in fam.Members)
+                {
+                    res.Family.Add(new FamilyInfo { SteamId = mem.SteamId, Name = mem.Name, Count = mem.Games.Count, At = mem.Fetched });
+                    foreach (var g in mem.Games)
+                        if (!famOf.ContainsKey(g.Appid) && (mine != null ? !mine.Contains(g.Appid) : !installed.ContainsKey(g.Appid) && !played.ContainsKey(g.Appid)))
+                            famOf[g.Appid] = (mem.Name, g.Name);
+                }
+            }
+
             // 4. Names and types from Steam's app cache
-            var wanted = new HashSet<string>(installed.Keys.Concat(played.Keys).Concat(res.Collections.SelectMany(c => c.Apps)).Concat(owned?.Games.Select(o => o.Appid) ?? Enumerable.Empty<string>()));
+            var wanted = new HashSet<string>(installed.Keys.Concat(played.Keys).Concat(res.Collections.SelectMany(c => c.Apps)).Concat(owned?.Games.Select(o => o.Appid) ?? Enumerable.Empty<string>()).Concat(famOf.Keys));
             var info = AppInfo.Read(Path.Combine(steam, "appcache", "appinfo.vdf"), wanted);
             var store = StoreCache.Load();
             var live = wanted.Where(id => !hidden.Contains(id)).ToList();
@@ -162,14 +178,15 @@ static class SteamScan
                 if (type != null && !type.Equals("game", StringComparison.OrdinalIgnoreCase)) continue;
                 installed.TryGetValue(id, out var ins);
                 played.TryGetValue(id, out var pl);
-                var name = si?.Name ?? ai.name ?? ins.name ?? owned?.Games.FirstOrDefault(o => o.Appid == id)?.Name;
+                var name = si?.Name ?? ai.name ?? ins.name ?? owned?.Games.FirstOrDefault(o => o.Appid == id)?.Name ?? famOf.GetValueOrDefault(id).name;
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 res.Games.Add(new SteamGame
                 {
                     Appid = id, Name = name.Trim(), Minutes = pl.min, Min2w = twoWeeks.GetValueOrDefault(id),
                     Last = Math.Max(pl.last, ins.last), Installed = installed.ContainsKey(id),
                     Tags = si?.Tags ?? new(), Img = si?.Img, Hero = si?.Hero, Desc = si?.Desc,
-                    Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false
+                    Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false,
+                    Family = famOf.TryGetValue(id, out var fm) ? fm.who : null
                 });
             }
             // 5. Achievement progress, from Steam's stats files
@@ -273,7 +290,6 @@ static class Vdf
         {
             var key = Token(s, ref i);
             if (key == null || key == "}") return n;
-            var save = i;
             var next = Token(s, ref i);
             if (next == "{") n[key] = ReadNode(s, ref i);
             else if (next == null) return n;

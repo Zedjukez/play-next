@@ -9,7 +9,7 @@
     <AssemblyName>PlayNext</AssemblyName>
     <Product>Play next</Product>
     <!-- Bump with every GitHub release: the app compares this with the latest release tag (v1.2 and so on). -->
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
