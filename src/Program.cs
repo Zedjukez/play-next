@@ -491,7 +491,7 @@ class MainForm : Form
                     break;
                 }
                 case "shortcuts":
-                    Reply(new { type = "shortcuts", list = await Task.Run(CustomGames.DesktopShortcuts) });
+                    Reply(new { type = "shortcuts", list = await Task.Run(() => CustomGames.DesktopShortcuts().Concat(CustomGames.EpicGames()).ToList()) });
                     break;
                 case "infoAuto":
                 {

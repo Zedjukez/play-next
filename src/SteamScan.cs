@@ -25,6 +25,10 @@ class SteamGame
     public Achievements.Summary Ach { get; set; }   // null = no achievements
     public int Min2w { get; set; }      // minutes in the last two weeks, as Steam last noted it (0 = none)
     public string Family { get; set; }  // shared by this family member (from "From your Steam Family"), null = yours
+    // Only seen in Steam's playtime history: not installed, not in a collection, not shared by family, and not in your
+    // full-library import (or there is none). Free weekends, refunds and games someone once shared with you end up there,
+    // and Steam can't install those, so Play next never suggests them.
+    public bool Unsure { get; set; }
 }
 
 class SteamCollection
@@ -163,6 +167,8 @@ static class SteamScan
             // 4. Names and types from Steam's app cache
             var wanted = new HashSet<string>(installed.Keys.Concat(played.Keys).Concat(res.Collections.SelectMany(c => c.Apps)).Concat(owned?.Games.Select(o => o.Appid) ?? Enumerable.Empty<string>()).Concat(famOf.Keys));
             var info = AppInfo.Read(Path.Combine(steam, "appcache", "appinfo.vdf"), wanted);
+            var inColl = new HashSet<string>(res.Collections.SelectMany(c => c.Apps));
+            var mineAll = owned != null ? new HashSet<string>(owned.Games.Select(o => o.Appid)) : null;
             var store = StoreCache.Load();
             var live = wanted.Where(id => !hidden.Contains(id)).ToList();
             res.Pending = live.Count(id => StoreCache.Stale(store.GetValueOrDefault(id)));
@@ -186,7 +192,8 @@ static class SteamScan
                     Last = Math.Max(pl.last, ins.last), Installed = installed.ContainsKey(id),
                     Tags = si?.Tags ?? new(), Img = si?.Img, Hero = si?.Hero, Desc = si?.Desc,
                     Cover = si?.Cover, Pct = si?.Pct ?? 0, Count = si?.Count ?? 0, Label = si?.Label, Year = si?.Year ?? 0, Mc = si?.Mc, Couch = si?.Couch ?? 0, Rpt = si?.Rpt ?? false,
-                    Family = famOf.TryGetValue(id, out var fm) ? fm.who : null
+                    Family = famOf.TryGetValue(id, out var fm) ? fm.who : null,
+                    Unsure = !installed.ContainsKey(id) && !inColl.Contains(id) && !famOf.ContainsKey(id) && mineAll?.Contains(id) != true
                 });
             }
             // 5. Achievement progress, from Steam's stats files

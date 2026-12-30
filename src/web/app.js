@@ -17,7 +17,7 @@ const IC={flag:'<svg class="i" viewBox="0 0 24 24"><path d="M5 3h2v18H5zm3 1h11l
  trophy:'<svg class="i" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2z"/></svg>',
  star:'<svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'};
 let games=[],undo=null,loaded=false,scan=null,SHOW=120,meta=new Map(),lastScanAt=0,kf='';
-let settings={skin:'night',bgs:[],bg:null,view:'grid',ctx:{time:null,energy:null,who:'solo'},sort:'recent'};
+let settings={skin:'night',bgs:[],bg:null,view:'grid',ctx:{time:null,energy:null,who:'solo'},sort:'gems'};
 
 const days=t=>{const a=new Date(t),b=new Date();a.setHours(12,0,0,0);b.setHours(12,0,0,0);return Math.round((b-a)/864e5)};
 const ago=t=>{if(!t)return'never';const d=days(t);return d<1?'today':d<2?'yesterday':d<14?d+' days ago':d<60?Math.round(d/7)+' weeks ago':d<730?Math.round(d/30)+' months ago':Math.round(d/365)+' years ago'};
@@ -54,6 +54,8 @@ const revLine=g=>{const m=M(g);return m.count?`${badge(g)}${mcTag(g)}<span>${esc
 const SRC={steam:'the Steam store',wiki:'Wikipedia'};
 const score=g=>{const m=M(g);return m.count?(m.pct||0)*(m.count/(m.count+100))+(m.mc?m.mc*0.15:0):m.mc?m.mc*0.9:-1};
 const installed=g=>!g.steam||M(g).installed!==false;
+// Steam only knows it from your playtime history (free weekend, refund, once shared with you), unless you said you own it.
+const unsure=g=>!!(g.steam&&M(g).unsure&&!g.mine);
 
 const COOP=['Local Co-Op','Co-op','Local Multiplayer','Split Screen','Co-op Campaign','Online Co-Op','Party Game','Multiplayer'];
 const BURST=['Roguelike','Roguelite','Action Roguelike','Roguelike Deckbuilder','Auto Battler','Arcade','Bullet Hell','Bullet Heaven','Score Attack','Survivors-like','Card Battler'];
@@ -81,7 +83,7 @@ function saveSettings(){clearTimeout(setT);setT=setTimeout(()=>{if(host)host.pos
 function put(g){const i=games.findIndex(x=>x.id===g.id);if(i<0)games.push(g);else games[i]=g}
 function del(id){games=games.filter(x=>x.id!==id)}
 function commit(){persist();render();if(typeof queueInfo==='function')queueInfo()}
-function pulse(el){if(!el||el.hidden)return;el.scrollIntoView({block:'nearest',behavior:smooth()});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.focus({preventScroll:true});setTimeout(()=>el.classList.remove('pulse'),2600)}
+function pulse(el,still){if(!el||el.hidden)return;if(!still)el.scrollIntoView({block:'nearest',behavior:smooth()});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.focus({preventScroll:true});setTimeout(()=>el.classList.remove('pulse'),2600)}
 function banner(t){const b=$('banner');b.textContent=t;b.style.display=t?'block':'none'}
 let seq=0;const newId=()=>'g'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
 function change(list,msg){toast(msg,list);for(const [b,a] of list){if(a)put(a);else if(b)del(b.id)}commit()}
@@ -208,7 +210,9 @@ function renderSlots(){
   </div></article>`}).join('');
 }
 // Someday games (from Sort backlog) stay out of the way: not in counts, Spin or Fits tonight, only under the Someday filter.
-const lib=k=>games.filter(g=>g.status==='backlog'&&g.tri!=='later'&&(!k||g.kind===k));
+// lib: what Play next picks from. libAll: what the library shows, which also has your slot games and games you may not own.
+const lib=k=>games.filter(g=>g.status==='backlog'&&g.tri!=='later'&&!unsure(g)&&(!k||g.kind===k));
+const libAll=k=>games.filter(g=>(g.status==='backlog'&&g.tri!=='later'||g.status==='slot')&&(!k||g.kind===k));
 const laterList=()=>games.filter(g=>g.status==='backlog'&&g.tri==='later');
 // What a slot's Spin picks from. Duo also includes any couch co-op game in the library.
 const spinPool=k=>k==='social'?lib().filter(g=>g.kind==='social'||isCouch(g)):lib(k);
@@ -216,10 +220,10 @@ const doneList=(s='done')=>games.filter(g=>g.status===s);
 // Finished and Dropped are the two lists of games you're done with.
 const endedV=()=>kf==='done'||kf==='dropped';
 function renderPills(){
- const P=[['','All',lib().length],...SLOTS.map(k=>[k,KINDS[k].n,lib(k).length]),['couch','Couch co-op',lib().filter(isCouch).length],['unsorted','Unsorted',lib('unsorted').length],['later','Someday',laterList().length],['done','Finished',doneList().length],['dropped','Dropped',doneList('dropped').length]];
+ const P=[['','All',libAll().length],...SLOTS.map(k=>[k,KINDS[k].n,libAll(k).length]),['couch','Couch co-op',libAll().filter(isCouch).length],['unsorted','Unsorted',libAll('unsorted').length],['later','Someday',laterList().length],['done','Finished',doneList().length],['dropped','Dropped',doneList('dropped').length]];
  $('pills').innerHTML=P.filter(p=>!['unsorted','later','dropped'].includes(p[0])||p[2]||kf===p[0]).map(([v,t,n])=>`<button type="button" data-kf="${v}" aria-pressed="${kf===v}">${v&&!['done','dropped','couch','later'].includes(v)?`<span class="dot k-${v}"></span>`:''}${t} <span class="n">${n}</span></button>`).join('');
 }
-const basePool=()=>endedV()?doneList(kf):kf==='later'?laterList():kf==='couch'?lib().filter(isCouch):lib(kf);
+const basePool=()=>endedV()?doneList(kf):kf==='later'?laterList():kf==='couch'?libAll().filter(isCouch):libAll(kf);
 // settings.inst: '' shows everything, 'yes' only installed games, 'no' only games that still need installing.
 const instOk=g=>!settings.inst||(settings.inst==='yes')===installed(g);
 // settings.src: '' everything, 'steam' only Steam games, 'other' only non-Steam games (emulators, other launchers).
@@ -252,14 +256,14 @@ function renderLists(){
  $('fitT').setAttribute('aria-pressed',String(!!settings.fit));$('sortBy').disabled=fo;$('sortBy').title=fo?'Sorted by best fit while Fits now is on':'';
  $('libSub').textContent=kf==='done'?'Games you beat or got what you wanted out of. Click one to bring it back.':kf==='dropped'?'Games you dropped, or said weren\'t for you while sorting. Click one to bring it back.':kf==='later'?'Games you put aside for someday. They stay out of Spin, Fits now and the counts.':fo&&fitReady()?`Best fit first for ${c.who==='duo'?'the two of you':`${({15:'15 minutes',30:'30 minutes',60:'an hour',120:'2+ hours'})[c.time]}, ${({low:'wiped out',ok:'okay energy',high:'locked in'})[c.energy]}`}. Change it at the top.`:"Click a game for what it's about and how well it's rated.";
  const more=all.length>SHOW?`<div class="more">Showing ${SHOW} of ${all.length}<button type="button" class="sm" id="moreBtn">Show more</button></div>`:'';
- const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':kf==='dropped'?'Nothing dropped.':fo&&!fitReady()?'Pick who\'s playing, your time and your energy at the top, and this shows the games that fit.':fo?`Nothing here fits ${dayPart().phrase}. Try a bit more time or energy, or turn off Fits now.`:tagF().length&&games.some(g=>g.status==='backlog')?`No game here has all of these tags. Remove one to see more.`:games.some(g=>g.status==='backlog')?'Nothing matches.':`Your library is empty. <button type="button" class="sm pri" data-first="${host?'scan':'add'}">Add your games</button>`}</div>`;
- const sub=g=>fo&&fitNow.has(g.id)?fitWhy(fitNow.get(g.id))||'Good fit':endedV()?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):settings.sort==='ach'?(achOf(g)?achLine(achOf(g)):'No achievements'):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
+ const none=`<div class="emptyl">${kf==='done'?'Nothing finished yet. Your first one shows up here.':kf==='dropped'?'Nothing dropped.':fo&&!fitReady()?`<b>Empty right now!</b> Tell Play next your time and energy first, and this shows the games that fit. <button type="button" class="sm pri" data-fitset>Set my time and energy</button>`:fo?`Nothing here fits ${dayPart().phrase}. Try a bit more time or energy, or turn off Fits now.`:tagF().length&&games.some(g=>g.status==='backlog')?`No game here has all of these tags. Remove one to see more.`:games.some(g=>g.status==='backlog')?'Nothing matches.':`Your library is empty. <button type="button" class="sm pri" data-first="${host?'scan':'add'}">Add your games</button>`}</div>`;
+ const sub=g=>g.status==='slot'&&!endedV()?'Playing now':unsure(g)?'Not sure you own it':fo&&fitNow.has(g.id)?fitWhy(fitNow.get(g.id))||'Good fit':endedV()?(g.status==='done'?'Finished ':'Dropped ')+ago(g.ended):settings.sort==='ach'?(achOf(g)?achLine(achOf(g)):'No achievements'):[tagsOf(g)[0],g.minutes?hrs(g.minutes):'Unplayed'].filter(Boolean).join(' · ');
  $('grid').hidden=!grid;$('list').hidden=grid;
  if(grid){
-  $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}" data-open="${g.id}" draggable="true" data-drag="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}${achStrip(g)}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
+  $('grid').innerHTML=b.length?b.map(g=>`<button type="button" class="card${installed(g)?'':' off'}${g.status==='slot'?' playing':''}" data-open="${g.id}" draggable="true" data-drag="${g.id}"><span class="cv"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<span class="vb">${badge(g)}</span><span class="kd k-${g.kind}" title="${KINDS[g.kind].n}"></span>${isCouch(g)?`<span class="couch" title="Split or shared-screen co-op">${IC.duo}Co-op</span>`:''}${installed(g)?'':`<span class="ni${isCouch(g)?' io':''}" title="Not installed yet">${IC.dl}${isCouch(g)?'':'Not installed'}</span>`}${achStrip(g)}</span><span class="nm2">${esc(g.name)}</span><span class="sub2">${esc(sub(g))}</span></button>`).join('')+(more?`<div style="grid-column:1/-1">${more}</div>`:''):`<div style="grid-column:1/-1">${none}</div>`;
  }else{
-  $('list').innerHTML=b.length?b.map(g=>`<div class="row-item" draggable="true" data-drag="${g.id}"><span class="thw">${art(g,'header.jpg',M(g).img||g.img,'th','data-open="'+g.id+'"')||'<span class="th"></span>'}${achStrip(g)}</span><div class="info" data-open="${g.id}"><span class="nm"><span class="kd2"><span class="dot k-${g.kind}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></span></span>${esc(g.name)} ${badge(g)} ${mcTag(g)}</span><span class="mute">${[tagsOf(g).slice(0,3).join(', '),kf==='done'?sub(g):hrs(g.minutes),achOf(g)?achLine(achOf(g)):'',g.last&&kf!=='done'?'last '+ago(g.last):'',installed(g)?'':'not installed',g.auto?'type guessed from tags':''].filter(Boolean).join(' · ')}</span></div>
-  <div class="ctl">${endedV()?`<button class="sm" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:kf==='later'?`<button class="sm" type="button" data-act="unlater" data-id="${g.id}">Back to library</button><button class="sm pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button>`:`<select aria-label="Slot type for ${esc(g.name)}" data-kind="${g.id}">${[...SLOTS,'unsorted'].map(k=>`<option value="${k}"${k===g.kind?' selected':''}>${KINDS[k].n}</option>`).join('')}</select>
+  $('list').innerHTML=b.length?b.map(g=>`<div class="row-item" draggable="true" data-drag="${g.id}"><span class="thw">${art(g,'header.jpg',M(g).img||g.img,'th','data-open="'+g.id+'"')||'<span class="th"></span>'}${achStrip(g)}</span><div class="info" data-open="${g.id}"><span class="nm"><span class="kd2"><span class="dot k-${g.kind}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></span></span>${esc(g.name)} ${badge(g)} ${mcTag(g)}</span><span class="mute">${[tagsOf(g).slice(0,3).join(', '),kf==='done'?sub(g):hrs(g.minutes),achOf(g)?achLine(achOf(g)):'',g.last&&kf!=='done'?'last '+ago(g.last):'',installed(g)?'':'not installed',g.status==='slot'?'playing now':'',unsure(g)?'not sure you own it':'',g.auto?'type guessed from tags':''].filter(Boolean).join(' · ')}</span></div>
+  <div class="ctl">${endedV()?`<button class="sm" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:g.status==='slot'?`<span class="mute small">In your ${esc(KINDS[g.kind].n)} slot</span>`:kf==='later'?`<button class="sm" type="button" data-act="unlater" data-id="${g.id}">Back to library</button><button class="sm pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button>`:`<select aria-label="Slot type for ${esc(g.name)}" data-kind="${g.id}">${[...SLOTS,'unsorted'].map(k=>`<option value="${k}"${k===g.kind?' selected':''}>${KINDS[k].n}</option>`).join('')}</select>
   <button class="sm pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button><button class="sm ghost icon" type="button" data-act="finish" data-id="${g.id}" aria-label="Mark ${esc(g.name)} finished" title="Mark finished">${IC.check}</button><button class="sm ghost icon" type="button" data-act="remove" data-id="${g.id}" aria-label="Remove ${esc(g.name)}" title="Remove">${IC.x}</button>`}</div></div>`).join('')+more:none;
  }
 }
@@ -291,7 +295,8 @@ function openDetail(id,tab){
   <h2>${esc(g.name)}</h2>
   <div class="rev">${m.count?revLine(g)+'<span>Steam reviews</span>':m.mc?revLine(g)+'<span>Metacritic</span>':`<span>${g.steam?'No review data yet':g.info?'No review scores found':'Not a Steam game'}</span>`}</div>
   ${tagsOf(g).length?`<div class="chipset">${tagsOf(g).slice(0,10).map(x=>`<button type="button" class="chip tagb" data-tagf="${esc(x)}" title="Show games tagged ${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
-  <div class="row dact">${playBtn(g,g.status==='slot'?'pri':'')}${g.status==='backlog'?`<button class="pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button>`:''}${g.status==='done'||g.status==='dropped'?`<button class="pri" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:''}${g.steam&&host?`<button type="button" data-act="store" data-id="${g.id}">Steam store page</button>`:''}${g.tri==='later'&&g.status==='backlog'?`<button type="button" data-act="unlater" data-id="${g.id}">Back from Someday</button>`:''}${g.status==='backlog'?`<button class="ghost" type="button" data-act="remove" data-id="${g.id}">Remove</button>`:''}</div>
+  ${unsure(g)?`<p class="ownq"><b>Not sure you own this.</b> ${scan?.owned?"It isn't in your full-library import, so Steam probably can't install it":"Steam only knows it from your play history, for example a free weekend, a refund or a game someone once shared with you"}. Play next won't suggest it. <button type="button" class="linkb" data-act="mine" data-id="${g.id}">I own it</button></p>`:''}
+  <div class="row dact">${playBtn(g,g.status==='slot'?'pri':'')}${g.status==='backlog'?`<button class="pri" type="button" data-act="promote" data-id="${g.id}">Put in a slot</button><button type="button" data-act="finish" data-id="${g.id}">Mark finished</button>`:''}${g.status==='done'||g.status==='dropped'?`<button class="pri" type="button" data-act="revive" data-id="${g.id}">Back to library</button>`:''}${g.steam&&host?`<button type="button" data-act="store" data-id="${g.id}">Steam store page</button>`:''}${g.tri==='later'&&g.status==='backlog'?`<button type="button" data-act="unlater" data-id="${g.id}">Back from Someday</button>`:''}<button class="ghost" type="button" data-act="rename" data-id="${g.id}">Rename</button>${g.status==='backlog'?`<button class="ghost" type="button" data-act="remove" data-id="${g.id}">Remove</button>`:''}</div>
  </div>
  <div class="dtabs seg" role="tablist" aria-label="Game details">${T.map(([k,t])=>`<button type="button" role="tab" id="dt-${k}" data-dtab="${k}" aria-selected="${k===cur}" aria-pressed="${k===cur}" aria-controls="dp-${k}">${esc(t)}</button>`).join('')}</div>
  <div class="dpanel" role="tabpanel" id="dp-about" aria-labelledby="dt-about"${cur==='about'?'':' hidden'}>
@@ -394,6 +399,8 @@ function ask(title,body,buttons){return new Promise(res=>{
 /* ---------- actions ---------- */
 const byId=id=>games.find(g=>g.id===id);
 const cp=g=>g?{...g}:null;
+// Details is open on this game: show the change there too.
+const reDet=id=>{if($('det').open&&$('det').dataset.id===id)openDetail(id)};
 async function act(a,id,kindIn){
  const g=byId(id);if(!g)return;const now=Date.now();
  document.querySelectorAll('.menu[open]').forEach(m=>m.open=false);
@@ -422,6 +429,11 @@ async function act(a,id,kindIn){
  if(a==='shelve')change([[cp(g),{...g,status:'backlog',shelved:true}]],`${g.name} went back to the library, with your note.`);
  if(a==='unlater'){change([[cp(g),{...g,tri:'keep'}]],`${g.name} is back in the library.`);if($('det').open)openDetail(g.id);return}
  if(a==='revive'){$('det').open&&$('det').close();change([[cp(g),{...g,status:'backlog',ended:null,tri:g.tri==='drop'?'keep':g.tri}]],`${g.name} is back in the library.`)}
+ if(a==='mine'){change([[cp(g),{...g,mine:true}]],`${g.name} counts as yours again.`);reDet(g.id);return}
+ if(a==='rename'){
+  const p=ask(`Rename ${g.name}`,`<label for="renIn">Name in Play next</label><input id="renIn" maxlength="120" autocomplete="off" value="${esc(g.name)}" style="margin-top:6px">`,[{v:'save',t:'Save'}]);
+  $('renIn').select();const v=await p,n=plain($('renIn').value.trim());
+  if(v==='save'&&n&&n!==g.name){change([[cp(g),{...g,name:n}]],`Renamed to ${n}.`);reDet(g.id)}return}
  if(a==='remove'){$('det').open&&$('det').close();change([[cp(g),null]],`Removed ${g.name}.`)}
  if(a==='promote'){
   $('det').open&&$('det').close();$('spin').open&&$('spin').close();
@@ -429,7 +441,7 @@ async function act(a,id,kindIn){
   if(!kind){
    // Any game can go in any slot: suggest the one its kind (or else its tags) points to.
    const gk=guess(tagsOf(g),M(g)),rec=SLOTS.includes(g.kind)?g.kind:SLOTS.includes(gk)?gk:null,order=rec?[rec,...SLOTS.filter(k=>k!==rec)]:SLOTS;
-   kind=await ask(`Play ${g.name} next`,`<p>Which slot should it go in?${rec?` Going by its type and tags, <b>${esc(KINDS[rec].n)}</b> fits it best.`:''}</p><ul class="slotocc">${order.map(k=>{const c=slot(k);return`<li><i class="dot k-${k}"></i><b>${esc(KINDS[k].n)}</b><span class="mute">${c?'now: '+esc(c.name):'empty'}</span></li>`}).join('')}</ul>`,order.map(k=>({v:k,t:KINDS[k].n+(k===rec?' (recommended)':'')})));
+   kind=await ask(`Play ${g.name} next`,`<p>Which slot should it go in?${rec?` Going by its type and tags, <b>${esc(KINDS[rec].n)}</b> fits it best.`:''}</p><ul class="slotocc">${order.map(k=>{const c=slot(k);return`<li><i class="dot k-${k}"></i><span class="sn"><b>${esc(KINDS[k].n)}</b><small>${esc(KINDS[k].d||'')}</small></span><span class="mute">${c?'now: '+esc(c.name):'empty'}</span></li>`}).join('')}</ul>`,order.map(k=>({v:k,t:KINDS[k].n+(k===rec?' (recommended)':'')})));
    if(!kind)return}
   const before=cp(g),next={...g,kind,auto:false,status:'slot',shelved:false,tri:g.tri==='later'?'keep':g.tri},cur=slot(kind);
   if(!cur)return change([[before,next]],`${g.name} is now your ${KINDS[kind].n.toLowerCase()} game.`);
@@ -465,9 +477,9 @@ let ctxFrom=null;
 function ctxItems(g){
  const b=(a,t)=>`<button type="button" role="menuitem" data-act="${a}" data-id="${g.id}">${t}</button>`,hr='<hr>',st=g.status;
  const play=playBtn(g,'').replace('<button ','<button role="menuitem" '),det=`<button type="button" role="menuitem" data-open="${g.id}">Details</button>`,store=g.steam&&host?b('store','Steam store page'):'';
- if(st==='slot')return play+b('log','I played it')+det+hr+b('finish','Mark finished')+b('shelve','Shelve for later')+b('drop','Drop it')+(store&&hr+store);
- if(st==='done'||st==='dropped')return b('revive','Back to library')+det+(store&&hr+store);
- return play+b('promote','Put in a slot')+det+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
+ if(st==='slot')return play+b('log','I played it')+det+b('rename','Rename')+hr+b('finish','Mark finished')+b('shelve','Shelve for later')+b('drop','Drop it')+(store&&hr+store);
+ if(st==='done'||st==='dropped')return b('revive','Back to library')+det+b('rename','Rename')+(store&&hr+store);
+ return play+b('promote','Put in a slot')+det+b('rename','Rename')+(unsure(g)?b('mine','I own it'):'')+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
 }
 function openCtx(g,x,y,from){
  const m=$('ctxMenu');ctxFrom=from;
@@ -553,6 +565,8 @@ $('det').addEventListener('click',e=>{const b=e.target.closest('[data-tagf]');if
 $('sortBy').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();renderLists()});
 $('vGrid').onclick=()=>{settings.view='grid';saveSettings();renderLists()};
 $('vList').onclick=()=>{settings.view='list';saveSettings();renderLists()};
+// Fits now has nothing to go on yet: jump to the time and energy questions.
+document.addEventListener('click',e=>{if(!e.target.closest('[data-fitset]'))return;remember();scrollTo({top:0,behavior:smooth()});setTimeout(()=>pulse($('time'),true),350)});
 $('fitT').onclick=()=>{
  remember();settings.fit=!settings.fit;SHOW=120;saveSettings();renderLists();
  if(settings.fit&&!fitReady())toast('Pick your time and energy at the top, and the library shows what fits.');
@@ -579,7 +593,7 @@ function onShortcuts(list,keep){
  shortcuts=list||[];const L=$('scList'),off=keep?new Set([...L.querySelectorAll('input[data-sc]:not(:checked)')].map(c=>c.dataset.sc)):null;
  $('scFind').disabled=false;$('scFind').textContent='Look again';
  const opts=k=>['unsorted',...SLOTS].map(v=>`<option value="${v}"${v===k?' selected':''}>${KINDS[v].n}</option>`).join('');
- L.innerHTML=shortcuts.length?shortcuts.map((s,i)=>{const had=hasLaunch(s.path);return`<div class="scrow${had?' had':''}"><label title="${esc(s.path)}"><input type="checkbox" data-sc="${i}"${had?' disabled':off&&off.has(String(i))?'':' checked'}><span>${esc(s.name)}${had?' · already added':''}</span></label>${had?'':`<select data-sck="${i}" aria-label="Slot type for ${esc(s.name)}">${opts('unsorted')}</select>`}</div>`}).join(''):'<p class="mute" style="margin:6px">No shortcuts found on your desktop.</p>';
+ L.innerHTML=shortcuts.length?shortcuts.map((s,i)=>{const had=hasLaunch(s.path);return`<div class="scrow${had?' had':''}"><label title="${esc(s.path)}"><input type="checkbox" data-sc="${i}"${had?' disabled':off&&off.has(String(i))?'':' checked'}><span>${esc(s.name)}${s.src==='epic'?' <span class="mute">· Epic Games</span>':''}${had?' · already added':''}</span></label>${had?'':`<select data-sck="${i}" aria-label="Slot type for ${esc(s.name)}">${opts('unsorted')}</select>`}</div>`}).join(''):'<p class="mute" style="margin:6px">No shortcuts found on your desktop.</p>';
  if(shortcuts.some(s=>!hasLaunch(s.path)))L.insertAdjacentHTML('afterbegin','<div class="sctop"><button type="button" class="linkb" id="scAll">Select none</button></div>');
  L.hidden=false;$('scAdd').hidden=!shortcuts.length;scAllLabel();
  if(!keep&&shortcuts.length)setTimeout(()=>pulse($('scAdd')),60);
@@ -879,7 +893,7 @@ function spin(kind){
  spinKind=typeof kind==='string'&&KINDS[kind]?kind:null;
  $('spT').textContent=spinKind?(spinKind==='social'?'Spin: something for the two of you':`Spin: ${KINDS[spinKind].n}`):"Can't decide?";
  $('spSlot').hidden=true;
- const pool=spinKind?spinPool(spinKind):filtered().filter(g=>g.status==='backlog'&&(g.kind!=='unsorted'||kf==='unsorted'));
+ const pool=spinKind?spinPool(spinKind):filtered().filter(g=>g.status==='backlog'&&!unsure(g)&&(g.kind!=='unsorted'||kf==='unsorted'));
  const d=$('spin');if(!d.open)d.showModal();
  cancelAnimationFrame(spinRaf);spinPick=null;
  const strip=$('spStrip');strip.style.transform='';
@@ -932,7 +946,7 @@ $('spOpen').onclick=()=>{$('spin').close();if(spinPick)openDetail(spinPick.id)};
 // TRI.front: a game you just undid, shown again first.
 // TRI.pile: the kind being sorted (null = everything). Smaller piles feel doable; the next one is suggested when one is done.
 const TRI={undo:[],skip:new Set(),front:null,pile:null};
-const triWaits=g=>g.status==='backlog'&&!g.tri&&(g.minutes|0)<60;
+const triWaits=g=>g.status==='backlog'&&!g.tri&&(g.minutes|0)<60&&!unsure(g);
 const triPiles=()=>[...SLOTS,'unsorted'].map(k=>[k,games.filter(g=>triWaits(g)&&g.kind===k).length]).filter(p=>p[1]);
 const triQueue=()=>games.filter(g=>triWaits(g)&&(!TRI.pile||g.kind===TRI.pile)&&!TRI.skip.has(g.id)).sort((a,b)=>(b.id===TRI.front)-(a.id===TRI.front)||score(b)-score(a)||a.name.localeCompare(b.name));
 const triLeft=k=>games.filter(g=>triWaits(g)&&(!k||g.kind===k)).length;
@@ -1284,6 +1298,8 @@ const FAQ=[
  ['What is the difference between Finish, Shelve and Drop?','Finish: you beat it or got what you wanted out of it. Shelve: you want to come back later, so it goes back to the library with your note kept and sits at the top. Drop: you\'re done with it, no guilt. Finished games are under Finished and dropped ones under Dropped; Back to library undoes either.'],
  ['What does Unsorted mean?','Its Steam tags didn\'t clearly say story, roguelike or multiplayer. Pick a slot type in list view or in the game\'s details. Unsorted games are left out of Spin unless you are on the Unsorted filter.'],
  ['A game is missing from my library.','Open Add games and press Scan again, then add the group it\'s in (for example Everything found or one of your collections). Tools, soundtracks and demos are left out on purpose. Non-Steam games can be added by hand.'],
+ ['Why does a game say "Not sure you own it"?','Steam keeps a playtime history on your PC, and it also lists free weekends, refunds and games someone once shared with you. A game that is only in that history (not installed, not in a collection, not shared by family and not in your full-library import) gets this note, and Play next never suggests it, because Steam may not let you install it. Own it after all? Open it and click I own it. The one-time full-library import makes this exact.'],
+ ['Can it find my Epic Games?','Yes, the ones installed with the Epic Games Launcher: Add games, Find Epic games and shortcuts. Play then starts them through the Epic launcher. Epic games you own but haven\'t installed can\'t be found, because that list needs your Epic sign-in, and Play next never uses sign-ins.'],
  ['Why does a game have no rating?','Ratings load in the background after a scan, and critic scores are checked one game at a time, so a big library takes a while. Small or very new games may have too few reviews for a badge.'],
  ['How are the rating badges decided?','Masterpiece: 95%+ positive with 5,000+ reviews, or Metacritic 90+. Acclaimed: 90%+ with 1,000+, or Metacritic 85+. Well liked: 80%+ with 200+. Divisive: under 60% with 200+.'],
  ['Does it change anything in Steam?','No. It only reads Steam\'s files. Play and Install just ask Steam to do it, the same as clicking a steam:// link.'],
@@ -1304,7 +1320,7 @@ function setTab(t){t=t||'look';for(const b of $('sTabs').querySelectorAll('butto
 
 /* ---------- updates (Settings > About, and the card at the bottom right) ---------- */
 // Only the downloadable app updates itself (APP.canUpdate). The check asks GitHub for the
-// latest version number, at most once a day, and only if "Check for updates" is on.
+// latest version number, at most every 3 hours, and only if "Check for updates" is on.
 let APP={version:'',canUpdate:false},UPD=null;
 function renderAbout(){
  $('abVer').textContent=APP.version||'';
@@ -1313,9 +1329,11 @@ function renderAbout(){
  $('abUpd').hidden=!APP.canUpdate;$('abDev').hidden=!host||APP.canUpdate;
  $('abAuto').checked=settings.updAuto!==false;
 }
+// "Later" hides the update card for a day, then it asks again.
+const snoozed=v=>settings.updLater?.v===v&&Date.now()<settings.updLater.until;
 function autoCheck(){
  if(!host||!APP.canUpdate||settings.updAuto===false)return;
- if(Date.now()-(settings.updAt||0)<20*3600e3){if(settings.updNew&&settings.updNew.v!==settings.updSkip&&newer(settings.updNew.v))showUpd(settings.updNew);return}
+ if(Date.now()-(settings.updAt||0)<3*3600e3){if(settings.updNew&&!snoozed(settings.updNew.v)&&newer(settings.updNew.v))showUpd(settings.updNew);return}
  host.postMessage({type:'updCheck',auto:true});
 }
 // Compares "1.10" and "1.9" as versions, not text.
@@ -1323,7 +1341,7 @@ function newer(v){const a=String(v).split('.').map(Number),b=String(APP.version)
 function onUpd(m){
  if(m.ok){settings.updAt=Date.now();settings.updNew=m.newer?{v:m.version,page:m.page,can:m.canApply}:null;saveSettings()}
  if(!m.auto)$('abMsg').textContent=!m.ok?m.error:m.newer?`Play next ${m.version} is available.`:`You have the latest version (${APP.version}).`;
- if(m.ok&&m.newer&&(!m.auto||settings.updSkip!==m.version))showUpd({v:m.version,page:m.page,can:m.canApply});
+ if(m.ok&&m.newer&&(!m.auto||!snoozed(m.version)))showUpd({v:m.version,page:m.page,can:m.canApply});
 }
 function showUpd(u){
  UPD=u;const c=$('upd');
@@ -1333,7 +1351,7 @@ function showUpd(u){
  $('uGo').textContent=u.can?'Update':'Open GitHub';$('uGo').disabled=false;$('uLater').hidden=false;
  c.querySelector('.ubar').hidden=true;c.hidden=false;
 }
-$('uLater').onclick=()=>{if(UPD){settings.updSkip=UPD.v;saveSettings()}$('upd').hidden=true};
+$('uLater').onclick=()=>{if(UPD){settings.updLater={v:UPD.v,until:Date.now()+20*3600e3};saveSettings()}$('upd').hidden=true};
 $('uGo').onclick=()=>{
  if(!UPD)return;
  if(!UPD.can){window.open(UPD.page||'https://github.com/Zedjukez/play-next/releases/latest');return}
@@ -1732,7 +1750,7 @@ if(host){
   else if(m.type==='runError')toast(m.message);
   else if(m.type==='info')onInfo(m);
   else if(m.type==='infoCands')onInfoCands(m);
-  else if(m.type==='activated')rescan();
+  else if(m.type==='activated'){rescan();autoCheck()}
   else if(m.type==='win')onWin(!!m.max);
   else if(m.type==='bgSaved'){applySkin();if($('themes').open)renderThemes()}
   else if(m.type==='error'){banner(m.what==='save'?'Your last change could not be saved: '+m.message:'Something went wrong: '+m.message);$('scanBtn').disabled=false;$('scanBtn').textContent='Scan Steam library'}

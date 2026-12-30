@@ -268,6 +268,13 @@ html[data-skin=aero] .mm,html[data-skin=glass] .mm,html[data-skin=custom] .mm{ba
 .mm button:hover{background:var(--panel)}
 .ctxm{position:fixed;bottom:auto;right:auto;z-index:50;display:grid;min-width:190px}
 .ctxm[hidden]{display:none}
+.card.playing .cv{box-shadow:0 0 0 2px var(--acc)}
+.card.playing .sub2{color:var(--acc);font-weight:600}
+.ownq{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--burst,#f87171);font-size:13.5px}
+.slotocc .sn{display:grid;gap:1px;min-width:0}
+.slotocc .sn small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.slotocc li{align-items:flex-start}
+.slotocc .dot{margin-top:5px}
 .ctxm hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 .ctxm .ch{font-size:12px;color:var(--mute);padding:4px 10px 2px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -373,7 +380,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:12px}
 .tour-dots i.on{background:var(--acc)}
 .slotocc{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:6px;font-size:14px}
 .slotocc li{display:flex;gap:8px;align-items:center}
-.slotocc .mute{margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.slotocc .mute{margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38%;flex:none}
 #dlg #finWhen{margin:4px 0 6px;max-width:220px}
 .newbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:-6px 0 16px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--panel));border-radius:var(--r)}
 .newbar>span{flex:1 1 300px;font-size:14px}
@@ -1016,7 +1023,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
   <div class="about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><div><b>Play next <span id="abVer"></span></b><span class="mute small" id="abBuild" style="display:block"></span><p class="mute">A game backlog picker for Windows. Source and downloads: <a href="https://github.com/Zedjukez/play-next" target="_blank" rel="noopener">github.com/Zedjukez/play-next</a></p></div></div>
   <h4 class="gh">Updates</h4>
   <div id="abUpd">
-   <label class="chk"><input type="checkbox" id="abAuto"> Check for updates when the app opens (at most once a day)</label>
+   <label class="chk"><input type="checkbox" id="abAuto"> Check for updates (every few hours at most)</label>
    <div class="row"><button type="button" id="abCheck">Check now</button><span class="mute" id="abMsg" role="status"></span></div>
    <p class="mute small">The check asks GitHub for the latest version number. Nothing about you or your library is sent. Updates are downloaded from this app's GitHub releases and checked against GitHub's checksum before they're used.</p>
   </div>
@@ -1066,9 +1073,9 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
    <div id="famList"></div>
   </div>
   <div class="panel" id="scPanel">
-   <b>From your desktop shortcuts</b>
-   <p class="mute" style="margin:0;font-size:14px">Emulators, other launchers, anything with a shortcut on your desktop. Tick the games and pick their slot type. Play in Play next then starts them.</p>
-   <button type="button" id="scFind">Find desktop shortcuts</button>
+   <b>From Epic Games and your desktop shortcuts</b>
+   <p class="mute" style="margin:0;font-size:14px">Games installed with the Epic Games Launcher, plus emulators, other launchers and anything with a shortcut on your desktop. Tick the games and pick their slot type. Play in Play next then starts them (Epic games through the Epic launcher).</p>
+   <button type="button" id="scFind">Find Epic games and shortcuts</button>
    <div id="scList" hidden></div>
    <button type="button" class="pri" id="scAdd" hidden>Add selected</button>
   </div>

@@ -15,10 +15,11 @@ Tell it how much time and energy you have and it picks one for right now. Not fe
 
 - **Your own categories**: add up to four next to the built-in slots (like Horror or Cozy) with a name, colour, the Steam tags it looks for and when it should be picked. Built-in ones can be renamed or removed
 - **Fill an open slot**: click an empty slot for its 5 best picks right now, a shortcut to sort that pile of your backlog, or browse them all
-- **Right-click a game** for Play, Put in a slot, Details, Mark finished, Drop and more. Or drag a game onto a slot
-- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags
+- **Right-click a game** for Play, Put in a slot, Details, Rename, Mark finished, Drop and more. Or drag a game onto a slot. Games in a slot stay visible in the library, marked Playing now
+- **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. Games Steam only knows from your play history (free weekends, refunds) are marked "Not sure you own it" and never suggested
 - **Ratings**: Steam reviews and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you
+- **Epic Games**: finds games installed with the Epic Games Launcher and starts them through it (games you haven't installed need an Epic sign-in, so they can't be found)
 - **Non-Steam games**: add emulators and other launchers from your desktop shortcuts. Play starts them, and covers, descriptions and review scores are looked up on the Steam store or Wikipedia
 - **Library**: grid or list, filters for slot type, Steam or other games, and installed or not, plus search, sorting and Spin. Finished and dropped games each have their own list
 - **Steam Family**: optionally bring in the games a family member shares with you, from their public profile, with your own Steam Web API key (used once, never saved)
@@ -33,7 +34,7 @@ Tell it how much time and energy you have and it picks one for right now. Not fe
 - **Backups**: a daily copy of your list, plus export and import for moving to a new PC
 - **Themes**: Night, Glass, Aero, Y2K Desktop, Phantom, Arcade, Kawaii, or your own background
 - **Try it as a new user**: Settings > Your data opens a separate, empty trial window with the first-run screens, without touching your list
-- **Updates**: Settings > About shows your version and when it was built. When a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
+- **Updates**: Settings > About shows your version and when it was built. The app checks every few hours, and when a new release is out, one click downloads it, checks it against GitHub's checksum and restarts the app (Settings > About)
 - Mouse back and forward buttons, undo for every change, and a built-in Guide & FAQ
 
 ## Download
@@ -46,7 +47,7 @@ Needs Windows 10 or 11 (64-bit). It uses the Microsoft Edge WebView2 Runtime, wh
 
 ## Privacy
 
-Your game list, diary and backups stay on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most once a day, and can be turned off in Settings > About. The optional one-time "whole library" and Steam Family imports use your own Steam Web API key only for those requests and never save it; no Steam sign-in, cookie or login token is ever used. Fetching a time to beat sends only the game's name to HowLongToBeat, and only when you click Fetch.
+Your game list, diary and backups stay on your PC, in `%LOCALAPPDATA%\PlayNext`. To look up game info, the app sends Steam app numbers to Steam's store, and the names of non-Steam games to Steam's store search and Wikipedia. For how rare each achievement is, only the Steam app number is sent to Steam's public stats. The update check asks GitHub for the latest release's version number, at most every few hours, and can be turned off in Settings > About. The optional one-time "whole library" and Steam Family imports use your own Steam Web API key only for those requests and never save it; no Steam sign-in, cookie or login token is ever used. Fetching a time to beat sends only the game's name to HowLongToBeat, and only when you click Fetch.
 
 The interface runs under a strict content security policy: it runs only its own script, can't send data anywhere by itself (it only loads cover images and its fonts from Google Fonts), and links only open Steam, HowLongToBeat, Wikipedia and GitHub in your browser.
 
