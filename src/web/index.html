@@ -238,13 +238,13 @@ section.blk{padding-block:28px}
 @media(max-width:700px){#slots{grid-template-columns:minmax(0,1fr)}}
 .slot{position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
 .slot::before{content:"";position:absolute;inset:0 0 auto;height:3px;z-index:2;background:var(--kc,var(--acc));box-shadow:0 0 14px var(--kc,var(--acc))}
-.slot .art{position:relative;aspect-ratio:16/8;background:linear-gradient(135deg,var(--panel2),var(--line));cursor:pointer;overflow:hidden}
+.slot .art{position:relative;aspect-ratio:16/9.5;background:linear-gradient(135deg,var(--panel2),var(--line));cursor:pointer;overflow:hidden}
 .slot .art img{width:100%;height:100%;object-fit:cover;display:block}
 @media(prefers-reduced-motion:no-preference){.slot .art img{transition:transform .35s ease}.slot .art:hover img{transform:scale(1.04)}}
 .slot .art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),transparent 30%,transparent 42%,rgba(0,0,0,.82))}
 .slot .kt{position:absolute;top:13px;left:13px;z-index:1;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .slot .art .vt{position:absolute;top:13px;right:13px;z-index:1}
-.slot .art h3{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;color:#fff;font-size:23px;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.slot .art h3{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:#fff;font-size:25px;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .slot .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px;flex:1}
 .slot .meta{font-size:13px;color:var(--mute)}
 .slot textarea{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent;min-height:0;height:40px;resize:none;font-size:14px;transition:height .15s}
@@ -273,8 +273,8 @@ section.blk{padding-block:28px}
 html[data-skin=aero] .mm,html[data-skin=glass] .mm,html[data-skin=custom] .mm{background:color-mix(in srgb,var(--bg) 85%,transparent)}
 .mm button{justify-content:flex-start;border:0;background:transparent;min-height:36px;font-size:14px}
 .mm button:hover{background:var(--panel)}
-.ctxm{position:fixed;bottom:auto;right:auto;z-index:50;display:grid;min-width:190px}
-.ctxm[hidden]{display:none}
+.ctxm{position:fixed;inset:auto;margin:0;color:var(--ink);overflow:visible;z-index:50;display:grid;min-width:190px}
+.ctxm:not(:popover-open){display:none}
 /* Done and Close: the way out of a window, easy to spot */
 #tClose,#triClose,#addClose,#spClose,#firstClose,#anaClose{background:color-mix(in srgb,#ef4444 14%,transparent)!important;border:1px solid color-mix(in srgb,#ef4444 60%,transparent)!important;color:var(--ink)!important}
 #tClose:hover,#triClose:hover,#addClose:hover,#spClose:hover,#firstClose:hover,#anaClose:hover{background:color-mix(in srgb,#ef4444 30%,transparent)!important}
@@ -376,7 +376,7 @@ html.tabLib #hero{display:none}
 .pline .eyebrow{margin:0}
 .pline .pn{font:700 21px/1.2 var(--hfont),"Segoe UI",sans-serif;cursor:pointer;text-shadow:0 1px 14px rgba(0,0,0,.45)}
 .pline .pn:hover{color:var(--acc)}
-.pline .why{margin:0;padding:4px 13px;border-radius:999px;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pline .why,.tpk .why{margin:0;padding:4px 13px;border-radius:999px;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .pline .acts{display:flex;gap:8px;flex-wrap:wrap}
 #hero:not(.empty) .ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;margin-bottom:18px}
 #hero:not(.empty) .ask>div{display:flex;align-items:center;gap:9px}
@@ -391,6 +391,33 @@ html[data-skin=y2k] #hero:not(.empty) .ask{padding:16px}
 html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
 #slots{margin-bottom:22px}
 /* first run: the big welcome comes first, no mood row */
+/* Tonight's pick, big (Steam-style): art and logo up top, a bar of facts under it */
+#hero .hb,#hero::before{transition:height .45s ease}
+#hero.picked .hb,#hero.picked::before{height:760px}
+#hero.picked::before{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 40%,transparent 72%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent 55%)}
+#hero.picked #pick{order:-1;margin-bottom:40px}
+.tpk{display:flex;flex-direction:column;gap:14px}
+.tpk .fb{min-height:360px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px}
+.tpk .frow{display:flex;align-items:center;gap:10px}
+.tpk .frow .eyebrow{margin:0}
+.tpk .flogo{max-width:min(520px,72%);max-height:180px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55));cursor:pointer}
+.tpk .fname{font-size:clamp(30px,4vw,52px);margin:0;cursor:pointer}
+.tpk .flogo:not(.gone)~.fname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tpk .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--bg) 62%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tpk .fbar .pri{min-height:44px;padding-inline:26px;font-size:16px}
+.tpk .fbar>button:last-child{margin-inline-start:auto}
+.fst{display:flex;flex-direction:column;gap:3px}
+.fst>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fst>b{font-size:14.5px;font-weight:600}
+.tpk .fdesc{display:flex;flex-direction:column;gap:8px;max-width:84ch}
+.tpk .fdesc .d{margin:0;font-size:14px;color:color-mix(in srgb,var(--ink) 82%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tpk .flast{margin:0;font-size:14px}
+.tpk .flast span{margin-right:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tpk.grow .fb{animation:featIn .5s ease both}
+.tpk.grow .fbar,.tpk.grow .fdesc{animation:featUp .45s .12s ease both}
+@keyframes featIn{from{min-height:0;opacity:0}}
+@keyframes featUp{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.tpk.grow .fb,.tpk.grow .fbar,.tpk.grow .fdesc{animation:none}}
 #hero.empty #pick{order:-1;padding:12px 0 26px;max-width:760px}
 #hero.empty .ask{display:none}
 .slot.tonight{outline:2px solid var(--acc);outline-offset:2px}
@@ -430,7 +457,7 @@ html.tabLib #libSec{padding-top:64px}
 .card.fp.rich .cvw img,.card.fp.rich .cvw .ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;z-index:0}
 .card.fp.rich .cvw img{z-index:1}
 .card.fp.rich .cvw .vb{position:absolute;left:8px;top:8px;z-index:2}
-.card.fp.rich .cvw .ni{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;display:inline-flex;gap:4px;align-items:center}
+.card.fp.rich .cvw .ni{position:absolute;left:8px;right:auto;bottom:8px;z-index:2;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;display:inline-flex;gap:4px;align-items:center}
 .card.fp.rich .cvw .ni svg{width:12px;height:12px;fill:currentColor}
 .card.fp.rich .fx{font-size:12px;color:var(--mute);line-height:1.45}
 .card.fp.rich:hover .cvw,.card.fp.rich:focus-visible .cvw{box-shadow:0 0 0 2px var(--acc)}
@@ -464,6 +491,37 @@ html.tabLib #libSec{padding-top:64px}
 .card.fp.rich .fx{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.fp.rich .cvw .ni{padding:4px}
 .card.fp small{font-size:11.5px;color:var(--mute)}
+/* The slot picker: five covers, the one in focus lifts and glows, its art fills the window and one strip says what matters */
+#first.rich{position:relative;isolation:isolate;overflow:hidden;padding:24px 26px 18px}
+.fpbg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.fpbg img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(26px) saturate(1.35);opacity:0;transition:opacity .55s ease}
+.fpbg img.in{opacity:1}
+.fpbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),color-mix(in srgb,var(--bg) 78%,transparent))}
+#first.rich h3{margin:0 0 2px;font-size:22px;padding-right:110px}
+#first.rich .fnote{background:none;border:0;padding:0;margin:0 0 16px;color:var(--mute);font-size:13px}
+#first.rich .fnote::before{content:none}
+#first.rich .fprow{position:absolute;top:20px;right:22px;margin:0}
+.firstl.rich{gap:16px;margin:0 0 16px;padding:10px 4px 4px;overflow:visible}
+.card.fp.rich{animation:fpIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms);transition:opacity .25s,filter .25s}
+.card.fp.rich .cvw{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.firstl.hasf .card.fp.rich:not(.on){opacity:.55;filter:saturate(.6)}
+.card.fp.rich.on .cvw{transform:translateY(-8px) scale(1.035);box-shadow:0 0 0 2px var(--kc),0 18px 44px color-mix(in srgb,var(--kc) 45%,transparent)}
+.card.fp.rich:hover .cvw,.card.fp.rich:focus-visible .cvw{box-shadow:0 0 0 2px var(--kc),0 18px 44px color-mix(in srgb,var(--kc) 45%,transparent)}
+@keyframes fpIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.fpinfo{display:flex;align-items:center;gap:12px 14px;margin:0 0 14px;padding:14px 16px;min-height:92px;border-radius:14px;background:color-mix(in srgb,var(--bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fpinfo.swap .fpi{animation:fpSwap .3s ease both}
+@keyframes fpSwap{from{opacity:0;transform:translateX(-6px)}}
+.fpinfo .fpi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.fpinfo .flogo{max-height:54px;max-width:min(320px,100%);object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+.fpinfo .fname{font:700 20px/1.2 var(--hfont),"Segoe UI",sans-serif}
+.fpinfo .flogo:not(.gone)~.fname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fpinfo .fpr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;color:var(--mute)}
+.fpinfo .fpr .why{color:var(--ink);padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--kc) 20%,transparent);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent)}
+.fpinfo .pri{min-height:46px;padding-inline:24px;font-size:15px;white-space:nowrap}
+#first.rich .fpmore{margin:0;gap:8px}
+#first.rich .fpmore .ftip{margin:0 0 0 auto;padding:0}
+@media (max-width:760px){.fpinfo{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.card.fp.rich,.fpinfo.swap .fpi{animation:none}.card.fp.rich .cvw,.fpbg img{transition:none}}
 .card.fp:hover img,.card.fp:focus-visible img{box-shadow:0 0 0 2px var(--acc)}
 #tour{max-width:min(540px,92vw);width:540px}
 #tour h3{margin:4px 0 10px}
@@ -618,6 +676,22 @@ html[data-skin=aero] #det .dh::after,html[data-skin=y2k] #det .dh::after,html[da
 @keyframes spFlash{0%{opacity:1}100%{opacity:0}}
 @keyframes spPop{0%{scale:.6}60%{scale:1.25}100%{scale:1}}
 @media (prefers-reduced-motion: reduce){#spin.spinning.shake,#spin.spinning.shake .reel,#spin.lv5 .reel::before,#spin.burst .rc.win{animation:none}}
+#first{--lv:0}
+#first.spinning{box-shadow:0 0 calc(var(--lv)*14px) calc(var(--lv)*3px) color-mix(in srgb,var(--acc) 70%,transparent)}
+#first.spinning .reel{box-shadow:inset 0 0 calc(var(--lv)*10px) color-mix(in srgb,var(--acc) 45%,transparent)}
+#first.spinning.shake .reel{animation:spShake calc(170ms - var(--lv)*18ms) linear infinite}
+#first.spinning.shake{animation:spShake calc(260ms - var(--lv)*25ms) linear infinite;--sh:calc(var(--lv)*.6px)}
+#first.spinning.shake .reel{--sh:calc(var(--lv)*1.1px)}
+#first.lv5 .reel::before{content:"";position:absolute;left:50%;top:50%;width:1100px;height:1100px;margin:-550px 0 0 -550px;background:repeating-conic-gradient(color-mix(in srgb,#ffcf5a 38%,transparent) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);animation:spRays 4s linear infinite;pointer-events:none;z-index:0}
+#first.lv5 .reel-strip{position:relative;z-index:1}
+#first.lv5 .sn{color:#ffcf5a}
+#first.burst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,#ffe39a 85%,transparent),transparent 65%);animation:spFlash 1.4s ease-out forwards;pointer-events:none}
+#first.burst .rc.win{animation:spPop .7s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion: reduce){#first.spinning.shake,#first.spinning.shake .reel,#first.lv5 .reel::before,#first.burst .rc.win{animation:none}}
+.fpreel{height:clamp(270px,40vh,390px);margin:0 -26px 16px}
+.fpreel .rc{flex-basis:clamp(150px,13vw,200px)}
+#first .rc.win{box-shadow:0 0 0 3px var(--kc),0 16px 40px color-mix(in srgb,var(--kc) 50%,transparent)}
+#first .reel-mark::before{border-top-color:var(--kc)}#first .reel-mark::after{border-bottom-color:var(--kc)}
 #themes{max-width:min(780px,94vw);width:100%}
 .stop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .stop h3{margin:0}.stop .seg{flex:0 1 auto;flex-wrap:wrap}.stop .seg button{flex:1 0 auto;padding:4px 12px}
@@ -1128,7 +1202,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  <div class="row"><button type="button" class="ghost" id="infoNone">Remove info</button><button type="button" class="ghost" id="infoClose" style="margin-inline-start:auto">Close</button></div>
 </dialog>
 <dialog id="spin" aria-label="Spin for a game" data-title="Spin"><h3 id="spT">Can't decide?</h3><div class="reel" id="spReel" aria-hidden="true"><div class="reel-strip" id="spStrip"></div><i class="reel-mark"></i></div><div class="sn" id="spName" aria-live="polite"></div><div class="sv" id="spV"></div><div class="row"><button type="button" class="pri" id="spSlot" hidden>Put it in the slot</button><button type="button" id="spOpen">See details</button><button type="button" id="spAgain">Spin again</button><button type="button" class="ghost" id="spClose">Close</button><button type="button" class="ghost sm icon" id="spSnd" aria-pressed="true"></button><select id="spSndV" aria-label="Spin sound"><option value="classic">Classic</option><option value="wood">Wooden</option><option value="arcade">Arcade</option><option value="chime">Chimes</option></select></div></dialog>
-<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><div id="firstList" class="firstl"></div><div id="firstMore" class="fpmore" hidden><span>Not feeling these?</span><button type="button" class="pri" data-fpspin><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Let it spin</button><button type="button" data-fplib>Choose from the library</button></div><p id="firstNote" class="fnote" hidden>Five on purpose: pick one, give it an evening, then decide.</p><p id="firstTip" class="ftip" hidden></p><div class="row"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
+<dialog id="first" aria-label="Pick your first game" data-title="Pick your first game"><div class="fpbg" id="fpBg" aria-hidden="true"></div><h3 id="firstH">Pick your first game</h3><p class="mute" id="firstSub">One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.</p><p id="firstNote" class="fnote" hidden></p><div id="firstList" class="firstl"></div><div class="reel fpreel" id="fpReel" aria-hidden="true" hidden><div class="reel-strip" id="fpStrip"></div><i class="reel-mark"></i></div><div id="fpInfo" class="fpinfo" hidden></div><div id="firstMore" class="fpmore" hidden><span>Not these?</span><button type="button" class="sm" data-fpspin><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Spin</button><button type="button" class="sm" data-fplib>Browse the library</button><button type="button" class="sm ghost" data-fpback hidden>Back to the five</button><p id="firstTip" class="ftip" hidden></p></div><div class="row fprow"><button type="button" class="ghost" id="firstLib">Browse the whole library instead</button><button type="button" id="firstClose" style="margin-inline-start:auto">Close</button></div></dialog>
 <dialog id="libPick" aria-label="Choose from the library" data-title="Library"><div class="lpTop"><div><h3 id="lpH">Choose a game</h3><p class="mute">Click a game to put it in the slot. Take one that catches your eye: you can always swap it later.</p></div><button type="button" id="lpClose">Back</button></div><div id="lpBody"></div></dialog>
 <dialog id="tour" aria-label="How Play next works" data-title="How it works"><div id="tourBody"></div><div class="tour-dots" id="tourDots" aria-hidden="true"></div><div class="row"><button type="button" class="ghost" id="tourSkip">Skip</button><button type="button" id="tourBack" style="margin-inline-start:auto">Back</button><button type="button" class="pri" id="tourNext">Next</button></div></dialog>
 <dialog id="themes" aria-label="Settings" data-title="Settings">
@@ -1159,7 +1233,7 @@ html[data-skin=arcade] .eyebrow{border-radius:4px}
  </div>
  <div class="row" style="justify-content:flex-end"><button type="button" id="tClose">Done</button></div>
 </dialog>
-<div id="ctxMenu" class="mm ctxm" role="menu" hidden></div>
+<div id="ctxMenu" class="mm ctxm" role="menu" popover="manual"></div>
 <dialog id="ana" aria-label="Analysis" data-title="Analysis"><h3>Analysis</h3>
  <h4 class="gh">Your week</h4><p class="mute" id="weekSub">Where your playtime went over the last 7 days, read from Steam.</p><div id="week"></div>
  <h4 class="gh">All time</h4><div id="anaAll"></div>

@@ -13,11 +13,12 @@ Your four games are the front page. Tell it who's playing and how much time and 
 
 ## Features
 
-- **Choose your categories**: new users start empty and pick up to four from a catalog: the classics (Long-haul, Variety, Burst, Duo), moods (Comfort pick, Cozy, Wind down, Brain off, Adrenaline, Party) and genres (Puzzle, Story, Strategy, Explore, Horror). Swap one for another any time, or make your own with a name, colour, the Steam tags it looks for and when it should be picked
-- **Fill an open slot**: click an empty slot for its 5 best picks right now, with covers, review scores, playtime and achievements. Don't like them? Spin, or choose from the library, which opens on top filtered to that slot
+- **Choose your categories**: new users start empty and pick up to four from a catalog: the classics (Long-haul, Variety, Burst, Duo), moods (Comfort pick, Cozy, Wind down, Brain off, Adrenaline, Party) and genres (Puzzle, Story, Strategy, Explore, Horror). Swap one for another any time, or make your own with a name, colour, the Steam tags it looks for and when it should be picked. A game shows up in every category its tags fit (a roguelike can be Burst and Brain off) but takes one slot at a time
+- **Tonight's pick, Steam style**: set your time and energy and the pick opens as a banner with the game's art and logo, a bar with Play, last played, play time, achievements and reviews, and what it's about. Right-click any game to make it your own pick for tonight
+- **Fill an open slot**: click an empty slot for 5 picks: games you never started or left halfway get a push, your taste (from what you finished, played a lot or dropped) counts, look-alikes are spread out, and the five change a little each time. The one in focus fills the window with its art. Don't like them? Spin right there, or choose from the library, which opens on top filtered to that slot
 - **Home and Library**: Home is just your slots, tonight's pick and how you're feeling; the library has its own tab, so choosing never takes over
 - **Who's playing**: Solo, or Co-op with 2, 3 or 4 players. With 3 or more it looks for party games
-- **Right-click a game** for Play, Put in a slot, Details, Rename, Mark finished, Drop and more. Or drag a game onto a slot. Games in a slot stay visible in the library, marked Playing now
+- **Right-click a game** anywhere, also in the slot picker, for Play, Put in a slot, Details, Rename, Mark finished, Drop and more. Or drag a game onto a slot. Games in a slot stay visible in the library, marked Playing now
 - **Steam import**: reads your games, playtime and collections from Steam on your PC and sorts them into slots by their Steam tags. After the one-time full-library import, games that aren't on it (free weekends, refunds from your play history) are marked "Not sure you own it" and never suggested. If Steam says "No licenses" when you install a game, one click marks it as not yours
 - **Ratings**: Steam reviews and Metacritic, summed up as Masterpiece, Acclaimed, Well liked or Divisive
 - **Couch co-op**: finds games with split or shared-screen co-op, and Spin can pick one for the two of you

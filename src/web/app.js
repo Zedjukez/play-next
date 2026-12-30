@@ -63,18 +63,26 @@ const LONG=['JRPG','Story Rich','RPG','Visual Novel','Party-Based RPG','CRPG','A
 const MID=['Metroidvania','Adventure','Puzzle','Platformer','Puzzle Platformer','2D Platformer','3D Platformer','Cozy','Farming Sim','Life Sim','Simulation','City Builder','Colony Sim','Management','Strategy','Exploration','Point & Click','Detective','Mystery','Sandbox','Building','Survival','Hidden Object','Relaxing','Casual','Short','Racing','Sports','Rhythm','Stealth','Hack and Slash',"Beat 'em up",'Action-Adventure'];
 const isCouch=g=>(M(g).couch|0)===2;
 // m: Steam info for the game (its couch value says whether it has split/shared-screen co-op).
-function guess(tags,m){
+// baseOnly: just the built-in kinds, never one of your own categories.
+function guess(tags,m,baseOnly){
  tags=tags||[];
- // Your own categories come first: a game with one of their tags (among its top ones) goes there.
- const lc=tags.slice(0,8).map(t=>t.toLowerCase());
- for(const c of cats())if(c.tags?.length&&c.tags.some(t=>lc.includes(t.toLowerCase())))return c.id;
  // Built-in kinds you removed are skipped, so the game falls through to the next rule.
  if(KINDS.social&&(m?.couch|0)===2&&tags.slice(0,6).some(t=>COOP.includes(t)))return'social';
- if(!tags.length)return'unsorted';
  if(KINDS.burst&&tags.some(t=>BURST.includes(t)))return'burst';
  if(KINDS.long&&tags.slice(0,5).some(t=>LONG.includes(t)))return'long';
  if(KINDS.mid&&tags.slice(0,5).some(t=>MID.includes(t)))return'mid';
+ // Then your own categories: a game with one of their tags (among its top ones) goes there.
+ if(!baseOnly)for(const c of cats())if(catHas(c,tags))return c.id;
  return'unsorted';
+}
+const catHas=(c,tags)=>{if(!c.tags?.length)return false;const lc=c.tags.map(t=>t.toLowerCase());return tags.slice(0,8).some(t=>lc.includes(t.toLowerCase()))};
+// A game sits in its own kind, and also in every category its tags fit: a roguelike can be in Burst and in Brain off. It still takes one slot at a time.
+// A built-in kind only adds games Play next sorted itself (or ones in a category of yours), never one you put in another built-in kind by hand.
+function inCat(g,k){
+ if(g.kind===k)return true;
+ const c=catOf(k);
+ if(c){const own=PRESETS.find(p=>p.id===k)?.own;return own?own(g):catHas(c,tagsOf(g))}
+ return BASE.includes(k)&&(g.auto||!!catOf(g.kind))&&guess(tagsOf(g),M(g),true)===k;
 }
 /* ---------- saving ---------- */
 let saveT,setT;
@@ -110,7 +118,11 @@ const IDEAS=[
 const TIMEW={15:'15 minutes',30:'Half an hour',60:'An hour',120:'A long session'};
 function idea(g){const t=+settings.ctx.time;if(!TIMEW[t])return null;
  for(const tag of tagsOf(g).slice(0,10)){const i=IDEAS.find(x=>x[0].includes(tag));if(i)return`${TIMEW[t]}: ${i[1][t<=30?0:t===60?1:2]}`}return null}
+// A game you made tonight's pick yourself (right-click): it wins for 12 hours, until Another one or Clear.
+const pinned=()=>{const p=settings.pin;if(!p||!(Date.now()-p.t<12*36e5))return null;const g=games.find(x=>x.id===p.id);return g&&(g.status==='slot'||g.status==='backlog')?g:null};
+const unpin=()=>{if(settings.pin){delete settings.pin;saveSettings()}};
 function suggest(){
+ const P=pinned();if(P)return{g:P,why:idea(P)||'You picked this one. Enjoy it.',alt:true,pin:true};
  const {time,energy,who}=settings.ctx;
  if(who==='duo'&&players()>2)return null;
  if(who==='duo'){const D=slot('social');if(D)return{g:D,why:D.note?'Couch time. Pick up where you two left off.':'Couch time. Your game for the two of you.'};const c=cats().find(c=>c.duo&&slot(c.id));return c?{g:slot(c.id),why:`Couch time. Your ${c.n} game for the two of you.`}:null}
@@ -143,7 +155,7 @@ function fit(g){
  const duo=who==='duo',party=players()>2;
  if(party?!isParty(g):duo&&!(isCouch(g)||g.kind==='social'||catOf(g.kind)?.duo))return null;
  let s=50;const why=[];
- const shortish=g.kind==='burst'||top(SHORTS),longish=g.kind==='long'||top(LONGS),chill=top(CHILL),hard=top(HARD),story=top(STORY);
+ const hb=+g.hours||0,shortish=g.kind==='burst'||top(SHORTS)||(hb>0&&hb<=6),longish=g.kind==='long'||top(LONGS)||(hb>=30&&g.kind!=='burst'),chill=top(CHILL),hard=top(HARD),story=top(STORY);
  if(duo){s+=15;why.push(party?'party game':'couch co-op')}
  if(t){
   if(t<=30){if(shortish){s+=25;why.push('quick to play')}if(longish){s-=30}if(g.kind==='mid')s+=t===30?5:-5}
@@ -202,7 +214,7 @@ addEventListener('resize',fsArrows);
 $('fitStrip').addEventListener('click',e=>{const a=e.target.closest('[data-fsdir]');if(a){const r=$('fsRow');r.scrollBy({left:+a.dataset.fsdir*Math.max(200,r.clientWidth*.8),behavior:smooth()});return}if(e.target.closest('[data-fitall]'))$('fitAll')?.click()});
 function renderPick(){
  const p=$('pick'),h=$('hero');
- h.querySelector('img.hb')?.remove();h.classList.remove('empty');$('ctxAnother').hidden=true;
+ h.querySelector('img.hb')?.remove();h.classList.remove('empty','picked');$('ctxAnother').hidden=true;
  if(!loaded){p.innerHTML='<div class="eyebrow">Loading…</div>';return}
  const slotted=SLOTS.map(slot).filter(Boolean);
  if(games.length&&!SLOTS.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Make it yours</div><h1>Choose your categories</h1><p class="why">What do you want on the go? A long story game, something cozy, a quick run… Pick up to ${SLOT_MAX}. Each one gets a slot, and you can swap them any time.</p><div class="acts"><button type="button" class="pri" data-addcat>Choose categories</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
@@ -213,9 +225,19 @@ function renderPick(){
  if(bg)h.insertAdjacentHTML('afterbegin',bg);
  if(!s&&players()>2){const n=players(),c=lib().filter(isParty).length;p.innerHTML=pline(`${dayPart().eye} · ${n} players`,'Party time',c?`You have ${c} party ${c===1?'game':'games'} for ${n} people. Spin one, or see the row below.`:'No party games found yet. Games with the Party Game or Local Multiplayer tag on Steam show up here.',c?'<button type="button" class="pri sm" data-spinkind="party">Spin for the group</button>':'');return}
  if(!s&&settings.ctx.who==='duo'){const dk=KINDS.social?'social':cats().find(c=>c.duo)?.id,c=dk?spinPool(dk).length:0;p.innerHTML=pline(`${dayPart().eye} · Together`,'What should we play?',c?`You have ${c} ${c===1?'game':'games'} ${dk==='social'?'with couch co-op or in your Duo list':`in ${esc(KINDS[dk].n)}`}. Spin one, or fill the ${esc(KINDS[dk]?.n||'Duo')} slot.`:`Nothing for two yet. Put a couch co-op game in your library under ${esc(KINDS[dk]?.n||'Duo')}.`,(c?`<button type="button" class="pri sm" data-spinkind="${dk}">Spin for us</button>`:'')+'<button type="button" class="sm" data-fill="couch">See couch co-op games</button>');return}
+ if(!s)renderPick.id=null;
  if(!s){p.innerHTML=pline(dayPart().eye,'What should I play?','Pick how much time and energy you have below, and you get one of your games.');return}
- p.innerHTML=pline(`${dayPart().eye} · ${esc(KINDS[g.kind].n)}`,esc(g.name),esc(s.why),'',g.id);
+ p.innerHTML=feat(g,s);h.classList.add('picked');
+ if(renderPick.id!==g.id){renderPick.id=g.id;p.firstElementChild.classList.add('grow')}
  if(s.alt){$('ctxAnother').hidden=false;$('ctxAnother').dataset.another=g.id}
+}
+// Tonight's pick, big: the game's art and logo, a Steam-style bar of facts, then what it's about.
+function feat(g,s){
+ const m=M(g),a=achOf(g),d=m.desc||g.desc,n=lastEntry(g),mn=g.minutes||0,st=(l,v)=>`<div class="fst"><span>${l}</span><b>${v}</b></div>`;
+ const logo=g.steam&&host?`<img class="flogo" alt="" data-open="${g.id}" src="https://steamart.test/${esc(g.steam)}/logo.png" data-fb="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(g.steam)}/logo.png">`:'';
+ return `<div class="tpk"><div class="fb"><div class="frow"><span class="eyebrow">${dayPart().eye} · ${s.pin?'Your pick':esc(KINDS[g.kind]?.n||'Unsorted')}</span>${QH}</div>${logo}<h1 class="fname" data-open="${g.id}" data-id="${g.id}" role="button" tabindex="0" title="Details">${esc(g.name)}</h1><p class="why">${esc(s.why)}</p></div>
+ <div class="fbar">${playBtn(g,'pri')}${st('Last played',g.last?ago(g.last).replace(/^./,c=>c.toUpperCase()):'Never')}${st('Play time',mn>=60?(mn/60).toFixed(1).replace(/\.0$/,'')+' hours':mn?mn+' min':'None yet')}${a?st('Achievements',`${a.got} / ${a.total}`):''}${g.hours?st('To beat',`~${esc(g.hours)}h`):''}${badge(g)?st('Reviews',badge(g)):''}<button type="button" data-open="${g.id}">Details</button></div>
+ ${d||n?`<div class="fdesc">${n?`<p class="flast"><span>Last time</span>${esc(n.text)}</p>`:''}${d?`<p class="d">${esc(d)}</p>`:''}${chips(g,5)}</div>`:''}</div>`;
 }
 function renderSlots(){
  const add=Array.from({length:Math.max(0,SLOT_MAX-SLOTS.length)},(_,i)=>`<article class="slot open addc" data-addcat style="--kc:var(--acc)" title="Add a category"><div class="art"><button type="button" class="plus" data-addcat aria-label="Add a category"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Add a category</h3><p>${i||SLOTS.length?'Room for one more.':'Long-haul, Cozy, Burst… pick what fits how you play.'}</p><div class="btns"><button type="button" class="sm" data-addcat>Choose a category</button></div></div></article>`).join('');
@@ -235,8 +257,8 @@ function renderSlots(){
 }
 // Someday games (from Sort backlog) stay out of the way: not in counts, Spin or Fits tonight, only under the Someday filter.
 // lib: what Play next picks from. libAll: what the library shows, which also has your slot games and games you may not own.
-const lib=k=>games.filter(g=>g.status==='backlog'&&g.tri!=='later'&&!unsure(g)&&(!k||g.kind===k));
-const libAll=k=>games.filter(g=>(g.status==='backlog'&&g.tri!=='later'||g.status==='slot')&&(!k||g.kind===k));
+const lib=k=>games.filter(g=>g.status==='backlog'&&g.tri!=='later'&&!unsure(g)&&(!k||inCat(g,k)));
+const libAll=k=>games.filter(g=>(g.status==='backlog'&&g.tri!=='later'||g.status==='slot')&&(!k||inCat(g,k)));
 const laterList=()=>games.filter(g=>g.status==='backlog'&&g.tri==='later');
 // What a slot's Spin picks from. Duo also includes any couch co-op game in the library.
 const spinPool=k=>k==='party'?lib().filter(isParty):k==='social'?lib().filter(g=>g.kind==='social'||isCouch(g)):lib(k);
@@ -447,6 +469,7 @@ async function act(a,id,kindIn){
   change([[cp(g),{...g,last:now}]],`Launching ${g.name}. Have fun.`);return}
  if(a==='install'){INSTWAIT={id:g.id,at:Date.now()};host?.postMessage({type:'install',appid:g.steam});toast(`Opening Steam to install ${g.name}.`);return}
  if(a==='store'){host?.postMessage({type:'store',appid:g.steam});return}
+ if(a==='pin'){settings.pin={id:g.id,t:now};saveSettings();renderHero();showTab('home');toast(`${g.name} is your pick for ${dayPart().phrase}. Another one or Clear goes back to Play next's picks.`);return}
  if(a==='log'){change([[cp(g),{...g,last:now}]],`Logged a session of ${g.name}.`);if(g.status==='slot'){const t=$('n-'+g.id);t&&t.focus()}}
  if(a==='finish'){
   if(g.status==='slot'){change([[cp(g),{...g,status:'done',ended:now}]],`${g.name} finished. Nice.`);return}
@@ -487,8 +510,8 @@ async function act(a,id,kindIn){
 function landed(k){if(TAB!=='lib')return;showTab('home');setTimeout(()=>pulse(document.querySelector(`.slot[data-dk="${k}"]`)),80)}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-addcat]')){remember();catsPick();if(!$('cats').open)$('cats').showModal();return}
- const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b.dataset.id);return}
- const sk=e.target.closest('[data-spinkind]');if(sk){spin(sk.dataset.spinkind);return}
+ const b=e.target.closest('[data-act]');if(b){if(b.closest('#ctxMenu'))for(const d of ['libPick','first'])if($(d).open)$(d).close();act(b.dataset.act,b.dataset.id,b.dataset.k);return}
+ const sk=e.target.closest('[data-spinkind]');if(sk){const k=sk.dataset.spinkind;if(sk.closest('.slot.open')&&KINDS[k]&&lib(k).length){firstPick(k);fpSpin()}else spin(k);return}
  const f=e.target.closest('[data-fill]');if(f&&f.closest('.slot.open')&&lib(f.dataset.fill).length){firstPick(f.dataset.fill);return}if(f){remember();kf=f.dataset.fill;SHOW=120;renderLists();toLib();return}
  const p=e.target.closest('[data-kf]');if(p){remember();kf=p.dataset.kf;SHOW=120;renderLists();return}
  const st=e.target.closest('[data-store]');if(st){host?.postMessage({type:'store',appid:st.dataset.store});return}
@@ -516,24 +539,28 @@ document.addEventListener('click',e=>{const d=e.target;if(d.tagName!=='DIALOG'||
 let ctxFrom=null;
 function ctxItems(g){
  const b=(a,t)=>`<button type="button" role="menuitem" data-act="${a}" data-id="${g.id}">${t}</button>`,hr='<hr>',st=g.status;
+ const pin=pinned()?.id===g.id?'':b('pin',`Make it my pick for ${dayPart().phrase}`);
  const play=playBtn(g,'').replace('<button ','<button role="menuitem" '),det=`<button type="button" role="menuitem" data-open="${g.id}">Details</button>`,store=g.steam&&host?b('store','Steam store page'):'';
- if(st==='slot')return play+b('log','I played it')+det+b('rename','Rename')+hr+b('finish','Mark finished')+b('shelve','Shelve for later')+b('drop','Drop it')+(store&&hr+store);
+ if(st==='slot')return play+pin+b('log','I played it')+det+b('rename','Rename')+hr+b('finish','Mark finished')+b('shelve','Shelve for later')+b('drop','Drop it')+(store&&hr+store);
  if(st==='done'||st==='dropped')return b('revive','Back to library')+det+b('rename','Rename')+(store&&hr+store);
- return play+b('promote','Put in a slot')+det+b('rename','Rename')+(unsure(g)?b('mine','I own it'):g.steam?b('notmine','Not mine on Steam'):'')+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
+ return play+pin+b('promote','Put in a slot')+det+b('rename','Rename')+(unsure(g)?b('mine','I own it'):g.steam?b('notmine','Not mine on Steam'):'')+(g.tri==='later'?b('unlater','Back from Someday'):'')+hr+b('finish','Mark finished')+b('drop','Drop it')+store+hr+b('remove','Remove');
 }
 function openCtx(g,x,y,from){
- const m=$('ctxMenu');ctxFrom=from;
- m.innerHTML=`<div class="ch">${esc(g.name)}</div>`+ctxItems(g);m.hidden=false;
+ const m=$('ctxMenu');closeCtx();ctxFrom=from;
+ // In a window (like the slot picker) the rest of the page can't be clicked, so the menu moves into it; as a popover it shows on top.
+ const d=from.closest('dialog[open]'),k=d?.id==='first'?FP:d?.id==='libPick'?LP:null;(d||document.body).append(m);
+ m.innerHTML=`<div class="ch">${esc(g.name)}</div>`+ctxItems(g);m.showPopover();
+ if(k)m.querySelector('[data-act="promote"]')?.setAttribute('data-k',k);
  const r=m.getBoundingClientRect();
  m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+'px';m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+'px';
  m.querySelector('button')?.focus({preventScroll:true});
 }
-function closeCtx(back){const m=$('ctxMenu');if(m.hidden)return;m.hidden=true;if(back)ctxFrom?.focus?.({preventScroll:true})}
+function closeCtx(back){const m=$('ctxMenu');if(!m.matches(':popover-open'))return;m.hidePopover();if(back)ctxFrom?.focus?.({preventScroll:true})}
 document.addEventListener('contextmenu',e=>{
  if(e.target.closest('#ctxMenu'))return e.preventDefault();
- const el=e.target.closest('[data-open],[data-drag]'),g=el&&byId(el.dataset.open||el.dataset.drag);
- // Text boxes keep the normal copy and paste menu; dialogs sit above this menu, so they keep theirs too.
- if(!g||e.target.closest('input,textarea,select,dialog')){closeCtx();return}
+ const el=e.target.closest('[data-open],[data-drag],[data-fp]'),g=el&&byId(el.dataset.open||el.dataset.drag||el.dataset.fp);
+ // Text boxes keep the normal copy and paste menu.
+ if(!g||e.target.closest('input,textarea,select')){closeCtx();return}
  e.preventDefault();
  // The menu key and Shift+F10 come with no mouse position: open next to the game instead.
  let x=e.clientX,y=e.clientY;if(!x&&!y){const r=el.getBoundingClientRect();x=r.left+12;y=r.top+24}
@@ -549,7 +576,7 @@ $('ctxMenu').addEventListener('keydown',e=>{
 addEventListener('scroll',()=>closeCtx(),{passive:true});addEventListener('resize',()=>closeCtx());addEventListener('blur',()=>closeCtx());
 $('pick').addEventListener('keydown',e=>{const n=e.target.closest('.pn[data-open]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(n.dataset.open)}});
 // Another one: the next game from your slots (the button sits in the mood row).
-$('ctxAnother').onclick=()=>{HSKIP.add($('ctxAnother').dataset.another);renderPick();markTonight();if(!$('ctxAnother').hidden)$('ctxAnother').focus()};
+$('ctxAnother').onclick=()=>{if(pinned())unpin();else HSKIP.add($('ctxAnother').dataset.another);renderPick();markTonight();if(!$('ctxAnother').hidden)$('ctxAnother').focus()};
 // The menu's empty space shows what you said about right now, or nudges you to say it.
 function renderMood(){const c=settings.ctx,TL={15:'15 min',30:'30 min',60:'1 hour',120:'2+ hours'},EL={low:'Wiped out',ok:'Okay',high:'Locked in'},n=players();
  $('railMood').innerHTML=c.time&&c.energy?`<small>Right now</small><b>${n>2?n+' players':n===2?'Co-op':'Solo'} · ${TL[c.time]} · ${EL[c.energy]}</b><span>Change</span>`:`<small>Right now</small><b>How are you feeling?</b><span>Set your time and energy for a better pick</span>`}
@@ -567,7 +594,7 @@ $('anaBtn').onclick=()=>{remember();renderWeek();renderAna();$('ana').showModal(
 $('anaClose').onclick=()=>$('ana').close();
 $('ana').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('ana').close()});
 $('nPl').onchange=e=>{settings.ctx.n=+e.target.value;HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
-$('ctxClear').onclick=()=>{settings.ctx={time:null,energy:null,who:'solo',n:2};HSKIP.clear();saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
+$('ctxClear').onclick=()=>{settings.ctx={time:null,energy:null,who:'solo',n:2};HSKIP.clear();delete settings.pin;saveSettings();setChips();renderHero();if(settings.fit)renderLists()};
 // How many players: 2 is co-op (your Duo slot), 3 or 4 is a party.
 const players=()=>settings.ctx.who==='duo'?(+settings.ctx.n||2):1;
 const PARTY=['Party Game','Party','4 Player Local','Local Multiplayer'];
@@ -832,16 +859,15 @@ function catsPick(swap){
  <div class="row"><button type="button" data-cat="new"${full||own?' disabled':''}>Make your own</button><button type="button" data-cat="list" style="margin-inline-start:auto">Back</button></div>`;
  $('catsBody').dataset.swap=swap||'';
 }
-async function addPreset(p){
+function addPreset(p){
  const c={id:p.id,n:p.n,d:p.d,c:p.c,tags:[...p.tags],times:p.times||TIMES.map(x=>x[0]),energy:p.energy||ENERGY.map(x=>x[0]),duo:!!p.duo};
- settings.cats=[...cats().filter(x=>x.id!==c.id),c];saveSettings();syncCats();render();toast(`Added ${c.n}. It has its own slot under Now playing.`);
- const lc=c.tags.map(t=>t.toLowerCase());
- await offerMove(c.id,c.n,p.own||(g=>tagsOf(g).slice(0,8).some(t=>lc.includes(t.toLowerCase()))),p.why||'These have one of its tags');
+ settings.cats=[...cats().filter(x=>x.id!==c.id),c];saveSettings();syncCats();render();toast(`Added ${c.n}. ${fitsMsg(c.id)}`);
 }
+const fitsMsg=k=>{const n=lib(k).length;return n?`${n} of your games fit it, and they stay in their other categories too.`:'None of your games fit it yet.'};
 // Add a category from the catalog, after removing the one it replaces (if any).
 async function pickCat(id,swap){
  if(swap&&!(await (BASE_ALL.includes(swap)?hideBase(swap):delCat(swap))))return;
- if(BASE_ALL.includes(id))await restoreBase(id);else{const p=PRESETS.find(x=>x.id===id);if(p)await addPreset(p)}
+ if(BASE_ALL.includes(id))restoreBase(id);else{const p=PRESETS.find(x=>x.id===id);if(p)addPreset(p)}
  if($('cats').open)catsList();
 }
 const warnBox=()=>`<div class="warnc" role="note"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></svg><span>${esc(CAT_WARN)}</span></div>`;
@@ -861,7 +887,7 @@ function catsForm(id){
   <p class="cerr" id="cErr" role="alert"></p>
   <div class="row"><button type="submit" class="pri">Save</button><button type="button" data-cat="list">Cancel</button></div>
  </form>`:`
-  <div><label for="cTagIn">Steam tags it looks for (optional)</label><div class="ctags" id="cTags"></div><div class="ownrow"><input id="cTagIn" list="cTagList" autocomplete="off" placeholder="Type a tag, e.g. Horror, then Enter"><button type="button" id="cTagAdd">Add</button></div><datalist id="cTagList">${allTags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><p class="mute" style="font-size:13px;margin:4px 0 0">Games with one of these tags get sorted into this category when you add them, and you can move matching games from your library in one go.</p></div>
+  <div><label for="cTagIn">Steam tags it looks for (optional)</label><div class="ctags" id="cTags"></div><div class="ownrow"><input id="cTagIn" list="cTagList" autocomplete="off" placeholder="Type a tag, e.g. Horror, then Enter"><button type="button" id="cTagAdd">Add</button></div><datalist id="cTagList">${allTags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><p class="mute" style="font-size:13px;margin:4px 0 0">Games with one of these tags show up in this category, and stay in their other categories too.</p></div>
   <fieldset><legend>When should it be picked?</legend>
    <div class="cchk">${TIMES.map(([v,t])=>`<label class="chk"><input type="checkbox" name="cTime" value="${v}"${on(c?.times,v)?' checked':''}>${t}</label>`).join('')}</div>
    <div class="cchk">${ENERGY.map(([v,t])=>`<label class="chk"><input type="checkbox" name="cEn" value="${v}"${on(c?.energy,v)?' checked':''}>${t}</label>`).join('')}</div>
@@ -892,18 +918,9 @@ async function saveCat(){
  const c={id:CATF.id||'c'+Date.now().toString(36),n,d:$('cDesc').value.trim(),c:document.querySelector('[name=cCol]:checked')?.value||CAT_COLORS[0],tags:CATF.tags,times,energy,duo};
  settings.cats=old?cats().map(x=>x.id===c.id?c:x):[...cats(),c];saveSettings();syncCats();render();
  catsList();
- toast(old?`Saved ${n}.`:`Made ${n}. It has its own slot under Now playing.`);
- // Offer to move library games with its tags (only ones sorted automatically or unsorted, never ones you placed by hand).
- if(c.tags.length){const lc=c.tags.map(t=>t.toLowerCase());await offerMove(c.id,n,g=>tagsOf(g).slice(0,8).some(t=>lc.includes(t.toLowerCase())),'These have one of its tags')}
+ toast(old?`Saved ${n}.`:`Made ${n}. ${fitsMsg(c.id)}`);
 }
-// Asks whether to move matching library games into category k. Only games Play next sorted itself (or unsorted ones).
-async function offerMove(k,n,match,why){
- const M2=lib().filter(g=>g.kind!==k&&(g.auto||g.kind==='unsorted')&&match(g));
- if(!M2.length)return;
- const v=await ask(`Move ${M2.length} ${M2.length===1?'game':'games'} into ${n}?`,`<p>${esc(why)}: ${esc(M2.slice(0,6).map(g=>g.name).join(', '))}${M2.length>6?` and ${M2.length-6} more`:''}.</p><p class="mute">Only games Play next sorted by itself. Games you put in a category by hand stay where they are. You can undo this.</p>`,[{v:'yes',t:`Move ${M2.length===1?'it':'them'}`}]);
- if(v==='yes'){change(M2.map(g=>[cp(g),{...g,kind:k,auto:true}]),`Moved ${M2.length} ${M2.length===1?'game':'games'} into ${n}.`);if($('cats').open)catsList()}
-}
-// Removing a built-in kind: its games go where their tags point instead; bringing it back offers to move them back.
+// Removing a built-in kind: its games go where their tags point instead; bringing it back puts them back.
 async function hideBase(k){
  const n=KINDS[k].n,S=slot(k),L=games.filter(g=>g.kind===k&&g!==S);
  const v=await ask(`Remove ${n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} to the kind their tags point to instead (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p><p class="mute">${k==='social'&&!cats().some(c=>c.duo)?'"The two of us" goes away from the top too. ':''}You can add it back from Categories any time.</p>`,[{v:'yes',t:`Remove ${n}`}]);
@@ -911,14 +928,15 @@ async function hideBase(k){
  settings.hide=[...new Set([...(settings.hide||[]),k])];saveSettings();
  syncCats();render();catsList();toast(`Removed ${n}. Add it back any time under Categories.`);return true;
 }
-async function restoreBase(k){
+function restoreBase(k){
  settings.hide=(settings.hide||[]).filter(x=>x!==k);saveSettings();
- syncCats();render();catsList();const n=KINDS[k].n;toast(`${n} is back, with its own slot.`);
- await offerMove(k,n,g=>g.was===k||guess(tagsOf(g),M(g))===k,`These were in ${n} before, or their tags point to it`);
+ // Games that left when it was removed come back, unless you've placed them yourself since.
+ games=games.map(g=>g.was===k&&g.auto&&g.status!=='slot'?{...g,kind:k}:g);persist();
+ syncCats();render();catsList();toast(`${KINDS[k].n} is back, with its own slot. ${fitsMsg(k)}`);
 }
 async function delCat(id){
  const c=catOf(id);if(!c)return false;const S=slot(id),L=games.filter(g=>g.kind===id&&g!==S);
- const v=await ask(`Remove ${c.n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} back to the kind their tags point to (or Unsorted).`:'It has no games.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p>`,[{v:'yes',t:`Remove ${esc(c.n)}`}]);
+ const v=await ask(`Remove ${c.n}?`,`<p>${L.length?`Its ${L.length} ${L.length===1?'game goes':'games go'} back to the kind their tags point to (or Unsorted).`:'Games that fit it stay in their other categories.'}${S?` <b>${esc(S.name)}</b> leaves its slot and goes back to your library.`:''}</p>`,[{v:'yes',t:`Remove ${esc(c.n)}`}]);
  if(v!=='yes')return false;
  settings.cats=cats().filter(x=>x.id!==id);saveSettings();
  syncCats();// moves its games back (no undo for the category itself)
@@ -942,32 +960,105 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-first]');i
  else if(v==='tour'){$('themes').open&&$('themes').close();showTour()}
  else if(v==='pick')firstPick()});
 // FP: the open slot the picker fills, or null for "pick your first game".
-let FP=null;
+/* ---------- the slot picker: five games, chosen with some thought ---------- */
+// Where you stand with a game: never started and stalled ones get a push, ones you've played a lot step back (except for Comfort pick).
+function pState(g,k){
+ const mn=g.minutes|0,a=achOf(g),pct=a&&a.total?a.got/a.total:0;
+ if(mn<30)return{s:8,t:mn?'Barely started':'Never played'};
+ if(mn>=1200||pct>=.8)return k==='cpcomfort'?{s:10,t:'An old favourite'}:{s:-15,t:pct>=.8?`${Math.round(pct*100)}% of achievements done`:hrs(mn)};
+ if(g.last&&days(g.last)>60)return{s:10,t:`${hrs(mn).replace(' played','')} in, last played ${ago(g.last)}`};
+ return{s:4,t:'Played recently'};
+}
+// Your taste, from what you finished (+2), played for 10 hours or more (+1) or dropped (-2): per tag, how much better it does than your average tag, so tags every game shares count for nothing.
+function tasteOf(){
+ const w=new Map(),n=new Map();
+ for(const g of games){const v=g.status==='done'?2:g.status==='dropped'?-2:(g.minutes|0)>=600?1:0;for(const t of tagsOf(g).slice(0,8)){n.set(t,(n.get(t)||0)+1);if(v)w.set(t,(w.get(t)||0)+v)}}
+ let W=0,N=0;for(const [t,c] of n){W+=w.get(t)||0;N+=c}const B=N?W/N:0;
+ return g=>{let s=0;for(const t of tagsOf(g).slice(0,8)){const c=n.get(t)||0;s+=((w.get(t)||0)-B*c)/(c+5)}return Math.max(-10,Math.min(12,Math.round(s*6)))};
+}
+// Every game for slot k with a score and the reasons behind it, best first.
+function rankFor(k){
+ const ready=fitReady(),tb=tasteOf(),seen=settings.fpSeen||{},rb=g=>{const sc=score(g);return sc>0?Math.max(0,Math.min(15,(sc-60)/2.5)):0};
+ return lib(k).map(g=>{
+  const f=ready?fit(g):undefined,st=pState(g,k),t=tb(g);
+  // Shown here before and not picked: it slowly makes room for others.
+  const s=(f?f.s:f===null?20:50+rb(g))+st.s+t+(g.kind===k?4:0)-Math.min(15,3*(seen[g.id]|0));
+  return{g,s,why:[st.t,f?.why.find(w=>w!=='installed')||'',t>=6?'your kind of game':''].filter(Boolean)};
+ }).sort((a,b)=>b.s-a.s);
+}
+const series=g=>{const w=String(g.name).toLowerCase().match(/[a-z0-9]+/g)||[];return w[0]?.length>3?w[0]:null};
+// Five from the best 14: drawn by score (so it's not the same five every time), with look-alikes (same main tag or series) pushed down.
+function pickFive(list){
+ const pool=list.slice(0,14),out=[];
+ while(out.length<5&&pool.length){
+  const adj=pool.map(x=>{const t=tagsOf(x.g)[0],sr=series(x.g);return x.s-14*out.filter(o=>t&&tagsOf(o.g)[0]===t||sr&&series(o.g)===sr).length});
+  const top=Math.max(...adj),w=adj.map(a=>Math.exp((a-top)/6));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;
+  out.push(pool.splice(i,1)[0]);
+ }
+ return out;
+}
+function markSeen(ids){const s={...(settings.fpSeen||{})},keep=new Set(games.map(g=>g.id));for(const id of ids)s[id]=Math.min(9,(s[id]|0)+1);settings.fpSeen=Object.fromEntries(Object.entries(s).filter(([id])=>keep.has(id)).slice(-400));saveSettings()}
+let FP=null,FPL=[];
 function firstPick(k){
  FP=typeof k==='string'?k:null;
- const n=FP&&KINDS[FP].n,pool=lib(FP||undefined);
- // Slot: what fits your time and energy now first, then the best rated; first run: recently played first.
- const fits=FP&&fitReady()?new Map(pool.map(g=>[g.id,fit(g)]).filter(([,f])=>f&&f.s>=FIT_MIN)):new Map();
- const ranked=FP?pool.slice().sort((a,b)=>(fits.get(b.id)?.s||0)-(fits.get(a.id)?.s||0)||score(b)-score(a)):[];
- const L=FP?ranked.slice(0,5):pool.slice().sort((a,b)=>(b.last||0)-(a.last||0)||score(b)-score(a)).slice(0,12);
- const why=g=>{if(!FP)return esc(KINDS[g.kind]?.n||'Unsorted')+(g.last?' · '+ago(g.last):'');const f=fits.get(g.id),m=M(g);return esc(f?fitWhy(f)||'Fits right now':m.label?`${m.label} · ${m.pct}% of ${Number(m.count).toLocaleString()}`:'No reviews yet')};
- const rich=g=>{const m=M(g);return`<button type="button" class="card fp rich" data-fp="${g.id}"><span class="cvw"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',m.cover,'')}<span class="vb">${badge(g)}</span>${installed(g)?'':`<span class="ni" title="Not installed">${IC.dl}</span>`}</span><b>${esc(g.name)}</b><span class="fx">${esc([tagsOf(g)[0],g.minutes?hrs(g.minutes):'New to you'].filter(Boolean).join(' · '))}</span></button>`};
- const cur=FP&&slot(FP);$('first').classList.toggle('rich',!!FP);
- $('firstH').textContent=FP?(cur?`Swap your ${n} game`:`Pick a ${n} game`):'Pick your first game';$('first').setAttribute('aria-label',$('firstH').textContent);
- $('firstSub').textContent=FP?(L.some(g=>fits.has(g.id))?`Your best ${L.length} for right now: games that fit your time and energy first, then the best rated.`:`Your ${L.length} best-rated ${n} games.`)+(cur?` You're playing ${cur.name} there now: pick one and say what happened to it.`:' Click one to put it in the slot.'):"One you'd like to play this week. These are the games you played most recently, then the best rated. You choose its slot next.";
- $('firstList').classList.toggle('rich',!!FP);
+ const n=FP&&KINDS[FP].n,pool=lib(FP||undefined),d=$('first');
+ FPL=FP?pickFive(rankFor(FP)):[];
+ const L=FP?FPL.map(x=>x.g):pool.slice().sort((a,b)=>(b.last||0)-(a.last||0)||score(b)-score(a)).slice(0,12);
+ const cur=FP&&slot(FP);d.classList.toggle('rich',!!FP);d.style.setProperty('--kc',FP?`var(--${FP})`:'var(--acc)');
+ $('firstH').textContent=FP?(cur?`Swap your ${n} game`:`Pick a ${n} game`):'Pick your first game';d.setAttribute('aria-label',$('firstH').textContent);
+ $('firstNote').textContent=cur?`You're playing ${cur.name} there now: pick one and say what happened to it.`:'Five on purpose: pick one, give it an evening, then decide.';
+ $('firstList').classList.toggle('rich',!!FP);$('firstList').classList.remove('hasf');
  $('firstSub').hidden=!!FP;$('firstMore').hidden=$('firstNote').hidden=!FP;$('firstLib').hidden=!!FP;
- $('firstList').innerHTML=FP?(L.map(rich).join('')||'<p class="mute">No games here yet.</p>'):L.map(g=>`<button type="button" class="card fp" data-fp="${g.id}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<b>${esc(g.name)}</b><small>${why(g)}</small></button>`).join('')||'<p class="mute">No games in your library yet.</p>';
+ $('firstList').innerHTML=FP?(FPL.map(({g},i)=>{const m=M(g);return`<button type="button" class="card fp rich" data-fp="${g.id}" style="--i:${i}" aria-label="${esc(g.name)}"><span class="cvw"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',m.cover,'')}<span class="vb">${badge(g)}</span>${installed(g)?'':`<span class="ni" title="Not installed">${IC.dl}</span>`}</span></button>`}).join('')||'<p class="mute">No games here yet.</p>'):L.map(g=>`<button type="button" class="card fp" data-fp="${g.id}"><span class="ph">${esc(g.name)}</span>${art(g,'library_600x900.jpg',M(g).cover,'')}<b>${esc(g.name)}</b><small>${esc(KINDS[g.kind]?.n||'Unsorted')+(g.last?' · '+ago(g.last):'')}</small></button>`).join('')||'<p class="mute">No games in your library yet.</p>';
+ $('fpReel').hidden=true;$('firstList').hidden=false;$('first').querySelector('[data-fpback]').hidden=true;
+ $('fpBg').innerHTML='';$('fpInfo').dataset.id='';$('fpInfo').hidden=!FPL.length;if(FPL.length)fpFocus(FPL[0].g.id);
+ if(FP)markSeen(L.map(g=>g.id));
  // Point at the backlog pile that would sharpen these picks: this kind, or else the unsorted games.
  const pile=FP&&(triLeft(FP)?FP:triLeft('unsorted')?'unsorted':null),c=pile?triLeft(pile):0;
  $('firstTip').hidden=!pile;
  if(pile)$('firstTip').innerHTML=`${c} ${pile===FP?esc(n)+' ':''}${c===1?"game isn't":"games aren't"} sorted yet. <button type="button" class="linkb" data-fptri="${pile}">Sort them</button> for better picks.`;
- $('firstLib').textContent=FP?`Browse all ${pool.length} ${n} games`:'Browse the whole library instead';
- remember();$('first').showModal();
+ $('firstLib').textContent='Browse the whole library instead';
+ remember();d.showModal();
 }
-$('first').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(b){$('first').close();act('promote',b.dataset.fp,FP||undefined);return}const t=e.target.closest('[data-fptri]');if(t){$('first').close();openTri(t.dataset.fptri);return}
+// The game in focus (hovered, or reached with the arrow keys): its art behind the window and one strip with what matters.
+function fpFocus(id){
+ const x=FPL.find(o=>o.g.id===id);if(!x||$('fpInfo').dataset.id===id)return;const g=x.g,m=M(g),hb=+g.hours||0;$('fpInfo').dataset.id=id;
+ for(const c of $('firstList').querySelectorAll('[data-fp]'))c.classList.toggle('on',c.dataset.fp===id);$('firstList').classList.add('hasf');
+ const bg=$('fpBg'),img=art(g,'library_hero.jpg',m.hero||g.hero,'');
+ if(img){bg.insertAdjacentHTML('beforeend',img);const el=bg.lastElementChild;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));while(bg.children.length>2)bg.firstElementChild.remove()}
+ const logo=g.steam&&host?`<img class="flogo" alt="" src="https://steamart.test/${esc(g.steam)}/logo.png" data-fb="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(g.steam)}/logo.png">`:'';
+ const why=x.why.join(' · ').replace(/^./,c=>c.toUpperCase());
+ $('fpInfo').innerHTML=`<div class="fpi">${logo}<b class="fname">${esc(g.name)}</b><div class="fpr">${why?`<span class="why">${esc(why)}</span>`:''}${badge(g)}${hb?`<span>~${hb}h to beat</span>`:''}${installed(g)?'':'<span>Not installed</span>'}</div></div><button type="button" class="ghost" data-open="${g.id}">Details</button><button type="button" class="pri" data-fpput="${g.id}">Put it in the slot</button>`;
+ $('fpInfo').classList.remove('swap');void $('fpInfo').offsetWidth;$('fpInfo').classList.add('swap');
+}
+$('firstList').addEventListener('pointerover',e=>{const c=FP&&e.target.closest('[data-fp]');if(c)fpFocus(c.dataset.fp)});
+$('firstList').addEventListener('focusin',e=>{const c=FP&&e.target.closest('[data-fp]');if(c)fpFocus(c.dataset.fp)});
+$('firstList').addEventListener('keydown',e=>{if(!FP||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const B=[...$('firstList').querySelectorAll('[data-fp]')],i=B.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const nb=B[(i+(e.key==='ArrowRight'?1:-1)+B.length)%B.length];nb.focus();fpFocus(nb.dataset.fp)});
+$('first').addEventListener('click',e=>{const b=e.target.closest('[data-fp],[data-fpput]');if(b){const id=b.dataset.fp||b.dataset.fpput;if(settings.fpSeen?.[id]){delete settings.fpSeen[id];saveSettings()}$('first').close();act('promote',id,FP||undefined);return}const t=e.target.closest('[data-fptri]');if(t){$('first').close();openTri(t.dataset.fptri);return}
  if(e.target.closest('[data-fplib]')){libPick(FP);return}
- if(e.target.closest('[data-fpspin]')){const k=FP;$('first').close();spin(k)}});
+ if(e.target.closest('[data-fpback]')){fpBack();return}
+ if(e.target.closest('[data-fpspin]'))fpSpin()});
+// Spin, right here: the covers make way for a reel of every game this slot could take. Spin again while it spins winds it up (max 5).
+let FPLV=0,FPON=false;
+function fpLevel(){const d=$('first'),lock=FPON&&FPLV>=5;d.style.setProperty('--lv',FPLV);d.classList.toggle('spinning',FPON);d.classList.toggle('shake',FPON&&FPLV>0);for(let i=1;i<=5;i++)d.classList.toggle('lv'+i,FPON&&FPLV===i);
+ const b=d.querySelector('[data-fpspin]');b.disabled=lock;b.lastChild.textContent=lock?'No way back now…':FPON?(FPLV>=4?'Spin again (last one!)':`Spin again ×${FPLV+2}`):$('fpReel').hidden?'Spin':'Spin again';
+ $('firstClose').disabled=lock;d.querySelector('[data-fpback]').disabled=FPON}
+$('first').addEventListener('cancel',e=>{if(FPON&&FPLV>=5)e.preventDefault()});
+function fpSpin(){
+ const pool=spinPool(FP);if(!FP||!pool.length){toast('Nothing to spin here yet.');return}
+ FPLV=FPON?Math.min(5,FPLV+1):0;$('first').classList.remove('burst');
+ $('firstList').hidden=true;$('fpReel').hidden=false;$('fpInfo').hidden=true;$('fpInfo').dataset.id='';
+ $('first').querySelector('[data-fpback]').hidden=false;FPON=true;fpLevel();
+ reelRun($('fpReel'),$('fpStrip'),pool,FPLV,g=>{
+  const big=FPLV>=5;FPON=false;fpLevel();ding(big);
+  if(big){$('first').classList.add('burst');setTimeout(()=>$('first').classList.remove('burst'),1500)}
+  const r=rankFor(FP).find(x=>x.g.id===g.id);FPL=[...FPL.filter(x=>x.g.id!==g.id),{g,s:0,why:r?r.why:[]}];
+  $('fpInfo').hidden=false;fpFocus(g.id);
+ });
+}
+function fpBack(){cancelAnimationFrame(spinRaf);FPON=false;FPLV=0;$('fpReel').hidden=true;fpLevel();$('firstList').hidden=false;$('first').querySelector('[data-fpback]').hidden=true;$('fpInfo').hidden=!FPL.length;const c=$('firstList').querySelector('[data-fp]');$('fpInfo').dataset.id='';if(c)fpFocus(c.dataset.fp)}
+$('first').addEventListener('close',()=>{if(FPON||!$('fpReel').hidden)fpBack()});
 $('firstClose').onclick=()=>$('first').close();
 // "Choose from the library": the Library opens on top of the picker, filtered to the slot. Clicking a game puts it in.
 let LP=null;const LPM=document.createComment('library');$('libSec').before(LPM);
@@ -1021,23 +1112,35 @@ function spin(kind,again){
  $('spSlot').hidden=true;
  const pool=spinKind?spinPool(spinKind):filtered().filter(g=>g.status==='backlog'&&!unsure(g)&&(g.kind!=='unsorted'||kf==='unsorted'));
  const d=$('spin');if(!d.open)d.showModal();
- cancelAnimationFrame(spinRaf);spinPick=null;
- const strip=$('spStrip');strip.style.transform='';
+ spinPick=null;
+ const strip=$('spStrip');
  if(!pool.length){strip.innerHTML='';$('spReel').querySelector('.reel-empty')?.remove();$('spReel').insertAdjacentHTML('beforeend','<div class="reel-empty">Nothing to spin here. Pick another filter or category.</div>');$('spName').textContent='';$('spV').innerHTML='';$('spOpen').disabled=true;SPON=false;spLevel();return}
  $('spReel').querySelector('.reel-empty')?.remove();
  $('spName').textContent='';$('spV').innerHTML='';$('spOpen').disabled=true;
  sndBtn();
+ SPON=true;spLevel();
+ reelRun($('spReel'),strip,pool,SPLV,final=>{
+  const big=SPLV>=5;SPON=false;spLevel();
+  spinPick=final;ding(big);
+  if(big){$('spin').classList.add('burst');setTimeout(()=>$('spin').classList.remove('burst'),1500)}
+  $('spName').textContent=final.name;
+  $('spV').innerHTML=`${badge(final)} <span class="mute">${esc(KINDS[final.kind]?.n||'Unsorted')}${tagsOf(final).length?' · '+esc(tagsOf(final).slice(0,3).join(', ')):''}</span>`;
+  $('spOpen').disabled=false;if(spinKind&&KINDS[spinKind]){$('spSlot').hidden=false;$('spSlot').textContent=`Put it in the ${KINDS[spinKind].n} slot`}
+ });
+}
+// A reel of covers from pool that slides past the marker and slows down on a random pick. lv (0-5): how wound up it is.
+function reelRun(reel,strip,pool,lv,onLand){
+ cancelAnimationFrame(spinRaf);strip.style.transform='';
  const final=pool[Math.floor(Math.random()*pool.length)];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  // A row of random covers with the pick near the end. Neighbours of the pick are different games where possible.
  const N=reduce?7:46,at=N-4,rnd=()=>pool[Math.floor(Math.random()*pool.length)];
  const items=Array.from({length:N},(_,i)=>{if(i===at)return final;let g=rnd();for(let k=0;k<4&&pool.length>1&&g===final&&Math.abs(i-at)<3;k++)g=rnd();return g});
  strip.innerHTML=items.map(reelCard).join('');
- const cards=[...strip.children],w=cards[0].offsetWidth,gap=parseFloat(getComputedStyle(strip).columnGap)||16,W=w+gap,mid=$('spReel').clientWidth/2;
+ const cards=[...strip.children],w=cards[0].offsetWidth,gap=parseFloat(getComputedStyle(strip).columnGap)||16,W=w+gap,mid=reel.clientWidth/2;
  const xOf=i=>mid-(i*W+w/2);// strip offset that puts card i under the marker
  // Start a couple of cards in, end on the pick, slightly off-centre at first and then settle, like a real reel.
- const x0=xOf(2),jit=(Math.random()-.5)*w*.6,x1=xOf(at)+jit,x2=xOf(at),T1=reduce?0:SPLV>=5?6200:4300,T2=reduce?0:SPLV>=5?700:420;
- SPON=true;spLevel();
+ const x0=xOf(2),jit=(Math.random()-.5)*w*.6,x1=xOf(at)+jit,x2=xOf(at),T1=reduce?0:lv>=5?6200:4300,T2=reduce?0:lv>=5?700:420;
  const look=x=>{for(const c of cards){const dx=Math.abs(c.offsetLeft+w/2+x-mid),k=Math.max(0,1-dx/(W*1.6));c.style.transform=`scale(${(.78+.3*k).toFixed(3)})`;c.style.opacity=(.4+.6*k).toFixed(3)}};
  let last=-1,t0=performance.now();
  const frame=now=>{
@@ -1048,13 +1151,7 @@ function spin(kind,again){
   strip.style.transform=`translateX(${x.toFixed(1)}px)`;look(x);
   const idx=Math.round((mid-x-w/2)/W);if(idx!==last){if(last>=0&&t<T1)tick(Math.min(idx,30));last=idx}
   if(t<T1+T2){spinRaf=requestAnimationFrame(frame);return}
-  // Landed.
-  const big=SPLV>=5;SPON=false;spLevel();
-  spinPick=final;cards[at].classList.add('win');ding(big);
-  if(big){$('spin').classList.add('burst');setTimeout(()=>$('spin').classList.remove('burst'),1500)}
-  $('spName').textContent=final.name;
-  $('spV').innerHTML=`${badge(final)} <span class="mute">${esc(KINDS[final.kind]?.n||'Unsorted')}${tagsOf(final).length?' · '+esc(tagsOf(final).slice(0,3).join(', ')):''}</span>`;
-  $('spOpen').disabled=false;if(spinKind&&KINDS[spinKind]){$('spSlot').hidden=false;$('spSlot').textContent=`Put it in the ${KINDS[spinKind].n} slot`}
+  cards[at].classList.add('win');onLand(final);
  };
  spinRaf=requestAnimationFrame(frame);
 }
