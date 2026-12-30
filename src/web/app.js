@@ -212,17 +212,26 @@ function renderFit(){
 function fsArrows(){const r=$('fsRow');if(!r)return;const w=r.parentElement;w.querySelector('.l').classList.toggle('on',r.scrollLeft>4);w.querySelector('.r').classList.toggle('on',r.scrollLeft+r.clientWidth<r.scrollWidth-4)}
 addEventListener('resize',fsArrows);
 $('fitStrip').addEventListener('click',e=>{const a=e.target.closest('[data-fsdir]');if(a){const r=$('fsRow');r.scrollBy({left:+a.dataset.fsdir*Math.max(200,r.clientWidth*.8),behavior:smooth()});return}if(e.target.closest('[data-fitall]'))$('fitAll')?.click()});
+// The art behind the top: a new one fades in over the old one, which goes once it's loaded (no blank flash).
+function heroArt(h,html){
+ const old=[...h.querySelectorAll('img.hb')];if(!html){old.forEach(o=>o.remove());return}
+ const t=document.createElement('template');t.innerHTML=html;const n=t.content.firstElementChild;
+ if(old.some(o=>o.getAttribute('src')===n.getAttribute('src'))){old.slice(0,-1).forEach(o=>o.remove());return}
+ n.classList.add('fade');if(old.length)old[old.length-1].after(n);else h.prepend(n);
+ let gone=false;const done=()=>{if(gone)return;gone=true;n.classList.add('ld');setTimeout(()=>old.forEach(o=>o.remove()),450)};
+ n.addEventListener('load',done);setTimeout(done,2500);
+}
 function renderPick(){
  const p=$('pick'),h=$('hero');
- h.querySelector('img.hb')?.remove();h.classList.remove('empty','picked');$('ctxAnother').hidden=true;
+ if(!loaded||!games.length||!SLOTS.some(slot))h.querySelectorAll('img.hb').forEach(o=>o.remove());
+ h.classList.remove('empty','picked');$('ctxAnother').hidden=true;
  if(!loaded){p.innerHTML='<div class="eyebrow">Loading…</div>';return}
  const slotted=SLOTS.map(slot).filter(Boolean);
  if(games.length&&!SLOTS.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Make it yours</div><h1>Choose your categories</h1><p class="why">What do you want on the go? A long story game, something cozy, a quick run… Pick up to ${SLOT_MAX}. Each one gets a slot, and you can swap them any time.</p><div class="acts"><button type="button" class="pri" data-addcat>Choose categories</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  if(!games.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Welcome to Play next</div><h1>Let's bring in your games</h1><p class="why">Your library is empty. Play next only picks from games you own, so start by adding them. Scanning Steam takes a few seconds and changes nothing in Steam.</p><div class="acts">${host?'<button type="button" class="pri" data-first="scan">Scan my Steam library</button>':''}<button type="button"${host?'':' class="pri"'} data-first="add">Add games another way</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  if(!slotted.length){h.classList.add('empty');p.innerHTML=`<div class="eyebrow">Start here</div><h1>Pick your first game</h1><p class="why">You have ${lib().length} games in your library. Choose one you'd like to play this week and it gets a slot under Now playing. Fill the other slots when you like; after that, this spot picks for you.</p><div class="acts"><button type="button" class="pri" data-first="pick">Pick your first game</button><button type="button" class="ghost" data-first="tour">How it works</button></div>`;return}
  const s=suggest(),g=s?s.g:(slot('long')||slotted[0]),m=M(g);
- const bg=art(g,'library_hero.jpg',m.hero||g.hero,'hb');
- if(bg)h.insertAdjacentHTML('afterbegin',bg);
+ heroArt(h,art(g,'library_hero.jpg',m.hero||g.hero,'hb'));
  if(!s&&players()>2){const n=players(),c=lib().filter(isParty).length;p.innerHTML=pline(`${dayPart().eye} · ${n} players`,'Party time',c?`You have ${c} party ${c===1?'game':'games'} for ${n} people. Spin one, or see the row below.`:'No party games found yet. Games with the Party Game or Local Multiplayer tag on Steam show up here.',c?'<button type="button" class="pri sm" data-spinkind="party">Spin for the group</button>':'');return}
  if(!s&&settings.ctx.who==='duo'){const dk=KINDS.social?'social':cats().find(c=>c.duo)?.id,c=dk?spinPool(dk).length:0;p.innerHTML=pline(`${dayPart().eye} · Together`,'What should we play?',c?`You have ${c} ${c===1?'game':'games'} ${dk==='social'?'with couch co-op or in your Duo list':`in ${esc(KINDS[dk].n)}`}. Spin one, or fill the ${esc(KINDS[dk]?.n||'Duo')} slot.`:`Nothing for two yet. Put a couch co-op game in your library under ${esc(KINDS[dk]?.n||'Duo')}.`,(c?`<button type="button" class="pri sm" data-spinkind="${dk}">Spin for us</button>`:'')+'<button type="button" class="sm" data-fill="couch">See couch co-op games</button>');return}
  if(!s)renderPick.id=null;
@@ -237,7 +246,7 @@ function feat(g,s){
  const logo=g.steam&&host?`<img class="flogo" alt="" data-open="${g.id}" src="https://steamart.test/${esc(g.steam)}/logo.png" data-fb="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(g.steam)}/logo.png">`:'';
  return `<div class="tpk"><div class="fb"><div class="frow"><span class="eyebrow">${dayPart().eye} · ${s.pin?'Your pick':esc(KINDS[g.kind]?.n||'Unsorted')}</span>${QH}</div>${logo}<h1 class="fname" data-open="${g.id}" data-id="${g.id}" role="button" tabindex="0" title="Details">${esc(g.name)}</h1><p class="why">${esc(s.why)}</p></div>
  <div class="fbar">${playBtn(g,'pri')}${st('Last played',g.last?ago(g.last).replace(/^./,c=>c.toUpperCase()):'Never')}${st('Play time',mn>=60?(mn/60).toFixed(1).replace(/\.0$/,'')+' hours':mn?mn+' min':'None yet')}${a?st('Achievements',`${a.got} / ${a.total}`):''}${g.hours?st('To beat',`~${esc(g.hours)}h`):''}${badge(g)?st('Reviews',badge(g)):''}<button type="button" data-open="${g.id}">Details</button></div>
- ${d||n?`<div class="fdesc">${n?`<p class="flast"><span>Last time</span>${esc(n.text)}</p>`:''}${d?`<p class="d">${esc(d)}</p>`:''}${chips(g,5)}</div>`:''}</div>`;
+ <div class="fdesc">${n?`<p class="flast"><span>Last time</span>${esc(n.text)}</p>`:''}${d?`<p class="d">${esc(d)}</p>`:''}${chips(g,5)}</div></div>`;
 }
 function renderSlots(){
  const add=Array.from({length:Math.max(0,SLOT_MAX-SLOTS.length)},(_,i)=>`<article class="slot open addc" data-addcat style="--kc:var(--acc)" title="Add a category"><div class="art"><button type="button" class="plus" data-addcat aria-label="Add a category"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div><div class="body"><h3>Add a category</h3><p>${i||SLOTS.length?'Room for one more.':'Long-haul, Cozy, Burst… pick what fits how you play.'}</p><div class="btns"><button type="button" class="sm" data-addcat>Choose a category</button></div></div></article>`).join('');
@@ -1027,9 +1036,8 @@ function fpFocus(id){
  for(const c of $('firstList').querySelectorAll('[data-fp]'))c.classList.toggle('on',c.dataset.fp===id);$('firstList').classList.add('hasf');
  const bg=$('fpBg'),img=art(g,'library_hero.jpg',m.hero||g.hero,'');
  if(img){bg.insertAdjacentHTML('beforeend',img);const el=bg.lastElementChild;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));while(bg.children.length>2)bg.firstElementChild.remove()}
- const logo=g.steam&&host?`<img class="flogo" alt="" src="https://steamart.test/${esc(g.steam)}/logo.png" data-fb="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(g.steam)}/logo.png">`:'';
  const why=x.why.join(' · ').replace(/^./,c=>c.toUpperCase());
- $('fpInfo').innerHTML=`<div class="fpi">${logo}<b class="fname">${esc(g.name)}</b><div class="fpr">${why?`<span class="why">${esc(why)}</span>`:''}${badge(g)}${hb?`<span>~${hb}h to beat</span>`:''}${installed(g)?'':'<span>Not installed</span>'}</div></div><button type="button" class="ghost" data-open="${g.id}">Details</button><button type="button" class="pri" data-fpput="${g.id}">Put it in the slot</button>`;
+ $('fpInfo').innerHTML=`<div class="fpi"><b class="fname" title="${esc(g.name)}">${esc(g.name)}</b><div class="fpr">${why?`<span class="why" title="${esc(why)}">${esc(why)}</span>`:''}${badge(g)}${hb?`<span>~${hb}h to beat</span>`:''}${installed(g)?'':'<span>Not installed</span>'}</div></div><button type="button" class="ghost" data-open="${g.id}">Details</button><button type="button" class="pri" data-fpput="${g.id}">Put it in the slot</button>`;
  $('fpInfo').classList.remove('swap');void $('fpInfo').offsetWidth;$('fpInfo').classList.add('swap');
 }
 $('firstList').addEventListener('pointerover',e=>{const c=FP&&e.target.closest('[data-fp]');if(c)fpFocus(c.dataset.fp)});

@@ -393,6 +393,8 @@ html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
 /* first run: the big welcome comes first, no mood row */
 /* Tonight's pick, big (Steam-style): art and logo up top, a bar of facts under it */
 #hero .hb,#hero::before{transition:height .45s ease}
+#hero .hb.fade{opacity:0;transition:opacity .45s ease}
+#hero .hb.fade.ld{opacity:1}
 #hero.picked .hb,#hero.picked::before{height:760px}
 #hero.picked::before{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 40%,transparent 72%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent 55%)}
 #hero.picked #pick{order:-1;margin-bottom:40px}
@@ -400,8 +402,8 @@ html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
 .tpk .fb{min-height:360px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px}
 .tpk .frow{display:flex;align-items:center;gap:10px}
 .tpk .frow .eyebrow{margin:0}
-.tpk .flogo{max-width:min(520px,72%);max-height:180px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55));cursor:pointer}
-.tpk .fname{font-size:clamp(30px,4vw,52px);margin:0;cursor:pointer}
+.tpk .flogo{height:150px;max-width:min(520px,72%);object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55));cursor:pointer}
+.tpk .fname{font-size:clamp(30px,4vw,52px);margin:0;cursor:pointer;min-height:150px;display:flex;align-items:flex-end}
 .tpk .flogo:not(.gone)~.fname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tpk .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--bg) 62%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .tpk .fbar .pri{min-height:44px;padding-inline:26px;font-size:16px}
@@ -409,13 +411,13 @@ html[data-skin=y2k] #hero:not(.empty) .ask::before{flex-basis:calc(100% + 32px)}
 .fst{display:flex;flex-direction:column;gap:3px}
 .fst>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .fst>b{font-size:14.5px;font-weight:600}
-.tpk .fdesc{display:flex;flex-direction:column;gap:8px;max-width:84ch}
+.tpk .fdesc{display:flex;flex-direction:column;gap:8px;max-width:84ch;min-height:122px}
 .tpk .fdesc .d{margin:0;font-size:14px;color:color-mix(in srgb,var(--ink) 82%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tpk .flast{margin:0;font-size:14px}
 .tpk .flast span{margin-right:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .tpk.grow .fb{animation:featIn .5s ease both}
 .tpk.grow .fbar,.tpk.grow .fdesc{animation:featUp .45s .12s ease both}
-@keyframes featIn{from{min-height:0;opacity:0}}
+@keyframes featIn{from{opacity:0;transform:translateY(10px)}}
 @keyframes featUp{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.tpk.grow .fb,.tpk.grow .fbar,.tpk.grow .fdesc{animation:none}}
 #hero.empty #pick{order:-1;padding:12px 0 26px;max-width:760px}
@@ -508,19 +510,21 @@ html.tabLib #libSec{padding-top:64px}
 .card.fp.rich.on .cvw{transform:translateY(-8px) scale(1.035);box-shadow:0 0 0 2px var(--kc),0 18px 44px color-mix(in srgb,var(--kc) 45%,transparent)}
 .card.fp.rich:hover .cvw,.card.fp.rich:focus-visible .cvw{box-shadow:0 0 0 2px var(--kc),0 18px 44px color-mix(in srgb,var(--kc) 45%,transparent)}
 @keyframes fpIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
-.fpinfo{display:flex;align-items:center;gap:12px 14px;margin:0 0 14px;padding:14px 16px;min-height:92px;border-radius:14px;background:color-mix(in srgb,var(--bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fpinfo{display:flex;align-items:center;gap:12px 14px;margin:0 0 14px;padding:14px 16px;height:92px;border-radius:14px;background:color-mix(in srgb,var(--bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .fpinfo.swap .fpi{animation:fpSwap .3s ease both}
 @keyframes fpSwap{from{opacity:0;transform:translateX(-6px)}}
 .fpinfo .fpi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .fpinfo .flogo{max-height:54px;max-width:min(320px,100%);object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
-.fpinfo .fname{font:700 20px/1.2 var(--hfont),"Segoe UI",sans-serif}
+.fpinfo .fname{max-width:100%;font:700 20px/1.25 var(--hfont),"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fpinfo .flogo:not(.gone)~.fname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fpinfo .fpr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;color:var(--mute)}
+.fpinfo .fpr{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;max-width:100%;font-size:13px;color:var(--mute);white-space:nowrap}
+.fpinfo .fpr>*{flex:none}
+.fpinfo .fpr .why{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fpinfo .fpr .why{color:var(--ink);padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--kc) 20%,transparent);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent)}
 .fpinfo .pri{min-height:46px;padding-inline:24px;font-size:15px;white-space:nowrap}
 #first.rich .fpmore{margin:0;gap:8px}
 #first.rich .fpmore .ftip{margin:0 0 0 auto;padding:0}
-@media (max-width:760px){.fpinfo{flex-wrap:wrap}}
+
 @media (prefers-reduced-motion:reduce){.card.fp.rich,.fpinfo.swap .fpi{animation:none}.card.fp.rich .cvw,.fpbg img{transition:none}}
 .card.fp:hover img,.card.fp:focus-visible img{box-shadow:0 0 0 2px var(--acc)}
 #tour{max-width:min(540px,92vw);width:540px}
@@ -596,7 +600,9 @@ html.dragging .slot.dk-on{outline-style:solid;outline-color:var(--kc)}
 .catp em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--acc);font-weight:700}
 .catp:disabled{opacity:.55;cursor:default}
 .catp:not(:disabled):hover{border-color:var(--acc)}
-#cats{max-width:min(760px,94vw);width:760px}
+#cats{max-width:min(760px,94vw);width:760px;padding-block:0}
+#catsBody>h3{position:sticky;top:0;z-index:3;margin:0 -22px;padding:20px 22px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#catsBody>.row:last-child,#catForm>.row:last-child{position:sticky;bottom:0;z-index:3;margin:0 -22px;padding:12px 22px 18px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .catr p{grid-column:2;margin:0;font-size:13px;color:var(--mute)}
 .catr .row{grid-row:1/3;grid-column:3;gap:6px}
 .catr .bi{font-size:11.5px;color:var(--mute);align-self:center;margin-inline-end:4px}
